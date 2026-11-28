@@ -48,8 +48,7 @@
                 app:allow_random_color="true"
                 app:btn_color="@color/shine_idle"
                 app:btn_fill_color="@android:color/holo_blue_light"
-                app:siShape="@drawable/ic_share"
-                android:layout_marginLeft="@dimen/spacing_8_start" />
+                app:siShape="@drawable/ic_share"/>
 
 
             <TextView
@@ -76,9 +75,7 @@
             android:paddingEnd="@dimen/spacing_8_end"
             android:paddingStart="@dimen/spacing_8_start"
             android:paddingTop="@dimen/spacing_8_top"
-            android:gravity="end"
-            android:paddingRight="@dimen/spacing_8_end"
-            android:paddingLeft="@dimen/spacing_8_start">
+            android:gravity="end">
 
             <TextView
                 android:id="@+id/txt_0"
@@ -93,7 +90,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="--"
+                android:text="@string/text_dash"
                 android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
@@ -119,12 +116,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=" Bahasa Melayu"
+            android:text="@string/lang_melayu_label"
             android:padding="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
-            android:drawableStart="@drawable/ic_chevron_right"
-            android:drawableLeft="@drawable/ic_chevron_right" />
+            android:drawableStart="@drawable/ic_chevron_right"/>
 
         <TextView
             android:id="@+id/txt_3"
@@ -142,12 +138,11 @@
             android:layout_marginTop="8dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=" English Language"
+            android:text="@string/lang_english_label"
             android:padding="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
-            android:drawableStart="@drawable/ic_chevron_right"
-            android:drawableLeft="@drawable/ic_chevron_right" />
+            android:drawableStart="@drawable/ic_chevron_right"/>
 
         <TextView
             android:id="@+id/txt_4"

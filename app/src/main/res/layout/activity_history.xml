@@ -26,7 +26,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_alignParentTop="true"
-                    android:text="History"
+                    android:text="@string/history"
                     android:drawableStart="@drawable/ic_dot"
                     android:drawablePadding="10dp"
                     android:textColor="@color/colorWhiteOver"
@@ -38,12 +38,12 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_alignParentTop="true"
-                    android:drawableRight="@drawable/ic_delete"
+                    android:drawableEnd="@drawable/ic_delete"
                     android:drawablePadding="5dp"
                     android:textSize="12sp"
                     android:gravity="center"
                     android:padding="12dp"
-                    android:text="Remove All"
+                    android:text="@string/history_remove_all"
                     android:textColor="@color/colorWhiteOver" />
 
             </RelativeLayout>
@@ -76,7 +76,7 @@
             android:gravity="center"
             android:textSize="30sp"
             android:layout_marginTop="15dp"
-            android:text="History"
+            android:text="@string/history"
             android:textStyle="bold"
             android:textColor="@color/text_primary" />
 
@@ -85,7 +85,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:textSize="14sp"
-            android:text="Your search history is empty."
+            android:text="@string/history_empty"
             android:textColor="@color/text_primary" />
 
 

@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 
 import com.mynasmah.mykamus.R
+import com.mynasmah.mykamus.utils.AdConsent
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.ThemeMode
 import com.mynasmah.mykamus.utils.addSystemBarPadding
@@ -31,8 +33,21 @@ class ActivitySetting : AppCompatActivity() {
 
     class SettingsFragment : PreferenceFragmentCompat() {
 
+        private companion object {
+            const val PREF_PRIVACY = "privacy_options"
+        }
+
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
+
+            // Required by law where ad consent is asked (EEA, UK, some US states); hidden elsewhere.
+            findPreference<Preference>(PREF_PRIVACY)?.apply {
+                isVisible = AdConsent.privacyOptionsRequired(requireContext())
+                setOnPreferenceClickListener {
+                    AdConsent.showPrivacyOptions(requireActivity())
+                    true
+                }
+            }
 
             findPreference<ListPreference>(Constants.PREF_THEME)?.apply {
                 summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()

@@ -13,7 +13,7 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <ImageView
+        <ImageView android:contentDescription="@null"
             android:layout_width="match_parent"
             android:layout_height="300dp"
             android:layout_gravity="center_horizontal"
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="20dp"
-            android:text="Format Kandungan MyKamus App Sangat Mudah Di Mana Penjelasan Makna Perkataan Dipaparkan Dalam Format Yang Menarik Dan Senang Untuk Dibaca."
+            android:text="@string/intro_text_2"
             android:textColor="@color/colorWhiteOver"
             android:textSize="16sp"
             android:textStyle="" />

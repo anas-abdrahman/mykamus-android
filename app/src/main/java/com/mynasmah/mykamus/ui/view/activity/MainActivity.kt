@@ -6,6 +6,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.mynasmah.mykamus.R
+import com.mynasmah.mykamus.utils.AdConsent
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
@@ -24,6 +25,8 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
         limitContentWidth()
+
+        AdConsent.gather(this, intent.getStringExtra(AdConsent.EXTRA_DEBUG))
 
         // Replaces onBackPressed(), which is not called when predictive back is on (target SDK 36).
         onBackPressedDispatcher.addCallback(this) { confirmExit() }

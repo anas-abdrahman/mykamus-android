@@ -6,7 +6,7 @@
     android:background="@drawable/suggestion_item_background"
     android:orientation="horizontal">
 
-    <ImageView
+    <ImageView android:contentDescription="@null"
         android:id="@+id/left_icon"
         android:layout_width="@dimen/square_button_size"
         android:layout_height="@dimen/square_button_size"
@@ -14,8 +14,7 @@
         android:layout_marginStart="@dimen/search_bar_left_icon_left_margin"
         android:alpha="1"
         android:padding="@dimen/square_button_padding"
-        android:visibility="visible"
-        android:layout_marginLeft="@dimen/search_bar_left_icon_left_margin" />
+        android:visibility="visible"/>
 
     <TextView
         android:id="@+id/body"
@@ -29,10 +28,9 @@
         android:paddingBottom="4dp"
         android:paddingTop="4dp"
         android:textSize="15sp"
-        tools:text="body"
-        android:layout_marginLeft="@dimen/search_bar_search_input_left_margin" />
+        tools:text="body"/>
 
-    <ImageView
+    <ImageView android:contentDescription="@string/cd_use_suggestion"
         android:id="@+id/right_icon"
         android:layout_width="@dimen/square_button_size"
         android:layout_height="@dimen/square_button_size"
@@ -43,7 +41,6 @@
         android:padding="@dimen/square_button_padding"
         android:rotation="45"
         android:src="@drawable/ic_arrow_back_black_24dp"
-        android:visibility="visible"
-        android:layout_marginRight="@dimen/search_bar_right_icon_right_margin" />
+        android:visibility="visible"/>
 
 </LinearLayout>

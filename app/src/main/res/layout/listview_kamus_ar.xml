@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="--"
+                android:text="@string/text_dash"
                 android:textColor="@color/text_primary" />
 
             <TextView
@@ -65,7 +65,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=" Bahasa Melayu"
+            android:text="@string/lang_melayu_label"
             android:padding="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
@@ -87,7 +87,7 @@
             android:layout_marginTop="8dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=" English Language"
+            android:text="@string/lang_english_label"
             android:padding="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
@@ -124,7 +124,7 @@
             android:orientation="horizontal"
             android:paddingTop="5dp"
             android:paddingBottom="5dp"
-            android:gravity="left"
+            android:gravity="start"
             android:weightSum="3">
 
             <com.sackcentury.shinebuttonlib.ShineButton
@@ -151,8 +151,8 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Details"
-                android:drawableRight="@drawable/ic_arrow_right"
+                android:text="@string/details"
+                android:drawableEnd="@drawable/ic_arrow_right"
                 android:textColor="@color/text_secondary"
                 android:padding="3dp"
                 android:gravity="end"

@@ -31,9 +31,9 @@
                 android:padding="15dp"
                 android:textColor="@color/colorWhiteOver"
                 android:drawablePadding="3dp"
-                android:text="Back" />
+                android:text="@string/back" />
 
-            <ImageButton
+            <ImageButton android:contentDescription="@string/cd_font_larger"
                 android:id="@+id/iv_font_up"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -44,7 +44,7 @@
                 android:layout_marginEnd="15dp"
                 android:layout_alignParentEnd="true" />
 
-            <ImageButton
+            <ImageButton android:contentDescription="@string/cd_font_smaller"
                 android:id="@+id/iv_font_down"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -63,7 +63,7 @@
                 android:textColor="@color/colorWhiteOver"
                 android:layout_toStartOf="@id/iv_font_down"
                 android:textSize="12sp"
-                android:text="Font Size : "/>
+                android:text="@string/font_size_label"/>
 
         </RelativeLayout>
 
@@ -90,7 +90,7 @@
                 android:paddingStart="10dp"
                 android:paddingEnd="15dp"
                 android:paddingTop="15dp"
-                android:text="عربي"
+                android:text="@string/lang_arab_short"
                 android:textColor="#e53935"
                 android:drawableStart="@drawable/ic_copy"
                 android:textSize="18sp" />
@@ -105,7 +105,7 @@
                 android:paddingBottom="5dp"
                 android:paddingStart="10dp"
                 android:paddingEnd="20dp"
-                android:text="عربي"
+                android:text="@string/lang_arab_short"
                 android:drawableStart="@drawable/ic_copy"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"/>
@@ -120,7 +120,7 @@
                 android:id="@+id/label_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text=" Bahasa Melayu"
+                android:text="@string/lang_melayu_label"
                 android:padding="2dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="10sp"
@@ -152,7 +152,7 @@
                 android:id="@+id/label_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text=" English Language"
+                android:text="@string/lang_english_label"
                 android:padding="2dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="10sp"
@@ -172,8 +172,7 @@
                 android:text="@string/bahasa_english"
                 android:textSize="14sp"
                 android:drawableEnd="@drawable/ic_copy"
-                android:textColor="@color/text_primary"
-                android:drawableRight="@drawable/ic_copy" />
+                android:textColor="@color/text_primary"/>
 
             <LinearLayout
                 android:layout_width="wrap_content"

@@ -28,8 +28,14 @@
         android:title="Font Size" />
 
     <Preference
+        android:icon="@drawable/ic_info"
+        android:key="privacy_options"
+        android:title="Privacy choices"
+        android:summary="Review how ads use your data" />
+
+    <Preference
         android:icon="@drawable/logo"
-        android:summary="Last update 01/03/2019"
+        android:summary="@string/app_version_detail"
         android:title="@string/app_version"
         />
 

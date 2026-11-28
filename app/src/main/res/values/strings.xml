@@ -2,7 +2,6 @@
 
     // App Init
     <string name="app_name">mykamus</string>
-    <string name="app_version">mykamus v6.0</string>
 
     <string name="app_ads_home">ca-app-pub-4843117985594278/6933829771</string>
     <string name="app_ads_details">ca-app-pub-4843117985594278/8956346126</string>
@@ -22,21 +21,9 @@
     <string name="label_my">Masukkan perkataan</string>
     <string name="label_eg">Insert Word to search</string>
 
-    // For Activity
-    <string name="title_activity_favorite">activity_favorite</string>
-    <string name="title_activity_test_drawer">testDrawer</string>
-    <string name="title_activity_billing">BillingActivity</string>
-    <string name="title_activity_intro">IntroActivity</string>
-
     // For Navigation drawer and Menu
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="action_settings">Settings</string>
-
-    // For Donation mykamus
-    <string name="derma3">com.mynasmah.mykamus.donate3</string>
-    <string name="derma5">com.mynasmah.mykamus.donate5</string>
-    <string name="derma10">com.mynasmah.mykamus.donate10</string>
 
     // String
     <string name="arab">اللغة العربية</string>
@@ -46,8 +33,6 @@
     <string name="more">More</string>
     <string name="titik_dua">:</string>
     <string name="todo">TODO</string>
-    <string name="searching">Searching…</string>
-    <string name="loading">Loading…</string>
     <string name="history">History</string>
     <string name="did_you_mean"> Did you mean :</string>
     <string name="text_empty">---</string>
@@ -82,5 +67,39 @@
         <item>16</item>
         <item>18</item>
     </string-array>
+
+    <!-- Layout texts (were hardcoded in the XML) -->
+    <string name="bookmarks_empty_hint">Tap on the star to bookmark a dictionary</string>
+    <string name="back">Back</string>
+    <string name="font_size_label">"Font Size : "</string>
+    <string name="lang_arab_short">عربي</string>
+    <string name="lang_melayu_label">" Bahasa Melayu"</string>
+    <string name="lang_english_label">" English Language"</string>
+    <string name="history_remove_all">Remove All</string>
+    <string name="history_empty">Your search history is empty.</string>
+    <string name="about_description">Mykamus Adalah App Perkamusan Dwibahasa Yang Dibangunkan Khusus Untuk Memudahkan Pengguna Yang Sentiasa Merujuk Kepada Kamus Buku Sebagai Bahan Rujukan Bahasa.</string>
+    <string name="about_web">Web:</string>
+    <string name="about_web_url" translatable="false">http://www.mynasmah.com</string>
+    <string name="about_email">Email:</string>
+    <string name="about_email_address" translatable="false">mynasmah@gmail.com</string>
+    <string name="about_developer">Developer:</string>
+    <string name="about_developer_name" translatable="false">anas abdrahman</string>
+    <string name="no_result_found">No result found</string>
+    <string name="intro_text_1">Mykamus Adalah App Perkamusan Dwibahasa Yang Dibangunkan Khusus Untuk Memudahkan Pengguna Yang Sentiasa Merujuk Kepada Kamus Buku Sebagai Bahan Rujukan Bahasa</string>
+    <string name="intro_text_2">Format Kandungan MyKamus App Sangat Mudah Di Mana Penjelasan Makna Perkataan Dipaparkan Dalam Format Yang Menarik Dan Senang Untuk Dibaca.</string>
+    <string name="intro_text_3">"Kini Dengan MyKamus Pengguna Memperoleh Cara Lebih Mudah Dan Pantas Untuk Mencari Makna Perkataan Dalam Tempoh 2 Saat. "</string>
+    <string name="intro_text_4">Terima Kasih Kerana Menggunakan Mykamus, Semoga Memberi Manfaat..</string>
+    <string name="text_dash" translatable="false">--</string>
+    <string name="details">Details</string>
+    <string name="label_offline">Offline</string>
+
+    <!-- Accessibility -->
+    <string name="cd_font_larger">Increase font size</string>
+    <string name="cd_font_smaller">Decrease font size</string>
+    <string name="cd_remove_history_item">Remove from history</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_use_suggestion">Use suggestion</string>
 
 </resources>

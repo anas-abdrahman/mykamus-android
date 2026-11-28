@@ -13,12 +13,12 @@
         android:id="@+id/txt_fav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Bookmarks"
+        android:text="@string/bookmarks"
         android:drawableStart="@drawable/ic_dot"
         android:drawablePadding="10dp"
         android:background="@color/header_blue"
         android:textColor="@color/on_header_muted"
-        android:gravity="left"
+        android:gravity="start"
         android:padding="15dp"/>
 
     <View
@@ -34,7 +34,7 @@
         android:id="@+id/no_bookmarks"
         android:visibility="gone">
 
-        <ImageView
+        <ImageView android:contentDescription="@null"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:padding="3dp"
             android:gravity="center"
-            android:text="Tap on the star to bookmark a dictionary"
+            android:text="@string/bookmarks_empty_hint"
             android:textColor="@color/text_primary" />
 
     </LinearLayout>

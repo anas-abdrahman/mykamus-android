@@ -17,7 +17,7 @@ Please feel free to create issues, or fork and pull request - this project shoul
 - Java (vendored `FloatingSearchView`)
 - Material 3 with light and dark themes (follows the system, or choose in Settings)
 - Dagger 2 (KSP), Kotlin coroutines
-- Firebase (Crashlytics, Analytics), AdMob
+- Firebase (Crashlytics, Analytics), AdMob with Google's User Messaging Platform (consent)
 - SQLite, Lucene spell-checker
 
 ### Build
@@ -25,6 +25,8 @@ Please feel free to create issues, or fork and pull request - this project shoul
 - `compileSdk` 37, `targetSdk` 36, `minSdk` 24
 - `./gradlew assembleDebug` — debug builds use Google's sample ad units, never the live ones.
 - `./gradlew testDebugUnitTest` — JVM tests that run the app's SQL against the bundled dictionary DB.
+- `./gradlew assembleQa` — release's R8 and resource shrinking, but debug-signed with test ads: install it to check the keep rules in `app/proguard-rules.pro` before shipping.
+- Ad consent (UMP) uses the message configured in AdMob. In a debug build, `adb shell am start -n com.mynasmah.mykamus/.ui.view.intro.ActivtitySplashscreen --es consent_debug eea` pretends to be in the EEA (`us`, `other`, `reset` also work).
 - Dependency versions live in `gradle/libs.versions.toml`.
 
 ### Last release:

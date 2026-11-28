@@ -152,7 +152,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
             android:textColor="@color/text_secondary"
-            android:text="No result found"
+            android:text="@string/no_result_found"
             android:layout_gravity="center"/>
 
 

@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/text_primary"
             android:textSize="13sp"
-            android:text="Mykamus Adalah App Perkamusan Dwibahasa Yang Dibangunkan Khusus Untuk Memudahkan Pengguna Yang Sentiasa Merujuk Kepada Kamus Buku Sebagai Bahan Rujukan Bahasa." />
+            android:text="@string/about_description" />
 
 
 
@@ -28,14 +28,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16.0dip"
-            android:text="Web:" />
+            android:text="@string/about_web" />
         <TextView
             android:autoLink="web"
             android:id="@+id/about_3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColorLink="@color/text_link"
-            android:text="http://www.mynasmah.com" />
+            android:text="@string/about_web_url" />
 
 
         <TextView
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="17.0dip"
-            android:text="Email:" />
+            android:text="@string/about_email" />
 
         <TextView
             android:id="@+id/about_7"
@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/text_primary"
             android:textColorLink="@color/text_link"
-            android:text="mynasmah@gmail.com" />
+            android:text="@string/about_email_address" />
 
         <TextView
             android:id="@+id/about_4"
@@ -60,14 +60,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="17.0dip"
 
-            android:text="Developer:" />
+            android:text="@string/about_developer" />
 
         <TextView
             android:id="@+id/about_5"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/text_link"
-            android:text="anas abdrahman" />
+            android:text="@string/about_developer_name" />
 
     </LinearLayout>
 </ScrollView>

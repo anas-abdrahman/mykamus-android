@@ -2,34 +2,22 @@
 
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
-    <dimen name="nav_header_vertical_spacing">16dp</dimen>
     <dimen name="nav_header_height">160dp</dimen>
-    <dimen name="fab_margin">16dp</dimen>
 
     // custom padding
     <dimen name="spacing_8_all">8dp</dimen>
     <dimen name="spacing_8_start">8dp</dimen>
     <dimen name="spacing_8_end">8dp</dimen>
     <dimen name="spacing_8_top">8dp</dimen>
-    <dimen name="spacing_8_bottom">8dp</dimen>
 
-
-    <dimen name="search_bar_height">48dp</dimen>
     <dimen name="search_bar_left_icon_left_margin">4dp</dimen>
     <dimen name="search_bar_right_icon_right_margin">4dp</dimen>
     <dimen name="search_bar_search_input_left_margin">20dp</dimen>
-    <dimen name="search_bar_search_input_right_margin">68dp</dimen>
-    <dimen name="search_bar_filter_section_marin_left">64dp</dimen>
-    <dimen name="text_content_margin">16dp</dimen>
     <dimen name="search_view_corner_radius">3dp</dimen>
 
     <!-- Sizes for a square button with a system icon on it -->
-    <dimen name="square_button_icon_size">24dp</dimen>
     <dimen name="square_button_size">48dp</dimen>
     <dimen name="square_button_padding">12dp</dimen>
-
-    <dimen name="suggestion_body_text_size">18sp</dimen>
-    <dimen name="search_bar_text_size">16sp</dimen>
 
     <!-- Widest the content may be; 0 means no limit. See utils/LargeScreen.kt -->
     <dimen name="content_max_width">0dp</dimen>

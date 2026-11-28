@@ -33,17 +33,10 @@
 
     <!-- Search bar (vendored FloatingSearchView reads these by name) -->
     <color name="background">#1E252C</color>
-    <color name="search_input_background_color">#1E252C</color>
-    <color name="suggestion_list_color">#1E252C</color>
-    <color name="suggestion_item_regular_color">#232B33</color>
-    <color name="suggestion_item_pressed_color">#33404A</color>
-    <color name="light_gray_inactive_icon">#6B7782</color>
     <color name="gray_active_icon">#A5B0BA</color>
     <color name="dark_gray">#DCE3EA</color>
-    <color name="light_gray">#262F37</color>
     <color name="pressed_color">#2F3A44</color>
     <color name="divider">#2A343D</color>
-    <color name="divider_color">#2A343D</color>
     <color name="menu_icon_color">#A5B0BA</color>
     <color name="left_action_icon">#A5B0BA</color>
     <color name="clear_btn_color">#A5B0BA</color>

@@ -1,3 +1,5 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -15,20 +17,41 @@ android {
         // Mobile Ads SDK 25 requires 24 (Android 7.0).
         minSdk = 24
         targetSdk = 36
-        versionCode = 60
-        versionName = "6.0"
+        // Raise versionCode above whatever is already on Play Console before uploading.
+        versionCode = 70
+        versionName = "7.0"
+
+        // One source of truth for the version text shown in the drawer, About and Settings.
+        resValue("string", "app_version", "mykamus v$versionName")
+        resValue("string", "app_version_detail", "Version $versionName ($versionCode)")
+
+        // Only release builds report crashes to Crashlytics.
+        buildConfigField("boolean", "REPORT_CRASHES", "false")
     }
 
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        resValues = true   // app_version / app_version_detail, see defaultConfig
     }
 
     buildTypes {
         release {
-            // TODO: enable R8 once the Lucene spell-checker path has been verified with keep rules.
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            buildConfigField("boolean", "REPORT_CRASHES", "true")
+        }
+
+        // Exactly release's R8 and resource shrinking, but installable on a test device: signed with
+        // the debug key, Google's test ad units (src/qa) and no crash reporting. Use it to check that
+        // the keep rules in proguard-rules.pro still cover everything:  ./gradlew assembleQa
+        create("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "REPORT_CRASHES", "false")
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
     }
 
@@ -72,6 +95,7 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
     implementation(libs.play.services.ads)
+    implementation(libs.google.ump)
 
     // Misc
     implementation(libs.gson)

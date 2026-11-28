@@ -1,8 +1,15 @@
 package com.mynasmah.mykamus.data.model
 
+import androidx.annotation.Keep
+
 /**
  * Created by NASMAH on 8/24/2017.
+ *
+ * Bookmarks are stored as JSON written by Gson from these field names, so they are the saved-data
+ * format: renaming one (or letting R8 rename it) orphans every user's bookmarks. KamusPersistenceTest
+ * pins the names.
  */
+@Keep
 class Kamus {
 
    var id          : Int       = 0

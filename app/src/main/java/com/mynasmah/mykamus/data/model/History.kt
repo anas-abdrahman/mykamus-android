@@ -1,9 +1,13 @@
 package com.mynasmah.mykamus.data.model
 
+import androidx.annotation.Keep
+
 /**
  * Created by ANAS on 2/8/2018.
+ *
+ * Search history is stored as JSON written by Gson from these field names: see [Kamus].
  */
-
+@Keep
 class History(var id: Int, var text: String?, var type: String?, var bahasa: String?) {
 
     override fun hashCode(): Int {

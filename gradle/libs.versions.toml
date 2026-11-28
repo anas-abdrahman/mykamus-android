@@ -29,6 +29,7 @@ dagger = "2.60.1"
 # Firebase / Google
 firebaseBom = "35.2.0"
 playServicesAds = "25.5.0"
+ump = "4.0.0"
 
 # Misc
 gson = "2.15.0"
@@ -64,6 +65,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+google-ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 shinebutton = { module = "com.sackcentury:shinebutton", version.ref = "shinebutton" }

@@ -13,7 +13,7 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <ImageView
+        <ImageView android:contentDescription="@null"
             android:layout_width="match_parent"
             android:layout_height="300dp"
             android:layout_gravity="center_horizontal"
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:padding="20dp"
-            android:text="Kini Dengan MyKamus Pengguna Memperoleh Cara Lebih Mudah Dan Pantas Untuk Mencari Makna Perkataan Dalam Tempoh 2 Saat. "
+            android:text="@string/intro_text_3"
             android:textColor="@color/colorWhiteOver"
             android:textSize="15sp"
             android:textStyle="" />
