@@ -3,8 +3,6 @@
     // App Init
     <string name="app_name">mykamus</string>
     <string name="app_version">mykamus v6.0</string>
-    <string name="app_password">mynasmah_99642</string>
-    <string name="app_controller">3c8b243753388978513f</string>
 
     <string name="app_ads_home">ca-app-pub-4843117985594278/6933829771</string>
     <string name="app_ads_details">ca-app-pub-4843117985594278/8956346126</string>
@@ -39,7 +37,6 @@
     <string name="derma3">com.mynasmah.mykamus.donate3</string>
     <string name="derma5">com.mynasmah.mykamus.donate5</string>
     <string name="derma10">com.mynasmah.mykamus.donate10</string>
-    <string name="license">MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArxSpmMhFVNL7LC9698ZUfW+xiE+2F7KxGBUvISvSy1F0qc3xTxRAAFdz9ohI/Y8m/BOYQJHUyfQ0P4TSjTI2atHFTzDjFvPw8YMSC5zjthQzpAR2XGr9p3iRl3SgMN6HF9slbe9I5T07OjvKuoaXZSHuCq4TcR1WcVT+81acdvDky/iteq5jte5/d33VqU0DR0AHdnFbnuOIqZ0G6MXxJTd7EjKYRQQi3ZU83aLj8ATgxpIAtmkIL70KyEGkoIavhWL6AsTHOZTihlx8rdpMeh9Nf2E9uZHac6qzVI8PAsAkQBZNEUHmHRF80HbIvVTt4SIMLkDtTRCgBhOu5mxhKQIDAQAB</string>
 
     // String
     <string name="arab">اللغة العربية</string>

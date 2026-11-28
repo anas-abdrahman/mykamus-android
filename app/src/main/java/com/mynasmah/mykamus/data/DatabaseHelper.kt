@@ -30,38 +30,53 @@ class DatabaseHelper
 
     private val databaseFile: String = context.getDatabasePath(Constants.DB_NAME).path
 
+    private companion object {
+        const val TAG = "DatabaseHelper"
+    }
+
+    /**
+     * One read-only connection shared by every lookup. SQLiteDatabase is thread-safe, and opening
+     * a new connection per keystroke (as this class used to) leaked file handles, since closing the
+     * SQLiteOpenHelper never closed connections opened with SQLiteDatabase.openDatabase.
+     */
+    @Volatile
+    private var dictionary: SQLiteDatabase? = null
+
+    private fun database(): SQLiteDatabase {
+
+        dictionary?.let { if (it.isOpen) return it }
+
+        synchronized(this) {
+
+            dictionary?.let { if (it.isOpen) return it }
+
+            return SQLiteDatabase
+                    .openDatabase(databaseFile, null, SQLiteDatabase.OPEN_READONLY)
+                    .also { dictionary = it }
+        }
+    }
+
+    private fun closeDictionary() {
+        synchronized(this) {
+            dictionary?.close()
+            dictionary = null
+        }
+    }
+
     fun getKamusData(word: String, language: String): List<Kamus> {
 
-        when (language) {
+        val isSarafEnable = language == Constants.AR &&
+                PreferenceManager.getDefaultSharedPreferences(context).getBoolean(Constants.SARAF_ENABLE, true)
 
-            Constants.AR -> {
+        val sql = KamusSql.search(word, language, isSarafEnable) ?: return emptyList()
 
-                val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-                val isSarafEnable = sharedPreferences.getBoolean(Constants.SARAF_ENABLE, true)
-
-                return queryKamus(QueryUtils.arabQuery(word, isSarafEnable), word)
-
-            }
-            Constants.MY -> return queryKamus(QueryUtils.melayuQuery(word), word)
-            Constants.EN -> return queryKamus(QueryUtils.englishQuery(word), word)
-
-        }
-
-        return emptyList()
+        return queryKamus(sql)
     }
 
 
     fun getKamusSuggestion(text: String, language: String): List<Suggestion> {
 
-        when (language) {
-
-            Constants.AR -> return querySuggestion(text, "arab_cari")
-            Constants.MY -> return querySuggestion(text, "melayu")
-            Constants.EN -> return querySuggestion(text, "english")
-
-        }
-
-        return emptyList()
+        return querySuggestion(text, language)
     }
 
     /**
@@ -72,6 +87,9 @@ class DatabaseHelper
 
         val target = File(databaseFile)
         val temp = File("$databaseFile.tmp")
+
+        // Never leave a connection open on the file that is about to be replaced.
+        closeDictionary()
 
         context.assets.open(Constants.DB_NAME).use { input ->
             FileOutputStream(temp).use { output ->
@@ -88,103 +106,52 @@ class DatabaseHelper
 
     private fun querySuggestion(text: String, language: String): List<Suggestion> {
 
-        val final = mutableListOf<Suggestion>()
-        val list1 = mutableListOf<Suggestion>()
-        val list2 = mutableListOf<Suggestion>()
-
-        val limit = when {
-            text.length == 1 -> return final
-            text.length == 2 -> " LIMIT 20 "
-            else -> " LIMIT 30 "
-        }
-
-        val selectQuery1 = QueryUtils.suggestionQuery(text, language, limit)
-        val selectQuery2 = "SELECT $language FROM Kamus WHERE $language LIKE '%$text%' $limit"
+        val sql = KamusSql.suggestions(text, language) ?: return emptyList()
 
         try {
 
-            val database1 = SQLiteDatabase.openDatabase(databaseFile, null, 0)
-            val database2 = SQLiteDatabase.openDatabase(databaseFile, null, 0)
+            val db = database()
 
-            val cursor1 = database1.rawQuery(selectQuery1, null)
-            val cursor2 = database2.rawQuery(selectQuery2, null)
+            val prefixMatches = db.firstColumn(sql.prefixMatch).map { Suggestion(it) }
+            val containsMatches = db.firstColumn(sql.containsMatch).map { Suggestion(it) }
 
-            if (cursor1.moveToFirst()) {
+            val queryWords = text.split("\\s+".toRegex())
 
-                if (cursor1 != null) {
+            prefixMatches.forEach {
 
-                    do {
-                        list1.add(Suggestion(cursor1.getString(0)))
-                    } while (cursor1.moveToNext())
+                val words = it.body.split("\\s+".toRegex())
 
-                    list1.forEach {
+                // A multi-word query ('TEXT TEXT...') is completed to as many words as were typed.
+                it.body = if (words.size > 2) words.take(queryWords.size).joinToString(" ") else words[0]
 
-                        val splitSuggestion = it.body.split("\\s+".toRegex())
-                        val splitQuery = text.split("\\s+".toRegex())
-
-                        it.apply {
-                            if (splitSuggestion.size > 2) { // ada 2 query ke atas 'TEXT TEXT...'
-
-                                for (i in 0 until splitQuery.size) {
-
-                                    if (i == 0) {
-                                        it.body = splitSuggestion[i]
-                                    } else {
-                                        it.body += " " + splitSuggestion[i]
-                                    }
-
-                                }
-
-                            } else {
-                                it.body = splitSuggestion[0]
-                            }
-                        }
-
-
-                        it.apply {
-                            it.suggestion = ubahReg(it.suggestion)
-                        }
-                    }
-                }
+                it.suggestion = ubahReg(it.suggestion)
             }
 
-            if (cursor2.moveToFirst()) {
-
-                if (cursor2 != null) {
-
-                    do {
-                        list2.add(Suggestion(cursor2.getString(0)))
-                    } while (cursor2.moveToNext())
-
-                    list2.forEach {
-                        it.suggestion = it.suggestion.getFirst(text)
-
-                        it.apply {
-                            it.suggestion = ubahReg(it.suggestion)
-                        }
-                    }
-                }
+            containsMatches.forEach {
+                it.suggestion = ubahReg(it.suggestion.getFirst(text))
             }
 
-            cursor1.close()
-            cursor2.close()
-
-            close()
-
-            list1.forEach {
-                final.add(it)
-            }
-
-            list2.forEach {
-                final.add(it)
-            }
+            return removeDuplicates((prefixMatches + containsMatches).toMutableList())
 
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(TAG, "Suggestion lookup failed", e)
+            return emptyList()
         }
+    }
 
-        return removeDuplicates(final)
+    /** First column of every row, as strings. The cursor is always closed. */
+    private fun SQLiteDatabase.firstColumn(sql: String): List<String> {
 
+        rawQuery(sql, null).use { cursor ->
+
+            val values = ArrayList<String>(cursor.count)
+
+            while (cursor.moveToNext()) {
+                values.add(cursor.getString(0).orEmpty())
+            }
+
+            return values
+        }
     }
 
     private fun String.getFirst(text: String): String {
@@ -244,57 +211,35 @@ class DatabaseHelper
 
     }
 
-    private fun queryKamus(column: String, word: String): List<Kamus> {
-
-        val limit = if (word.length > 2) " LIMIT 30 " else " LIMIT 10 "
-        val query = "SELECT * FROM Kamus WHERE $column $limit"
-        val kamusList = mutableListOf<Kamus>()
+    private fun queryKamus(sql: String): List<Kamus> {
 
         try {
 
-            val database = SQLiteDatabase.openDatabase(databaseFile, null, 0)
+            database().rawQuery(sql, null).use { cursor ->
 
-            val cursor = database!!.rawQuery(query, null)
+                val kamusList = ArrayList<Kamus>(cursor.count)
 
-            if (cursor.moveToFirst()) {
-
-                do {
+                while (cursor.moveToNext()) {
 
                     val kamus = Kamus()
 
                     kamus.id = cursor.getInt(0)
-
                     kamus.arab_0 = cursor.getString(1)
-
                     kamus.arab_1 = cursor.getString(2)
-
-                    if (cursor.getString(3).isEmpty())
-                        kamus.arab_2 = " -- "
-                    else
-                        kamus.arab_2 = cursor.getString(3)
-
+                    kamus.arab_2 = cursor.getString(3).orEmpty().ifEmpty { " -- " }
                     kamus.melayu = cursor.getString(4)
-
-                    if (cursor.getString(5).isEmpty())
-                        kamus.english = " -- "
-                    else
-                        kamus.english = cursor.getString(5)
+                    kamus.english = cursor.getString(5).orEmpty().ifEmpty { " -- " }
 
                     kamusList.add(kamus)
+                }
 
-                } while (cursor.moveToNext())
-
+                return kamusList
             }
 
-            cursor.close()
-
-            close()
-
-        } catch (e: java.lang.Exception) {
-            e.printStackTrace()
+        } catch (e: Exception) {
+            Log.w(TAG, "Dictionary lookup failed", e)
+            return emptyList()
         }
-
-        return kamusList
     }
 
     private fun removeDuplicates(duplicates: MutableList<Suggestion>): MutableList<Suggestion> {

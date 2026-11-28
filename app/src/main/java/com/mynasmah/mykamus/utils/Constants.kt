@@ -22,7 +22,6 @@ class Constants {
         const val CODE_CHECKED = "checked"
         const val CODE_UNCHECKED = "unchecked"
 
-        const val EXCEPTION_SUGGEST = "exception_suggestion"
         const val EXTRA_HISTORY_TEXT = "extra_history_text"
         const val EXTRA_HISTORY_BAHASA = "extra_history_bahasa"
 
@@ -44,9 +43,6 @@ class Constants {
         const val PAGE_MY = 1
         const val PAGE_EN = 2
 
-        const val DIR_SUGGESTION_AR = "suggestion_ar"
-        const val DIR_SUGGESTION_MY = "suggestion_my"
-        const val DIR_SUGGESTION_EN = "suggestion_en"
 
         const val FILE_TXT_ARAB = "perkataan_arab.txt"
         const val FILE_TXT_MELAYU = "perkataan_melayu.txt"
@@ -61,8 +57,6 @@ class Constants {
         const val TAG_BAHASA = "bahasa"
 
         const val WEB = "http://mynasmah.com/mykamus/"
-        const val API_KEY = "AIzaSyDqTxvZeqOH96RMN5JM1P7LwSdncn1Szus"
-        const val APP_RETURN = "jn@$439ijfsof903j3kse"
 
         const val VISIBLE_RESULT = "visible_result"
         const val VISIBLE_NORESULT = "visible_noresult"

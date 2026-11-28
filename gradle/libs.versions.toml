@@ -34,6 +34,10 @@ gson = "2.15.0"
 shinebutton = "1.0.0"
 appintro = "6.3.1"
 
+# Unit tests (JVM only)
+junit = "4.13.2"
+sqliteJdbc = "3.53.4.0"
+
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
@@ -62,6 +66,9 @@ play-services-ads = { module = "com.google.android.gms:play-services-ads", versi
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 shinebutton = { module = "com.sackcentury:shinebutton", version.ref = "shinebutton" }
 appintro = { module = "com.github.AppIntro:AppIntro", version.ref = "appintro" }
+
+junit = { module = "junit:junit", version.ref = "junit" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

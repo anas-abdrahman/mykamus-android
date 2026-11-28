@@ -23,6 +23,7 @@ Please feel free to create issues, or fork and pull request - this project shoul
 - Android Studio (current stable) or JDK 17+; Gradle wrapper 9.8.1, AGP 9.5
 - `compileSdk` 37, `targetSdk` 36, `minSdk` 24
 - `./gradlew assembleDebug` — debug builds use Google's sample ad units, never the live ones.
+- `./gradlew testDebugUnitTest` — JVM tests that run the app's SQL against the bundled dictionary DB.
 - Dependency versions live in `gradle/libs.versions.toml`.
 
 ### Last release:

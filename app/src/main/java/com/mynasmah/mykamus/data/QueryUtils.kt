@@ -5,10 +5,13 @@ package com.mynasmah.mykamus.data
  * Created by NASMAH on 8/15/2017.
  */
 
+/**
+ * Builds the WHERE/ORDER BY fragments for the dictionary queries by concatenating text into SQL
+ * string literals. The text passed in MUST already be escaped: go through [KamusSql], not this
+ * object, from app code.
+ */
 object QueryUtils {
 
-
-    var key = "8952jh35h892132f690904"
 
     /**
      * KAMUS QUERY
@@ -288,9 +291,10 @@ object QueryUtils {
 
         try {
 
-            // string Space First
-            if (QueryUtils.isUncode(value)) {
-                value = QueryUtils.ubahUncode(value)
+            // Malay spelling uses the apostrophe (Ka'bah, Bid'ah, Wara'), so it must survive.
+            // The caller has already escaped it for SQL, see KamusSql.
+            if (QueryUtils.isUncode(value, keepApostrophe = true)) {
+                value = QueryUtils.ubahUncode(value, keepApostrophe = true)
             }
 
             // string Space First
@@ -614,7 +618,7 @@ object QueryUtils {
     }
 
     // check code
-    internal fun isUncode(paramString: String): Boolean {
+    internal fun isUncode(paramString: String, keepApostrophe: Boolean = false): Boolean {
 
         for (i in 0 until paramString.length) {
 
@@ -639,7 +643,7 @@ object QueryUtils {
                     code == '<' ||
                     code == '_' ||
                     code == '"' ||
-                    code == '\'' ||
+                    (code == '\'' && !keepApostrophe) ||
                     code == '\\') {
                 return true
             }
@@ -853,7 +857,7 @@ object QueryUtils {
     }
 
     // ubah code
-    private fun ubahUncode(paramString: String): String {
+    private fun ubahUncode(paramString: String, keepApostrophe: Boolean = false): String {
 
         val strChar = StringBuilder()
 
@@ -879,7 +883,7 @@ object QueryUtils {
                     code == '<' ||
                     code == '_' ||
                     code == '"' ||
-                    code == '\'' ||
+                    (code == '\'' && !keepApostrophe) ||
                     code == '\\') {
 
                 strChar.append("")

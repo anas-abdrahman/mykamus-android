@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.DataManager
+import com.mynasmah.mykamus.data.SuggestionIndex
 import com.mynasmah.mykamus.data.model.History
 import com.mynasmah.mykamus.data.model.save.SaveBookmark
 import com.mynasmah.mykamus.data.model.save.SaveHistory
@@ -25,21 +26,11 @@ import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
 import com.mynasmah.mykamus.ui.view.activity.ActivityDetails
 import com.mynasmah.mykamus.ui.view.activity.ActivityHistory
 import com.mynasmah.mykamus.utils.Constants
-import com.mynasmah.mykamus.utils.lucene.DictionaryFile
-import com.mynasmah.mykamus.utils.lucene.Indexer
 import com.mynasmah.mykamus.utils.searchView.FloatingSearchView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.apache.lucene.analysis.Analyzer
-import org.apache.lucene.index.IndexWriterConfig
-import org.apache.lucene.search.spell.SpellChecker
-import org.apache.lucene.store.Directory
-import org.apache.lucene.store.FSDirectory
-import org.lukhnos.portmobile.file.Path
-import org.lukhnos.portmobile.file.Paths
-import java.io.InputStreamReader
 import javax.inject.Inject
 
 
@@ -70,106 +61,36 @@ open class FragmentKamus : Fragment() {
 
         initFragment(); initLanguage()
 
-        val mSuggestExtra = Constants.EXCEPTION_SUGGEST + "_" + language
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-
-        val isSuggest = sharedPreferences.getBoolean(mSuggestExtra, true)
-
-        if (isSuggest) {
-
-            val appContext = requireContext().applicationContext
-
-            lifecycleScope.launch(Dispatchers.IO) {
-
-                sharedPreferences.edit().putBoolean(mSuggestExtra, false).apply()
-
-                val directory: Directory = FSDirectory.open(getSuggestionIndexPath())
-
-                val analyzer: Analyzer = Indexer.analyzer
-                val config = IndexWriterConfig(analyzer)
-                val inputStreamReader = InputStreamReader(appContext.assets.open(fileSuggest))
-                val indexDic = DictionaryFile(inputStreamReader)
-
-                val checker = SpellChecker(directory)
-                checker.indexDictionary(indexDic, config, false)
-                spellChecker = checker
-
-                sharedPreferences.edit().putBoolean(mSuggestExtra, true).apply()
-
-            }
-        }
+        language?.let { suggestionIndex.prepare(it) }
     }
 
-    private fun getSuggestionIndexPath(): Path {
-
-        var mPath = Constants.DIR_SUGGESTION_AR
-
-        when (language) {
-
-            Constants.AR -> mPath = Constants.DIR_SUGGESTION_AR
-
-            Constants.MY -> mPath = Constants.DIR_SUGGESTION_MY
-
-            Constants.EN -> mPath = Constants.DIR_SUGGESTION_EN
-        }
-        val indexRootPath = Paths.get(requireContext().getDatabasePath(mPath).path)
-
-        indexRootPath.resolve(mPath)
-
-        return indexRootPath
-    }
-
-    private fun suggestion(suggest: String): List<String?> {
-
-        var result = arrayOfNulls<String>(0)
-
-        try {
-
-            val suggestions: Array<String?> = spellChecker!!.suggestSimilar(suggest, 15)
-
-            if (suggestions.isNotEmpty()) {
-
-                result = suggestions
-
-            }
-
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-        return result.toList()
-
-    }
-
+    /** Fills the "Did you mean :" block. It stays hidden when there is nothing to suggest. */
     private fun getSuggestionSearch() {
 
-        val list = suggestion(DataQuery)
+        val query = DataQuery
+        val lang = language ?: return
 
-        if (list.isNotEmpty()) {
+        viewLifecycleOwner.lifecycleScope.launch {
 
-            val suggestAdapter = SuggestAdapter(requireContext(), list)
+            val list = suggestionIndex.suggest(lang, query)
 
-            listSuggest.adapter = suggestAdapter
+            // The user may have searched again while this was running.
+            if (list.isEmpty() || query != DataQuery || layoutNoResult.visibility != View.VISIBLE) return@launch
+
+            listSuggest.adapter = SuggestAdapter(requireContext(), list)
 
             listSuggest.setOnItemClickListener { _, _, position, _ ->
 
                 val textNew = list[position]
 
-                if (textNew != null) {
+                searchKamus(textNew)
 
-                    searchKamus(textNew)
-
-                    val etsearch = requireActivity().findViewById<FloatingSearchView>(R.id.et_search)
-                    etsearch.setSearchText(textNew)
-
-                }
+                val etsearch = requireActivity().findViewById<FloatingSearchView>(R.id.et_search)
+                etsearch.setSearchText(textNew)
 
             }
 
-        } else {
-
-            layoutSuggestion.visibility = View.GONE
-
+            layoutSuggestion.visibility = View.VISIBLE
         }
     }
 
@@ -231,21 +152,18 @@ open class FragmentKamus : Fragment() {
             Constants.AR -> {
                 description = requireContext().resources.getText(R.string.bahasa_arab).toString()
                 layoutResource = R.layout.listview_kamus_ar
-                fileSuggest = Constants.FILE_TXT_ARAB
 
             }
 
             Constants.MY -> {
                 description = requireContext().resources.getText(R.string.bahasa_melayu).toString()
                 layoutResource = R.layout.listview_kamus_my
-                fileSuggest = Constants.FILE_TXT_MELAYU
 
             }
 
             Constants.EN -> {
                 description = requireContext().resources.getText(R.string.bahasa_english).toString()
                 layoutResource = R.layout.listview_kamus_en
-                fileSuggest = Constants.FILE_TXT_ENGLISH
 
             }
 
@@ -277,9 +195,8 @@ open class FragmentKamus : Fragment() {
             Constants.VISIBLE_NORESULT -> {
 
                 layoutNoResult.visibility = View.VISIBLE
-                layoutSuggestion.visibility = View.VISIBLE
 
-                if (spellChecker != null) getSuggestionSearch()
+                getSuggestionSearch()
 
 
             }
@@ -396,14 +313,13 @@ open class FragmentKamus : Fragment() {
 
     @Inject
     lateinit var dataManager: DataManager
+    @Inject
+    lateinit var suggestionIndex: SuggestionIndex
     private var description: String = ""
     private var DataQuery: String = ""
     var language: String? = ""
         private set
-    private var fileSuggest = ""
     private var layoutResource: Int = 0
-    @Volatile
-    private var spellChecker: SpellChecker? = null
     private var searchJob: Job? = null
 
 

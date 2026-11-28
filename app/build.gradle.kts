@@ -81,4 +81,8 @@ dependencies {
     // Lucene (SpellChecker) - Android port, vendored
     implementation(files("libs/lucene-core-5.3.0-mobile-2.jar"))
     implementation(files("libs/lucene-suggest-5.3.0-mobile-2.jar"))
+
+    // Unit tests run on the JVM. sqlite-jdbc lets them run the app's real SQL against the bundled dictionary DB.
+    testImplementation(libs.junit)
+    testImplementation(libs.sqlite.jdbc)
 }
