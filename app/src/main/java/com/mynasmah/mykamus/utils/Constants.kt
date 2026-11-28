@@ -53,6 +53,7 @@ class Constants {
         const val PREF_FAVORITES = "Kamus_Favorite"
         const val PREF_HISTORY = "Kamus_History"
         const val PREF_FONT_SIZE = "font_size"
+        const val PREF_THEME = "theme"
         const val SARAF_ENABLE = "saraf_enable"
         const val TAG_BAHASA = "bahasa"
 

@@ -21,13 +21,14 @@
             android:layout_height="wrap_content"
             android:background="@drawable/radius_bg_white"
             app:tabMode="fixed"
+            app:tabTextAppearance="@style/TabTextAppearance"
             android:paddingTop="10dp"
             android:paddingBottom="5dp"
             android:paddingStart="5dp"
             android:paddingEnd="5dp"
-            app:tabTextColor="@color/color_dark_3"
-            app:tabIndicatorColor="@color/color_blue_7"
-            app:tabSelectedTextColor="@color/color_blue_7"
+            app:tabTextColor="@color/text_primary"
+            app:tabIndicatorColor="@color/text_link"
+            app:tabSelectedTextColor="@color/text_link"
             app:tabIndicatorHeight="2dp"
             app:tabGravity="fill"/>
 

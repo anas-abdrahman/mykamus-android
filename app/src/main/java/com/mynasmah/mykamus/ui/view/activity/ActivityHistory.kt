@@ -15,6 +15,7 @@ import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.model.save.SaveHistory
 import com.mynasmah.mykamus.databinding.ActivityHistoryBinding
 import com.mynasmah.mykamus.utils.addSystemBarPadding
+import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class ActivityHistory : AppCompatActivity() {
 
         val binding = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        limitContentWidth()
 
         binding.header.addSystemBarPadding(top = true)
         binding.adContainerHistory.addSystemBarPadding(bottom = true)

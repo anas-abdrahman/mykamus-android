@@ -7,14 +7,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.view.activity.ActivityHistory"
-    android:background="@color/color_blue_1">
+    android:background="@color/bg_light">
 
         <LinearLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@color/color_blue_7">
+            android:background="@color/header_blue">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -53,7 +53,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="5dp"
-        android:background="@color/color_blue_2" />
+        android:background="@color/divider_soft" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -78,7 +78,7 @@
             android:layout_marginTop="15dp"
             android:text="History"
             android:textStyle="bold"
-            android:textColor="@color/color_dark_3" />
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:layout_width="match_parent"
@@ -86,7 +86,7 @@
             android:gravity="center"
             android:textSize="14sp"
             android:text="Your search history is empty."
-            android:textColor="@color/color_dark_3" />
+            android:textColor="@color/text_primary" />
 
 
     </LinearLayout>
@@ -96,7 +96,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="visible"
-        android:background="@color/color_blue_1"
+        android:background="@color/bg_light"
         android:divider="@null"
         android:layout_weight="1"/>
 

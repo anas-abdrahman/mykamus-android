@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:background="@color/color_blue_1"
+    android:background="@color/bg_light"
     android:layout_height="wrap_content">
 
     <LinearLayout
@@ -34,7 +34,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 app:allow_random_color="true"
-                app:btn_color="@color/colorGreyDark"
+                app:btn_color="@color/shine_idle"
                 android:layout_marginEnd="@dimen/spacing_8_end"
                 android:layout_marginStart="@dimen/spacing_8_end"
                 app:btn_fill_color="@android:color/holo_orange_light"
@@ -46,7 +46,7 @@
                 android:layout_height="24dp"
                 android:layout_marginStart="@dimen/spacing_8_start"
                 app:allow_random_color="true"
-                app:btn_color="@color/colorGreyDark"
+                app:btn_color="@color/shine_idle"
                 app:btn_fill_color="@android:color/holo_blue_light"
                 app:siShape="@drawable/ic_share"
                 android:layout_marginLeft="@dimen/spacing_8_start" />
@@ -56,7 +56,7 @@
                 android:id="@+id/txt_count"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:textColor="@color/colorAccent"
+                android:textColor="@color/text_secondary"
                 android:padding="3dp"
                 android:gravity="end"
                 android:textSize="12sp"/>
@@ -68,7 +68,7 @@
             android:layout_margin="@dimen/spacing_8_all"
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/colorWhite" />
+            android:background="@color/divider_soft" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,13 +94,13 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="--"
-                android:textColor="@color/color_dark_3"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/color_dark_3"
+                android:textColor="@color/text_primary"
                 android:layout_marginStart="3dp"
                 android:layout_marginEnd="3dp"
                 android:text="@string/titik_dua"/>
@@ -112,7 +112,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/arab"
-                android:textColor="@color/color_dark_2"/>
+                android:textColor="@color/text_primary"/>
 
         </LinearLayout>
 
@@ -121,7 +121,7 @@
             android:layout_height="wrap_content"
             android:text=" Bahasa Melayu"
             android:padding="2dp"
-            android:textColor="@color/colorAccent"
+            android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:drawableStart="@drawable/ic_chevron_right"
             android:drawableLeft="@drawable/ic_chevron_right" />
@@ -136,7 +136,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/melayu"
-            android:textColor="@color/color_blue_6"/>
+            android:textColor="@color/text_link"/>
 
         <TextView
             android:layout_marginTop="8dp"
@@ -144,7 +144,7 @@
             android:layout_height="wrap_content"
             android:text=" English Language"
             android:padding="2dp"
-            android:textColor="@color/colorAccent"
+            android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:drawableStart="@drawable/ic_chevron_right"
             android:drawableLeft="@drawable/ic_chevron_right" />
@@ -159,7 +159,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/english"
-            android:textColor="@color/color_blue_6"/>
+            android:textColor="@color/text_link"/>
 
 
     </LinearLayout>

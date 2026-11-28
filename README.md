@@ -15,6 +15,7 @@ Please feel free to create issues, or fork and pull request - this project shoul
 ### Using:
 - Kotlin
 - Java (vendored `FloatingSearchView`)
+- Material 3 with light and dark themes (follows the system, or choose in Settings)
 - Dagger 2 (KSP), Kotlin coroutines
 - Firebase (Crashlytics, Analytics), AdMob
 - SQLite, Lucene spell-checker

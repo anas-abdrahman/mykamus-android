@@ -17,7 +17,7 @@
             android:id="@+id/about_1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/colorPrimary"
+            android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:text="Mykamus Adalah App Perkamusan Dwibahasa Yang Dibangunkan Khusus Untuk Memudahkan Pengguna Yang Sentiasa Merujuk Kepada Kamus Buku Sebagai Bahan Rujukan Bahasa." />
 
@@ -34,7 +34,7 @@
             android:id="@+id/about_3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColorLink="@color/color_blue_7"
+            android:textColorLink="@color/text_link"
             android:text="http://www.mynasmah.com" />
 
 
@@ -50,8 +50,8 @@
             android:autoLink="email"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/colorPrimary"
-            android:textColorLink="@color/color_blue_7"
+            android:textColor="@color/text_primary"
+            android:textColorLink="@color/text_link"
             android:text="mynasmah@gmail.com" />
 
         <TextView
@@ -66,7 +66,7 @@
             android:id="@+id/about_5"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/color_blue_7"
+            android:textColor="@color/text_link"
             android:text="anas abdrahman" />
 
     </LinearLayout>

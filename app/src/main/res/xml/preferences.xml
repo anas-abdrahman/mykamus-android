@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <ListPreference
+        android:dialogTitle="Theme"
+        android:entries="@array/pref_theme_title"
+        android:entryValues="@array/pref_theme_value"
+        android:icon="@drawable/ic_theme"
+        android:defaultValue="system"
+        android:key="theme"
+        android:title="Theme" />
+
     <SwitchPreference
         android:title="Search Suggestion"
         android:icon="@drawable/ic_check_suggestion"

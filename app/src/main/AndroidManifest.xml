@@ -17,19 +17,22 @@
         tools:ignore="GoogleAppIndexingWarning">
 
         <activity
+            android:name=".ui.view.activity.MainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.App.Starting" />
+
+        <!-- The old launcher component: keeps existing home-screen shortcuts working. -->
+        <activity-alias
             android:name=".ui.view.intro.ActivtitySplashscreen"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:targetActivity=".ui.view.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity
-            android:name=".ui.view.activity.MainActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+        </activity-alias>
         <activity
             android:name=".ui.view.activity.ActivityDetails"
             android:exported="false"

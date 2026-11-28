@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:background="@color/color_blue_1"
+    android:background="@color/bg_light"
     android:layout_height="wrap_content"
     android:id="@+id/layout_history">
 
@@ -27,7 +27,7 @@
             android:paddingEnd="@dimen/spacing_8_end"
             android:paddingStart="@dimen/spacing_8_start"
             android:layout_marginEnd="10dp"
-            app:tint="@color/color_dark_4"/>
+            app:tint="@color/icon_default"/>
 
         <TextView
             android:id="@+id/txt_type"
@@ -41,7 +41,7 @@
             android:textSize="12sp"
             android:layout_marginEnd="10dp"
             android:background="@drawable/radius_quick_dark"
-            android:textColor="@color/color_dark_3"/>
+            android:textColor="@color/text_primary"/>
 
         <TextView
             android:id="@+id/txt_history"
@@ -53,7 +53,7 @@
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
             android:gravity="left"
-            android:textColor="@color/color_blue_8"/>
+            android:textColor="@color/text_link"/>
 
 
         <ImageView
@@ -62,7 +62,7 @@
             android:layout_height="match_parent"
             app:srcCompat="@drawable/ic_search"
             android:layout_marginEnd="10dp"
-            app:tint="@color/color_dark_4"/>
+            app:tint="@color/icon_default"/>
 
     </LinearLayout>
 

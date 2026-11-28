@@ -73,4 +73,37 @@
     <color name="overflow_icon_color">#787878</color>
     <color name="hint_color">#808080</color>
 
+
+    <!--
+        Semantic colors. Layouts and drawables use these, never the raw palette above, so that
+        values-night/colors.xml can re-map them for dark mode.
+    -->
+    <color name="surface_card">#FFFFFF</color>          <!-- cards, drawer, dialogs, input fields -->
+    <color name="surface_variant">#E9E9E9</color>       <!-- quiet panels -->
+    <color name="bg_light">#ECF2F4</color>              <!-- page background -->
+    <color name="bg_mid">#D6E2E5</color>                <!-- page background gradient, other end -->
+    <color name="divider_soft">#D6E2E5</color>
+    <color name="header_blue">#117CEE</color>           <!-- brand blue: headers, chips -->
+    <color name="header_blue_dark">#0C6ACC</color>      <!-- bottom edge of a blue chip -->
+    <color name="on_header_muted">#D6E2E5</color>       <!-- quiet text on a blue header -->
+    <color name="text_primary">#5A6978</color>
+    <color name="text_secondary">#878787</color>
+    <color name="text_link">#117CEE</color>
+    <color name="icon_default">#888888</color>
+    <color name="icon_accent">#117CEE</color>
+    <color name="icon_on_surface">#000000</color>
+    <color name="shine_idle">#E0E0E0</color>            <!-- bookmark star, not selected -->
+    <color name="splash_bg">#FFFFFF</color>
+
+    <!-- Material 3 roles for the theme -->
+    <color name="md_primary">#117CEE</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#D6E3FF</color>
+    <color name="md_on_primary_container">#001B3E</color>
+    <color name="md_surface">#F9FAFC</color>
+    <color name="md_on_surface">#1B1F23</color>
+    <color name="md_surface_variant">#DDE3EA</color>
+    <color name="md_on_surface_variant">#414850</color>
+    <color name="md_outline">#717881</color>
+
 </resources>

@@ -7,7 +7,7 @@
     android:orientation="vertical">
 
     <TextView
-        android:textColor="@color/color_blue_7"
+        android:textColor="@color/text_link"
         android:id="@+id/txt_suggest"
         android:gravity="center"
         android:padding="@dimen/spacing_8_all"

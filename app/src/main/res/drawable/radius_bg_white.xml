@@ -5,7 +5,7 @@
         <corners
             android:bottomRightRadius="5dp"
             android:bottomLeftRadius="5dp"/>
-        <solid android:color="@color/color_blue_2" />
+        <solid android:color="@color/bg_mid" />
     </shape>
 </item>
 
@@ -14,7 +14,7 @@
         <corners
             android:bottomRightRadius="5dp"
             android:bottomLeftRadius="5dp"/>
-        <solid android:color="@color/colorWhiteOver" />
+        <solid android:color="@color/surface_card" />
     </shape>
 </item>
 

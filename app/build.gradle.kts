@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.google.material)
+    implementation(libs.androidx.core.splashscreen)
 
     // Kotlin
     implementation(libs.kotlinx.coroutines.android)

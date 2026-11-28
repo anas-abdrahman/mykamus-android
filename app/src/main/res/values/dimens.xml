@@ -30,4 +30,8 @@
 
     <dimen name="suggestion_body_text_size">18sp</dimen>
     <dimen name="search_bar_text_size">16sp</dimen>
+
+    <!-- Widest the content may be; 0 means no limit. See utils/LargeScreen.kt -->
+    <dimen name="content_max_width">0dp</dimen>
+
 </resources>

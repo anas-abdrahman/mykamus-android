@@ -14,7 +14,7 @@
         android:id="@+id/suggestions_list_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/light_gray"
+        android:background="@color/surface_variant"
         card_view:cardCornerRadius="0dp"
         card_view:cardUseCompatPadding="true">
 

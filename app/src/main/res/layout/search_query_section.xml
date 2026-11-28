@@ -64,8 +64,8 @@
                 android:imeOptions="actionSearch"
                 android:inputType="textNoSuggestions"
                 android:maxLines="1"
-                android:textColorHint="#cccccc"
-                android:textColor="#555555"
+                android:textColorHint="@color/hint_color"
+                android:textColor="@color/text_primary"
                 android:longClickable="false"
                 android:minHeight="@dimen/square_button_size"
                 android:textSize="14sp"/>

@@ -7,7 +7,7 @@
 
             <stroke
                 android:width="2dp"
-                android:color="@color/color_blue_7"/>
+                android:color="@color/header_blue"/>
 
         </shape>
     </item>

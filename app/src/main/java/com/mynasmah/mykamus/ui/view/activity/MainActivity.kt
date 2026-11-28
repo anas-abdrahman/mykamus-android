@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.mynasmah.mykamus.R
+import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
 
@@ -15,10 +17,13 @@ import com.mynasmah.mykamus.utils.setupEdgeToEdge
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Must run before super.onCreate(): swaps the launch theme for AppTheme once the first frame is ready.
+        installSplashScreen()
         setupEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_main)
+        limitContentWidth()
 
         // Replaces onBackPressed(), which is not called when predictive back is on (target SDK 36).
         onBackPressedDispatcher.addCallback(this) { confirmExit() }

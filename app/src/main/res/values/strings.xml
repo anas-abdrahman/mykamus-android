@@ -60,6 +60,16 @@
     <string name="exit">Exit</string>
 
     // Strings related to Settings
+    <string-array name="pref_theme_title">
+        <item>System default</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="pref_theme_value">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
     <string-array name="pref_font_size_title">
         <item>Small</item>
         <item>Medium</item>

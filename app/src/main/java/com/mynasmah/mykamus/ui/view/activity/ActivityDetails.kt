@@ -14,6 +14,7 @@ import com.mynasmah.mykamus.databinding.ActivityDetailsBinding
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.data.model.save.SaveBookmark
 import com.mynasmah.mykamus.utils.addSystemBarPadding
+import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
@@ -46,6 +47,7 @@ class ActivityDetails : AppCompatActivity(), View.OnClickListener {
 
         binding = ActivityDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        limitContentWidth()
 
         binding.header.addSystemBarPadding(top = true)
         binding.adContainerDetails.addSystemBarPadding(bottom = true)

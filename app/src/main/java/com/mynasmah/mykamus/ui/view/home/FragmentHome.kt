@@ -3,7 +3,6 @@ package com.mynasmah.mykamus.ui.view.home
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.text.Html
@@ -16,6 +15,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
@@ -155,10 +155,15 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
             val colorSuggestion = item as Suggestion
 
-            leftIcon.setImageDrawable(ResourcesCompat.getDrawable(resources, R.drawable.ic_search_black_24dp, null))
+            // Read at bind time so the colors follow light/dark mode.
+            val secondary = ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            val highlight = String.format("#%06X", 0xFFFFFF and ContextCompat.getColor(requireContext(), R.color.text_link))
 
-            textView.setTextColor(Color.parseColor("#787878"))
-            val text = colorSuggestion.body.replace(et_search.query, "<font color='#0000ff'>" + et_search.query + "</font>", true)
+            leftIcon.setImageDrawable(ResourcesCompat.getDrawable(resources, R.drawable.ic_search_black_24dp, null))
+            leftIcon.setColorFilter(secondary)
+
+            textView.setTextColor(secondary)
+            val text = colorSuggestion.body.replace(et_search.query, "<font color='$highlight'>" + et_search.query + "</font>", true)
 
             textView.text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY)
 

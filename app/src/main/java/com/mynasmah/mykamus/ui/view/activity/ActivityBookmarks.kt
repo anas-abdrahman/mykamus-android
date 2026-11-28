@@ -12,6 +12,7 @@ import com.mynasmah.mykamus.data.model.save.SaveBookmark
 import com.mynasmah.mykamus.databinding.ActivityBookmarkBinding
 import com.mynasmah.mykamus.ui.adapter.KamusAdapter
 import com.mynasmah.mykamus.utils.addSystemBarPadding
+import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
@@ -31,6 +32,7 @@ class ActivityBookmarks : AppCompatActivity() {
 
         binding = ActivityBookmarkBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        limitContentWidth()
 
         binding.txtFav.addSystemBarPadding(top = true)
         binding.adContainerBookmark.addSystemBarPadding(bottom = true)

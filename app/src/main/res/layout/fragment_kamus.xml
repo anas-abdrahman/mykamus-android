@@ -41,7 +41,7 @@
                 app:floatingSearch_leftActionMode="showHamburger"
                 app:floatingSearch_menu="@menu/menu_search"
                 app:floatingSearch_searchHint="@string/label_ar"
-                app:floatingSearch_hintTextColor="@color/colorGreyDark"
+                app:floatingSearch_hintTextColor="@color/hint_color"
                 app:floatingSearch_showSearchKey="true"
                 app:floatingSearch_suggestionsListAnimDuration="300"
                 android:layout_alignParentTop="true"/>
@@ -72,7 +72,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:fitsSystemWindows="true"
-        android:background="@color/colorWhiteOver"
+        android:background="@color/surface_card"
         app:headerLayout="@layout/nav_header_drawer"
         app:menu="@menu/menu_drawer" />
 

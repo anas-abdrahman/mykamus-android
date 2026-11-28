@@ -50,10 +50,10 @@
             android:layout_margin="@dimen/spacing_8_all"
             android:layout_width="200dp"
             android:layout_height="1dp"
-            android:background="@color/color_blue_2" />
+            android:background="@color/divider_soft" />
 
         <TextView
-            android:textColor="@color/color_blue_7"
+            android:textColor="@color/text_link"
             android:id="@+id/txt_quick_history"
             android:background="@drawable/radius_quick"
             android:gravity="center"
@@ -68,7 +68,7 @@
             android:drawableEnd="@drawable/ic_arrow_right" />
 
         <TextView
-            android:textColor="@color/color_blue_7"
+            android:textColor="@color/text_link"
             android:id="@+id/txt_quick_bookmark"
             android:background="@drawable/radius_quick"
             android:gravity="center"
@@ -91,7 +91,7 @@
             android:textSize="12sp"
             android:text="@string/text_empty"
             android:padding="@dimen/spacing_8_all"
-            android:textColor="@color/color_blue_7"/>
+            android:textColor="@color/text_link"/>
 
     </LinearLayout>
 
@@ -151,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
-            android:textColor="#aaaaaa"
+            android:textColor="@color/text_secondary"
             android:text="No result found"
             android:layout_gravity="center"/>
 
@@ -163,8 +163,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="true"
-        android:backgroundTint="@color/color_blue_7"
-        android:indeterminateTint="@color/color_blue_7"
+        android:backgroundTint="@color/header_blue"
+        android:indeterminateTint="@color/text_link"
         android:visibility="gone"
         tools:targetApi="lollipop" />
 

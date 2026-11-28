@@ -3,10 +3,14 @@ package com.mynasmah.mykamus.ui.view.setting
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.ListPreference
 import androidx.preference.PreferenceFragmentCompat
 
 import com.mynasmah.mykamus.R
+import com.mynasmah.mykamus.utils.Constants
+import com.mynasmah.mykamus.utils.ThemeMode
 import com.mynasmah.mykamus.utils.addSystemBarPadding
+import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
 class ActivitySetting : AppCompatActivity() {
@@ -14,11 +18,13 @@ class ActivitySetting : AppCompatActivity() {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
 
-        findViewById<View>(android.R.id.content).addSystemBarPadding(top = true, bottom = true)
+        setContentView(R.layout.activity_settings)
+        findViewById<View>(R.id.settings_root).addSystemBarPadding(top = true, bottom = true)
+        limitContentWidth()
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                    .replace(android.R.id.content, SettingsFragment())
+                    .replace(R.id.settings_container, SettingsFragment())
                     .commit()
         }
     }
@@ -27,6 +33,16 @@ class ActivitySetting : AppCompatActivity() {
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
+
+            findPreference<ListPreference>(Constants.PREF_THEME)?.apply {
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+
+                // Applying a new mode recreates the running screens, so the change shows at once.
+                setOnPreferenceChangeListener { _, newValue ->
+                    ThemeMode.apply(newValue as String)
+                    true
+                }
+            }
         }
     }
 }

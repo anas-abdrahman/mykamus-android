@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark mode. Same names as values/colors.xml, so nothing else has to know about the theme. -->
+<resources>
+
+    <!-- Semantic colors -->
+    <color name="surface_card">#1E252C</color>
+    <color name="surface_variant">#262F37</color>
+    <color name="bg_light">#14191E</color>
+    <color name="bg_mid">#1A2128</color>
+    <color name="divider_soft">#2A343D</color>
+    <color name="header_blue">#0B5BB8</color>
+    <color name="header_blue_dark">#08478F</color>
+    <color name="on_header_muted">#C9D6E6</color>
+    <color name="text_primary">#DCE3EA</color>
+    <color name="text_secondary">#9AA6B1</color>
+    <color name="text_link">#79B6FF</color>
+    <color name="icon_default">#A5B0BA</color>
+    <color name="icon_accent">#79B6FF</color>
+    <color name="icon_on_surface">#E6EBF0</color>
+    <color name="shine_idle">#4A555F</color>
+    <color name="splash_bg">#14191E</color>
+
+    <!-- Material 3 roles -->
+    <color name="md_primary">#A8C8FF</color>
+    <color name="md_on_primary">#00315F</color>
+    <color name="md_primary_container">#004789</color>
+    <color name="md_on_primary_container">#D6E3FF</color>
+    <color name="md_surface">#14191E</color>
+    <color name="md_on_surface">#E1E5EA</color>
+    <color name="md_surface_variant">#414850</color>
+    <color name="md_on_surface_variant">#C1C7D0</color>
+    <color name="md_outline">#8B919A</color>
+
+    <!-- Search bar (vendored FloatingSearchView reads these by name) -->
+    <color name="background">#1E252C</color>
+    <color name="search_input_background_color">#1E252C</color>
+    <color name="suggestion_list_color">#1E252C</color>
+    <color name="suggestion_item_regular_color">#232B33</color>
+    <color name="suggestion_item_pressed_color">#33404A</color>
+    <color name="light_gray_inactive_icon">#6B7782</color>
+    <color name="gray_active_icon">#A5B0BA</color>
+    <color name="dark_gray">#DCE3EA</color>
+    <color name="light_gray">#262F37</color>
+    <color name="pressed_color">#2F3A44</color>
+    <color name="divider">#2A343D</color>
+    <color name="divider_color">#2A343D</color>
+    <color name="menu_icon_color">#A5B0BA</color>
+    <color name="left_action_icon">#A5B0BA</color>
+    <color name="clear_btn_color">#A5B0BA</color>
+    <color name="overflow_icon_color">#A5B0BA</color>
+    <color name="hint_color">#8793A0</color>
+
+</resources>
