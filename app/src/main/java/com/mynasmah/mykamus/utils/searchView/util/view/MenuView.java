@@ -35,7 +35,7 @@ import android.widget.LinearLayout;
 
 //import util.MenuPopupHelper;
 //import util.Util;
-import com.bartoszlipinski.viewpropertyobjectanimator.ViewPropertyObjectAnimator;
+import com.mynasmah.mykamus.utils.searchView.util.ViewPropertyObjectAnimator;
 import com.mynasmah.mykamus.R;
 import com.mynasmah.mykamus.utils.searchView.util.MenuPopupHelper;
 import com.mynasmah.mykamus.utils.searchView.util.Util;

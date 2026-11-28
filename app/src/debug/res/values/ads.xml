@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds use Google's public sample ad units so developers never load (or click) live ads.
+     https://developers.google.com/admob/android/test-ads -->
+<resources>
+    <string name="app_ads_home" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="app_ads_details" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="app_ads_bookmark" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="app_ads_history" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+</resources>

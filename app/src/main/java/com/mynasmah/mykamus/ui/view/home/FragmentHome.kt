@@ -1,47 +1,50 @@
 package com.mynasmah.mykamus.ui.view.home
 
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.Html
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
-import androidx.viewpager.widget.ViewPager
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
+import androidx.lifecycle.lifecycleScope
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.tabs.TabLayout
+import com.google.android.material.tabs.TabLayoutMediator
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.DataManager
 import com.mynasmah.mykamus.data.model.Suggestion
 import com.mynasmah.mykamus.ui.adapter.PagerAdapter
-import com.mynasmah.mykamus.ui.view.RxSearchObservable
-import com.mynasmah.mykamus.ui.view.intro.Intro
 import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
 import com.mynasmah.mykamus.ui.view.activity.ActivityHistory
+import com.mynasmah.mykamus.ui.view.activity.MainActivity
+import com.mynasmah.mykamus.ui.view.intro.Intro
 import com.mynasmah.mykamus.ui.view.setting.ActivitySetting
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.DataSearch
 import com.mynasmah.mykamus.utils.LANGUAGE
+import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.searchView.FloatingSearchView
 import com.mynasmah.mykamus.utils.searchView.suggestions.model.SearchSuggestion
-import org.jetbrains.anko.doAsync
-import org.jetbrains.anko.find
-import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
 
@@ -55,15 +58,21 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
     lateinit var drawer_layout: DrawerLayout
     lateinit var nav_view: NavigationView
     lateinit var tabs: TabLayout
-    lateinit var viewPager: ViewPager
+    lateinit var viewPager: ViewPager2
+
+    private var suggestJob: Job? = null
+
+    private val historyLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            onHistorySelected(data)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         (activity?.application as MainApplication).component.inject(this)
-
-
-
 
         initDatabase()
     }
@@ -72,79 +81,48 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
         return inflater.inflate(R.layout.fragment_kamus, container, false)
     }
 
-    private fun setPage(num : Int ) {
+    private fun setPage(num: Int) {
         if (viewPager.currentItem != num) {
-            viewPager.currentItem = num
-            tabs.setScrollPosition(num, 0f, true)
+            viewPager.setCurrentItem(num, false)
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
+    private fun onHistorySelected(data: Intent) {
 
+        val dataSearch = data.getStringExtra(Constants.EXTRA_HISTORY_TEXT) ?: return
 
-        if(requestCode == Constants.RESULT_HISTORY) {
-
-            if (resultCode == Activity.RESULT_OK && data != null) {
-
-                val dataSearch     = data.getStringExtra(Constants.EXTRA_HISTORY_TEXT)
-
-                val dataBahasa     = data.getStringExtra(Constants.EXTRA_HISTORY_BAHASA)
-
-
-                when (dataBahasa){
-
-                    Constants.AR->{
-                        setPage(LANGUAGE.ARAB.code)
-                        et_search.setSearchText(dataSearch)
-                        sendData(dataSearch)
-                    }
-
-                    Constants.MY->{
-                        setPage(LANGUAGE.MELAYU.code)
-                        et_search.setSearchText(dataSearch)
-                        sendData(dataSearch)
-
-
-                    }
-
-                    Constants.EN->{
-                        setPage(LANGUAGE.ENGLISH.code)
-                        et_search.setSearchText(dataSearch)
-                        sendData(dataSearch)
-
-                    }
-
-
-
-                }
-
-            }
-
+        val page = when (data.getStringExtra(Constants.EXTRA_HISTORY_BAHASA)) {
+            Constants.AR -> LANGUAGE.ARAB.code
+            Constants.MY -> LANGUAGE.MELAYU.code
+            Constants.EN -> LANGUAGE.ENGLISH.code
+            else -> return
         }
+
+        setPage(page)
+        et_search.setSearchText(dataSearch)
+        sendData(dataSearch)
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val mAdView = view.findViewById<AdView>(R.id.adView_home)
-        val adRequest = AdRequest.Builder().build()
-        mAdView.loadAd(adRequest)
+        view.findViewById<FrameLayout>(R.id.adContainer_home)
+                .loadAdaptiveBanner(viewLifecycleOwner, getString(R.string.app_ads_home))
 
-        drawer_layout = view.find(R.id.drawer_layout)
-        viewPager = view.find(R.id.viewPager)
-        et_search = view.find(R.id.et_search)
-        nav_view = view.find(R.id.nav_view)
-        tabs = view.find(R.id.tabs)
+        drawer_layout = view.findViewById(R.id.drawer_layout)
+        viewPager = view.findViewById(R.id.viewPager)
+        et_search = view.findViewById(R.id.et_search)
+        nav_view = view.findViewById(R.id.nav_view)
+        tabs = view.findViewById(R.id.tabs)
 
         et_search.setOnMenuItemClickListener {
 
-            when(it.itemId){
-                R.id.menu_setting->{
+            when (it.itemId) {
+                R.id.menu_setting -> {
                     setActivity(ActivitySetting::class.java, Constants.RESULT_EMPTY)
                 }
-                R.id.menu_about->{
+                R.id.menu_about -> {
                     onCreateDialog()
                 }
             }
@@ -155,7 +133,7 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
     private fun setupSearchBar() {
 
-        RxSearchObservable.fromView(this)
+        setupSuggestions()
 
         et_search.setDismissFocusOnItemSelection(true)
 
@@ -182,15 +160,46 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
             textView.setTextColor(Color.parseColor("#787878"))
             val text = colorSuggestion.body.replace(et_search.query, "<font color='#0000ff'>" + et_search.query + "</font>", true)
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                textView.text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY)
-            } else {
-                textView.text = Html.fromHtml(text)
-            }
+            textView.text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY)
 
         }
 
         et_search.attachNavigationDrawerToMenuButton(drawer_layout)
+
+    }
+
+    /**
+     * Autocomplete: wait 400 ms after the last keystroke, then query the DB off the main thread.
+     * Typing again cancels the pending/in-flight lookup.
+     */
+    private fun setupSuggestions() {
+
+        et_search.setOnQueryChangeListener { _, newQuery ->
+
+            suggestJob?.cancel()
+
+            if (newQuery.isEmpty()) {
+
+                et_search.swapSuggestions(emptyList())
+                et_search.hideProgress()
+
+            } else {
+
+                et_search.showProgress()
+
+                suggestJob = viewLifecycleOwner.lifecycleScope.launch {
+                    delay(SUGGEST_DEBOUNCE_MS)
+
+                    val suggestions = withContext(Dispatchers.IO) {
+                        dataManager.getSuggestion(newQuery, language)
+                    }
+
+                    et_search.swapSuggestions(suggestions)
+                    et_search.hideProgress()
+                }
+            }
+
+        }
 
     }
 
@@ -208,21 +217,43 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         toggle.syncState()
 
+        // Back closes an open drawer before it reaches the "Really Exit?" dialog in MainActivity.
+        val closeDrawerOnBack = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                drawer_layout.closeDrawer(GravityCompat.START)
+            }
+        }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeDrawerOnBack)
+        drawer_layout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                closeDrawerOnBack.isEnabled = true
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                closeDrawerOnBack.isEnabled = false
+            }
+        })
+
     }
 
     private fun initPager() {
 
-        tabs.setupWithViewPager(viewPager)
-        setupViewPager(viewPager)
+        val adapter = PagerAdapter(childFragmentManager, viewLifecycleOwner.lifecycle)
+
+        viewPager.adapter = adapter
+        // Keep all three language pages alive so a search can be sent to any of them straight away.
+        viewPager.offscreenPageLimit = adapter.itemCount - 1
+
+        TabLayoutMediator(tabs, viewPager) { tab, position ->
+            tab.text = adapter.getPageTitle(position)
+        }.attach()
 
     }
 
     private fun initViewListener() {
 
-        viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
 
-            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
-            override fun onPageScrollStateChanged(state: Int) {}
             override fun onPageSelected(position: Int) {
 
                 when (position) {
@@ -260,7 +291,7 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
             R.id.nav_history -> setActivity(ActivityHistory::class.java, Constants.RESULT_HISTORY)
             R.id.nav_setting -> setActivity(ActivitySetting::class.java, Constants.RESULT_EMPTY)
             R.id.nav_about -> onCreateDialog()
-            R.id.nav_exit -> (activity)?.onBackPressed()
+            R.id.nav_exit -> (activity as? MainActivity)?.confirmExit()
             R.id.nav_web -> {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Constants.WEB))
                 startActivity(intent)
@@ -272,59 +303,35 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
         return true
     }
 
-    private fun setupViewPager(viewPager: ViewPager) {
-        val adapter = PagerAdapter(fragmentManager)
-        adapter.addFragment(FragmentKamus.newInstance(LANGUAGE.ARAB.text), LANGUAGE.ARAB.text)
-        adapter.addFragment(FragmentKamus.newInstance(LANGUAGE.MELAYU.text), LANGUAGE.MELAYU.text)
-        adapter.addFragment(FragmentKamus.newInstance(LANGUAGE.ENGLISH.text), LANGUAGE.ENGLISH.text)
-        viewPager.offscreenPageLimit = 3
-        viewPager.adapter = adapter
-    }
-
-    private fun setFragmentPager(str: String, pager: Int) {
-        val dataQuery = fragmentManager!!.findFragmentByTag("android:switcher:" + R.id.viewPager + ":" + pager) as FragmentKamus
-        dataQuery.searchKamus(str)
-    }
-
     override fun sendData(str: String) {
 
-        when (viewPager.currentItem) {
+        // The page for the current language; every language page is kept alive (see initPager).
+        val page = childFragmentManager.fragments
+                .filterIsInstance<FragmentKamus>()
+                .firstOrNull { it.language == language }
 
-            LANGUAGE.ARAB.code// Fragment Arab
-            -> setFragmentPager(str, LANGUAGE.ARAB.code)
-
-            LANGUAGE.MELAYU.code // Fragment Melayu
-            -> setFragmentPager(str, LANGUAGE.MELAYU.code)
-
-            LANGUAGE.ENGLISH.code // Fragment English
-            -> setFragmentPager(str, LANGUAGE.ENGLISH.code)
-        }
-
-
+        page?.searchKamus(str)
     }
 
     fun setActivity(mClass: Class<*>, mResult: Int) {
 
         val intent = Intent(activity, mClass)
 
-        if (mResult != Constants.RESULT_EMPTY) {
-            startActivityForResult(intent, mResult)
+        if (mResult == Constants.RESULT_HISTORY) {
+            historyLauncher.launch(intent)
         } else {
             startActivity(intent)
         }
 
     }
 
-    @SuppressLint("InflateParams")
     internal fun onCreateDialog() {
 
-        val inflater = this.layoutInflater
+        val builder = AlertDialog.Builder(requireContext())
 
-        val builder = AlertDialog.Builder(context!!)
-
-        builder.setView(inflater.inflate(R.layout.dialog_about, null))
+        builder.setView(layoutInflater.inflate(R.layout.dialog_about, null))
                 .setTitle(R.string.app_version)
-                .setNegativeButton("Close") { dialog, id -> dialog.dismiss() }
+                .setNegativeButton("Close") { dialog, _ -> dialog.dismiss() }
 
         builder.show()
 
@@ -334,50 +341,32 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         try {
 
-            val dbName: String = Constants.DB_NAME
-            val dbPath: String = context!!.filesDir.parent + "/databases/"
-
-            val isDatabaseExists = File(dbPath, dbName).exists()
+            val isDatabaseExists = requireContext().getDatabasePath(Constants.DB_NAME).exists()
 
             if (!isDatabaseExists) {
 
                 startActivity(Intent(activity, Intro::class.java))
 
-                doAsync {
+                lifecycleScope.launch(Dispatchers.IO) {
 
                     try {
                         dataManager.copyDatabase()
                     } catch (e: IOException) {
+                        e.printStackTrace()
                     }
 
                 }
 
             }
 
-//          System.out.println("size database :::: " + db_size());
-//            if (db_size() != 11153408L) {
-//
-//                if (db_path().delete()) {
-//                    println("file Deleted")
-//                }
-//
-//                val intent = Intent(this, Intro::class.java)
-//
-//                startActivity(intent)
-//
-//            }
-//             private fun db_size(): Long? {
-//                  return File(this.DB_PATH, this.DB_NAME).length()
-//              }
-//
-//              private fun db_path(): File {
-//                  return File(this.DB_PATH, this.DB_NAME)
-//              }
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
+    }
+
+    private companion object {
+        const val SUGGEST_DEBOUNCE_MS = 400L
     }
 
 }

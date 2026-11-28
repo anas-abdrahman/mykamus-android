@@ -1,15 +1,10 @@
 package com.mynasmah.mykamus.ui.view.intro
 
-import android.annotation.SuppressLint
 import android.os.Bundle
+import androidx.fragment.app.Fragment
 
-import com.github.paolorotolo.appintro.AppIntro
+import com.github.appintro.AppIntro
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.DataManager
-import org.jetbrains.anko.doAsync
-import java.io.IOException
-import javax.inject.Inject
-
 
 
 /**
@@ -18,7 +13,6 @@ import javax.inject.Inject
 
 class Intro : AppIntro() {
 
-    @SuppressLint("StaticFieldLeak")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -29,17 +23,14 @@ class Intro : AppIntro() {
 
     }
 
-    override fun onSkipPressed() {
-        super.onSkipPressed()
+    override fun onSkipPressed(currentFragment: Fragment?) {
+        super.onSkipPressed(currentFragment)
         finish()
-
     }
 
-    override fun onDonePressed() {
-        super.onDonePressed()
+    override fun onDonePressed(currentFragment: Fragment?) {
+        super.onDonePressed(currentFragment)
         finish()
-
     }
-
 
 }

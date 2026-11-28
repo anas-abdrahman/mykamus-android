@@ -10,56 +10,64 @@
     tools:context=".ui.view.activity.ActivityDetails"
     android:id="@+id/layout_arab">
 
-    <RelativeLayout
+    <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:background="@color/color_blue_7">
 
-        <TextView
-            android:id="@+id/iv_back"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:gravity="center_vertical"
-            android:drawableStart="@drawable/ic_chevron_left"
-            android:padding="15dp"
-            android:textColor="@color/colorWhiteOver"
-            android:drawablePadding="3dp"
-            android:text="Back" />
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-        <ImageButton
-            android:id="@+id/iv_font_up"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:gravity="center_vertical"
-            android:src="@drawable/font_up"
-            android:textColor="@color/colorWhiteOver"
-            android:layout_marginEnd="15dp"
-            android:layout_alignParentEnd="true" />
+            <TextView
+                android:id="@+id/iv_back"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_chevron_left"
+                android:padding="15dp"
+                android:textColor="@color/colorWhiteOver"
+                android:drawablePadding="3dp"
+                android:text="Back" />
 
-        <ImageButton
-            android:id="@+id/iv_font_down"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:gravity="center_vertical"
-            android:src="@drawable/font_down"
-            android:textColor="@color/colorWhiteOver"
-            android:layout_toStartOf="@id/iv_font_up" />
+            <ImageButton
+                android:id="@+id/iv_font_up"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:src="@drawable/font_up"
+                android:textColor="@color/colorWhiteOver"
+                android:layout_marginEnd="15dp"
+                android:layout_alignParentEnd="true" />
 
-        <TextView
-            android:id="@+id/txt_font"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:gravity="center_vertical"
-            android:textColor="@color/colorWhiteOver"
-            android:layout_toStartOf="@id/iv_font_down"
-            android:textSize="12sp"
-            android:text="Font Size : "/>
+            <ImageButton
+                android:id="@+id/iv_font_down"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:src="@drawable/font_down"
+                android:textColor="@color/colorWhiteOver"
+                android:layout_toStartOf="@id/iv_font_up" />
 
-    </RelativeLayout>
+            <TextView
+                android:id="@+id/txt_font"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:textColor="@color/colorWhiteOver"
+                android:layout_toStartOf="@id/iv_font_down"
+                android:textSize="12sp"
+                android:text="Font Size : "/>
+
+        </RelativeLayout>
+
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -225,14 +233,9 @@
 
     </ScrollView>
 
-    <com.google.android.gms.ads.AdView
-        xmlns:ads="http://schemas.android.com/apk/res-auto"
-        android:id="@+id/adView_details"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        ads:adSize="SMART_BANNER"
-        ads:adUnitId="@string/app_ads_details">
-
-    </com.google.android.gms.ads.AdView>
+    <FrameLayout
+        android:id="@+id/adContainer_details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 </LinearLayout>

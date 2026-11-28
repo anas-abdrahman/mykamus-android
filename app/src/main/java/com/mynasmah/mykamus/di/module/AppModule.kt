@@ -26,7 +26,7 @@ import javax.inject.Singleton
     @Provides @DatabaseInfo
     fun provideDatabaseVersion(): Int = 2
 
-    @Provides internal fun provideSharedPrefs(): SharedPreferences {
+    @Provides fun provideSharedPrefs(): SharedPreferences {
         return mApplication.getSharedPreferences("demo-prefs", Context.MODE_PRIVATE)
     }
 

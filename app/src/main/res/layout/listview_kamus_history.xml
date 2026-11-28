@@ -27,7 +27,7 @@
             android:paddingEnd="@dimen/spacing_8_end"
             android:paddingStart="@dimen/spacing_8_start"
             android:layout_marginEnd="10dp"
-            android:tint="@color/color_dark_4"/>
+            app:tint="@color/color_dark_4"/>
 
         <TextView
             android:id="@+id/txt_type"
@@ -62,7 +62,7 @@
             android:layout_height="match_parent"
             app:srcCompat="@drawable/ic_search"
             android:layout_marginEnd="10dp"
-            android:tint="@color/color_dark_4"/>
+            app:tint="@color/color_dark_4"/>
 
     </LinearLayout>
 

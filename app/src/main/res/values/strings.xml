@@ -12,6 +12,8 @@
     <string name="app_ads_history">ca-app-pub-4843117985594278/3335164419</string>
 
     // Stirng - Text
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
     <string name="sedang_cari">Searching…</string>
 
     <string name="bahasa_arab">اللغة العربية</string>

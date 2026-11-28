@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below. The dictionary DB (~10 MB) and the Lucene indexes live in the
+     databases/ directory and are rebuilt from assets on first run, so don't back them up.
+     Bookmarks, history and settings (shared preferences) are still backed up. -->
+<full-backup-content>
+    <exclude domain="database" path="." />
+</full-backup-content>

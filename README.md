@@ -14,10 +14,16 @@ Please feel free to create issues, or fork and pull request - this project shoul
 
 ### Using:
 - Kotlin
-- Java
-- MVVM
-- firebase
-- SQLite
+- Java (vendored `FloatingSearchView`)
+- Dagger 2 (KSP), Kotlin coroutines
+- Firebase (Crashlytics, Analytics), AdMob
+- SQLite, Lucene spell-checker
+
+### Build
+- Android Studio (current stable) or JDK 17+; Gradle wrapper 9.8.1, AGP 9.5
+- `compileSdk` 37, `targetSdk` 36, `minSdk` 24
+- `./gradlew assembleDebug` — debug builds use Google's sample ad units, never the live ones.
+- Dependency versions live in `gradle/libs.versions.toml`.
 
 ### Last release:
 - 30/04/2018 : v5.9

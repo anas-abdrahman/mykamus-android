@@ -48,8 +48,6 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 
-import com.bartoszlipinski.viewpropertyobjectanimator.ViewPropertyObjectAnimator;
-
 import com.mynasmah.mykamus.R;
 import com.mynasmah.mykamus.utils.searchView.suggestions.SearchSuggestionsAdapter;
 import com.mynasmah.mykamus.utils.searchView.suggestions.model.SearchSuggestion;
@@ -897,7 +895,7 @@ public class FloatingSearchView extends FrameLayout {
      * @param searchHint
      */
     public void setSearchHint(String searchHint) {
-        mSearchHint = searchHint != null ? searchHint : getResources().getString(R.string.abc_search_hint);
+        mSearchHint = searchHint != null ? searchHint : getResources().getString(androidx.appcompat.R.string.abc_search_hint);
         mSearchInput.setHint(mSearchHint);
     }
 
@@ -1371,8 +1369,8 @@ public class FloatingSearchView extends FrameLayout {
                 if (withAnim) {
                     mLeftAction.setRotation(45);
                     mLeftAction.setAlpha(0.0f);
-                    ObjectAnimator rotateAnim = ViewPropertyObjectAnimator.animate(mLeftAction).rotation(0).get();
-                    ObjectAnimator fadeAnim = ViewPropertyObjectAnimator.animate(mLeftAction).alpha(1.0f).get();
+                    ObjectAnimator rotateAnim = ObjectAnimator.ofFloat(mLeftAction, View.ROTATION, 0);
+                    ObjectAnimator fadeAnim = ObjectAnimator.ofFloat(mLeftAction, View.ALPHA, 1.0f);
                     AnimatorSet animSet = new AnimatorSet();
                     animSet.setDuration(500);
                     animSet.playTogether(rotateAnim, fadeAnim);
@@ -1386,17 +1384,16 @@ public class FloatingSearchView extends FrameLayout {
                 mLeftAction.setImageDrawable(mIconBackArrow);
 
                 if (withAnim) {
-                    ObjectAnimator searchInputTransXAnim = ViewPropertyObjectAnimator
-                            .animate(mSearchInputParent).translationX(0).get();
+                    ObjectAnimator searchInputTransXAnim = ObjectAnimator.ofFloat(mSearchInputParent, View.TRANSLATION_X, 0);
 
                     mLeftAction.setScaleX(0.5f);
                     mLeftAction.setScaleY(0.5f);
                     mLeftAction.setAlpha(0.0f);
                     mLeftAction.setTranslationX(Util.dpToPx(8));
-                    ObjectAnimator transXArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).translationX(1.0f).get();
-                    ObjectAnimator scaleXArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).scaleX(1.0f).get();
-                    ObjectAnimator scaleYArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).scaleY(1.0f).get();
-                    ObjectAnimator fadeArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).alpha(1.0f).get();
+                    ObjectAnimator transXArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.TRANSLATION_X, 1.0f);
+                    ObjectAnimator scaleXArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.SCALE_X, 1.0f);
+                    ObjectAnimator scaleYArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.SCALE_Y, 1.0f);
+                    ObjectAnimator fadeArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.ALPHA, 1.0f);
                     transXArrowAnim.setStartDelay(150);
                     scaleXArrowAnim.setStartDelay(150);
                     scaleYArrowAnim.setStartDelay(150);
@@ -1429,12 +1426,11 @@ public class FloatingSearchView extends FrameLayout {
                 mLeftAction.setImageDrawable(mIconBackArrow);
 
                 if (withAnim) {
-                    ObjectAnimator searchInputTransXAnim = ViewPropertyObjectAnimator.animate(mSearchInputParent)
-                            .translationX(-Util.dpToPx(LEFT_MENU_WIDTH_AND_MARGIN_START_DP)).get();
+                    ObjectAnimator searchInputTransXAnim = ObjectAnimator.ofFloat(mSearchInputParent, View.TRANSLATION_X, -Util.dpToPx(LEFT_MENU_WIDTH_AND_MARGIN_START_DP));
 
-                    ObjectAnimator scaleXArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).scaleX(0.5f).get();
-                    ObjectAnimator scaleYArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).scaleY(0.5f).get();
-                    ObjectAnimator fadeArrowAnim = ViewPropertyObjectAnimator.animate(mLeftAction).alpha(0.5f).get();
+                    ObjectAnimator scaleXArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.SCALE_X, 0.5f);
+                    ObjectAnimator scaleYArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.SCALE_Y, 0.5f);
+                    ObjectAnimator fadeArrowAnim = ObjectAnimator.ofFloat(mLeftAction, View.ALPHA, 0.5f);
                     scaleXArrowAnim.setDuration(300);
                     scaleYArrowAnim.setDuration(300);
                     fadeArrowAnim.setDuration(300);

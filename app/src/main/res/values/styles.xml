@@ -1,6 +1,7 @@
 <resources>
 
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- Bridge keeps the AppCompat look of existing widgets while satisfying Material 1.x's theme check. -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
         <item name="colorPrimary">@color/color_blue_7</item>
         <item name="colorPrimaryDark">@color/color_blue_7</item>
     </style>

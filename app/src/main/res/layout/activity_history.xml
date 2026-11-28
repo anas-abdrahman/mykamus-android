@@ -9,38 +9,46 @@
     tools:context=".ui.view.activity.ActivityHistory"
     android:background="@color/color_blue_1">
 
-        <RelativeLayout
+        <LinearLayout
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:background="@color/color_blue_7">
 
-            <TextView
-                android:id="@+id/txt_title_history"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentTop="true"
-                android:text="History"
-                android:drawableStart="@drawable/ic_dot"
-                android:drawablePadding="10dp"
-                android:textColor="@color/colorWhiteOver"
-                android:padding="15dp"/>
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-            <TextView
-                android:id="@+id/txt_remove_all"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_alignParentTop="true"
-                android:drawableRight="@drawable/ic_delete"
-                android:drawablePadding="5dp"
-                android:textSize="12sp"
-                android:gravity="center"
-                android:padding="12dp"
-                android:text="Remove All"
-                android:textColor="@color/colorWhiteOver" />
+                <TextView
+                    android:id="@+id/txt_title_history"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_alignParentTop="true"
+                    android:text="History"
+                    android:drawableStart="@drawable/ic_dot"
+                    android:drawablePadding="10dp"
+                    android:textColor="@color/colorWhiteOver"
+                    android:padding="15dp"/>
 
-        </RelativeLayout>
+                <TextView
+                    android:id="@+id/txt_remove_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_alignParentTop="true"
+                    android:drawableRight="@drawable/ic_delete"
+                    android:drawablePadding="5dp"
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:padding="12dp"
+                    android:text="Remove All"
+                    android:textColor="@color/colorWhiteOver" />
+
+            </RelativeLayout>
+
+        </LinearLayout>
 
     <View
         android:layout_width="match_parent"
@@ -92,14 +100,10 @@
         android:divider="@null"
         android:layout_weight="1"/>
 
-    <com.google.android.gms.ads.AdView
-        android:layout_marginTop="5dp"
-        android:id="@+id/adView_history"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        ads:adUnitId="@string/app_ads_history"
-        ads:adSize="SMART_BANNER">
-    </com.google.android.gms.ads.AdView>
+    <FrameLayout
+        android:id="@+id/adContainer_history"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 
 </LinearLayout>

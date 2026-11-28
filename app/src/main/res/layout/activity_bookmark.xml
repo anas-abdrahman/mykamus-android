@@ -70,14 +70,10 @@
         android:background="@color/color_blue_1"
         android:layout_weight="1"/>
 
-    <com.google.android.gms.ads.AdView
-        android:layout_marginTop="5dp"
-        android:id="@+id/adView_bookmark"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        ads:adUnitId="@string/app_ads_bookmark"
-        ads:adSize="SMART_BANNER">
-    </com.google.android.gms.ads.AdView>
+    <FrameLayout
+        android:id="@+id/adContainer_bookmark"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 
 </LinearLayout>

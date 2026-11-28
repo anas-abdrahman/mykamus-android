@@ -52,7 +52,7 @@ import androidx.appcompat.widget.ListPopupWindow;
 public class MenuPopupHelper implements AdapterView.OnItemClickListener, View.OnKeyListener, ViewTreeObserver.OnGlobalLayoutListener, PopupWindow.OnDismissListener, MenuPresenter {
     private static final String TAG = "MenuPopupHelper";
 
-    static final int ITEM_LAYOUT = R.layout.abc_popup_menu_item_layout;
+    static final int ITEM_LAYOUT = androidx.appcompat.R.layout.abc_popup_menu_item_layout;
     private final Context mContext;
     private final LayoutInflater mInflater;
     private final MenuBuilder mMenu;
@@ -73,10 +73,10 @@ public class MenuPopupHelper implements AdapterView.OnItemClickListener, View.On
     private int mContentWidth;
     private int mDropDownGravity = Gravity.NO_GRAVITY;
     public MenuPopupHelper(Context context, MenuBuilder menu) {
-        this(context, menu, null, false, R.attr.popupMenuStyle);
+        this(context, menu, null, false, androidx.appcompat.R.attr.popupMenuStyle);
     }
     public MenuPopupHelper(Context context, MenuBuilder menu, View anchorView) {
-        this(context, menu, anchorView, false, R.attr.popupMenuStyle);
+        this(context, menu, anchorView, false, androidx.appcompat.R.attr.popupMenuStyle);
     }
     public MenuPopupHelper(Context context, MenuBuilder menu, View anchorView,
                            boolean overflowOnly, int popupStyleAttr) {
@@ -95,7 +95,7 @@ public class MenuPopupHelper implements AdapterView.OnItemClickListener, View.On
         mPopupStyleRes = popupStyleRes;
         final Resources res = context.getResources();
         mPopupMaxWidth = Math.max(res.getDisplayMetrics().widthPixels / 2,
-                res.getDimensionPixelSize(R.dimen.abc_config_prefDialogWidth));
+                res.getDimensionPixelSize(androidx.appcompat.R.dimen.abc_config_prefDialogWidth));
         mAnchorView = anchorView;
         // Present the menu using our context, not the menu builder's context.
         menu.addMenuPresenter(this, context);

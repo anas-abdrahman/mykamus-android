@@ -1,21 +1,24 @@
 package com.mynasmah.mykamus.ui.view.activity
 
-import android.os.AsyncTask
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
+import androidx.lifecycle.lifecycleScope
 
 import com.google.android.material.snackbar.Snackbar
 import com.mynasmah.mykamus.ui.adapter.HistoryAdapter
 import com.mynasmah.mykamus.data.model.History
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.model.save.SaveHistory
-import kotlinx.android.synthetic.main.activity_history.*
+import com.mynasmah.mykamus.databinding.ActivityHistoryBinding
+import com.mynasmah.mykamus.utils.addSystemBarPadding
+import com.mynasmah.mykamus.utils.loadAdaptiveBanner
+import com.mynasmah.mykamus.utils.setupEdgeToEdge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 class ActivityHistory : AppCompatActivity() {
@@ -32,12 +35,15 @@ class ActivityHistory : AppCompatActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
 
+        setupEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_history)
 
-        val mAdView = findViewById<AdView>(R.id.adView_history)
-        val adRequest = AdRequest.Builder().build()
-        mAdView.loadAd(adRequest)
+        val binding = ActivityHistoryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.header.addSystemBarPadding(top = true)
+        binding.adContainerHistory.addSystemBarPadding(bottom = true)
+        binding.adContainerHistory.loadAdaptiveBanner(this, getString(R.string.app_ads_history))
 
         saveKamus = SaveHistory()
         historys = saveKamus.getHistory(this)
@@ -79,7 +85,7 @@ class ActivityHistory : AppCompatActivity() {
 
                     Snackbar.make(v, "The History has been successfully removed!", Snackbar.LENGTH_SHORT).show()
 
-                    AsyncTask.execute {
+                    lifecycleScope.launch(Dispatchers.IO) {
                         try {
 
                             if (checkFavoriteItem(historys!![0])) {
@@ -88,7 +94,7 @@ class ActivityHistory : AppCompatActivity() {
 
                                     try {
 
-                                        saveKamus.removeHistory(this, historys!![i])
+                                        saveKamus.removeHistory(this@ActivityHistory, historys!![i])
                                         historys!!.removeAt(i)
 
                                     } catch (e: Exception) {}
@@ -138,7 +144,7 @@ class ActivityHistory : AppCompatActivity() {
 
         val textOfFavorite = "Search History ( $count )"
 
-        txt_title_history.text = textOfFavorite
+        txt_title.text = textOfFavorite
     }
 
 }

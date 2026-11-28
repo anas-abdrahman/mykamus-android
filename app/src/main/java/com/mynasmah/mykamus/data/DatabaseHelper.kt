@@ -10,7 +10,9 @@ import com.mynasmah.mykamus.data.model.Suggestion
 import com.mynasmah.mykamus.di.annotation.ApplicationContext
 import com.mynasmah.mykamus.di.annotation.DatabaseInfo
 import com.mynasmah.mykamus.utils.Constants
+import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
@@ -62,23 +64,25 @@ class DatabaseHelper
         return emptyList()
     }
 
+    /**
+     * Copies the bundled dictionary DB out of the APK. Written to a temp file and renamed at the
+     * end, so an interrupted copy can never leave a truncated DB that looks like a valid one.
+     */
     fun copyDatabase() {
 
-        val localInputStream = context.assets.open(Constants.DB_NAME)
+        val target = File(databaseFile)
+        val temp = File("$databaseFile.tmp")
 
-        val localFileOutputStream = FileOutputStream(databaseFile)
-
-        val arrayOfByte = ByteArray(1024)
-
-        while (true) {
-            val i = localInputStream.read(arrayOfByte)
-            if (i <= 0) {
-                localFileOutputStream.flush()
-                localFileOutputStream.close()
-                localInputStream.close()
-                return
+        context.assets.open(Constants.DB_NAME).use { input ->
+            FileOutputStream(temp).use { output ->
+                input.copyTo(output, 64 * 1024)
+                output.flush()
             }
-            localFileOutputStream.write(arrayOfByte, 0, i)
+        }
+
+        if (!temp.renameTo(target)) {
+            temp.delete()
+            throw IOException("Could not move database into place: $target")
         }
     }
 

@@ -6,13 +6,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.google.android.gms.ads.AdView
-        android:id="@+id/adView_home"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        ads:adSize="SMART_BANNER"
-        android:visibility="visible"
-        ads:adUnitId="@string/app_ads_home">
-    </com.google.android.gms.ads.AdView>
+    <FrameLayout
+        android:id="@+id/adContainer_home"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 </LinearLayout>
