@@ -61,10 +61,14 @@ class DatabaseHelper @Inject constructor(@ApplicationContext private val context
         val isSarafEnable = language == Constants.AR &&
                 PreferenceManager.getDefaultSharedPreferences(context).getBoolean(Constants.SARAF_ENABLE, true)
 
-        // The typed text first; a vocalized Arabic query falls back to its plain spelling (see KamusSql.queryVariants).
-        return KamusSql.firstNonEmpty(word, language) { text ->
-            KamusSql.search(text, language, isSarafEnable)?.let(::queryKamus).orEmpty()
+        // The typed text first; only when it finds nothing, the fallbacks (plain Arabic spelling, apostrophes
+        // ignored for Malay and English). See KamusSql.searchAttempts.
+        for (sql in KamusSql.searchAttempts(word, language, isSarafEnable)) {
+            val rows = queryKamus(sql)
+            if (rows.isNotEmpty()) return rows
         }
+
+        return emptyList()
     }
 
 

@@ -34,6 +34,7 @@ assistant) exists. None does. Sprint 0 delivers the foundation they will be buil
 | [DICTIONARY_DATA_QUALITY.md](DICTIONARY_DATA_QUALITY.md) | Sprint 1: read-only data-quality report of the dictionary, with ids. |
 | [SPRINT_1_REPORT.md](SPRINT_1_REPORT.md) | What Sprint 1 did, what it did not, the results and the next sprint. |
 | [SPRINT_2_REPORT.md](SPRINT_2_REPORT.md) | What Sprint 2 did (the first change to the app's search), the results and the next sprint. |
+| [SPRINT_3_REPORT.md](SPRINT_3_REPORT.md) | What Sprint 3 did (the first UI tests, an API 24 launch crash, apostrophe search), the results and the next sprint. |
 
 ## Reading order
 
@@ -55,6 +56,15 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew :app:assembleDebug :app:assembleQa :app:assembleRelease
 ./gradlew :app:lintDebug                  # run on its own, not in the same invocation as assembleQa
 
-# Instrumented tests (need a running emulator or device)
+# Instrumented tests, including the UI tests (need a running emulator or device)
 ./gradlew :app:connectedDebugAndroidTest
+
+# Lighter on memory: build once, stop Gradle, then run the tests with adb
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest && ./gradlew --stop
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w com.mynasmah.mykamus.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+On a Mac with 16 GB, an emulator and a running Gradle daemon together can starve the machine; the emulator may then be
+killed or the UI tests may time out.

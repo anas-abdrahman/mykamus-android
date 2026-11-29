@@ -109,6 +109,42 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun submittingASearchDropsTheLookupStillWaitingForThePause() = runTest(dispatcher) {
+        val dictionary = FakeDictionary(suggestions = mapOf("wat" to listOf("water")))
+        val vm = HomeViewModel(dictionary, dispatcher)
+        val seen = collectSuggestions(vm)
+
+        vm.onQueryChanged("wat", "english")
+        runCurrent()
+        advanceTimeBy(100)             // search is pressed before the pause in typing is over
+        vm.onSearchSubmitted("english")
+        runCurrent()
+        advanceTimeBy(HomeViewModel.SUGGEST_DEBOUNCE_MS * 2)
+        runCurrent()
+
+        assertTrue("the abandoned text was still looked up", dictionary.suggested.isEmpty())
+        assertEquals(SuggestionsUi.Cleared, seen.last())
+        assertTrue(seen.none { it is SuggestionsUi.Loaded })
+    }
+
+    @Test
+    fun typingAfterASubmittedSearchStartsSuggestionsAgain() = runTest(dispatcher) {
+        val dictionary = FakeDictionary(suggestions = mapOf("boo" to listOf("book")))
+        val vm = HomeViewModel(dictionary, dispatcher)
+        val seen = collectSuggestions(vm)
+
+        vm.onSearchSubmitted("english")
+        runCurrent()
+        vm.onQueryChanged("boo", "english")
+        runCurrent()
+        advanceTimeBy(HomeViewModel.SUGGEST_DEBOUNCE_MS)
+        runCurrent()
+
+        assertEquals(listOf("boo"), dictionary.suggested)
+        assertEquals(listOf("book"), (seen.last() as SuggestionsUi.Loaded).items.map { it.suggestion })
+    }
+
+    @Test
     fun anEmptyQueryClearsTheListAtOnceWithoutTouchingTheDatabase() = runTest(dispatcher) {
         val dictionary = FakeDictionary()
         val vm = HomeViewModel(dictionary, dispatcher)

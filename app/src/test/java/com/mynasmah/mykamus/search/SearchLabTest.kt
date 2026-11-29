@@ -324,6 +324,54 @@ class SearchLabTest {
         println("SPRINT1-SEARCH-STAT large run took ${(System.nanoTime() - started) / 1_000_000_000} s")
     }
 
+    /**
+     * Where does the target of a probe land in the CURRENT search when the page limit is removed? Tells whether a
+     * miss on page 1 is a near miss (page 2) or far away, which decides whether ranking work could help.
+     */
+    @Test
+    fun rankDiagnosisForTheSearchBaselineReport() {
+        assumeTrue("set MYKAMUS_SEARCH_LAB=1 to run", System.getenv("MYKAMUS_SEARCH_LAB") == "1")
+
+        val perType = System.getenv("MYKAMUS_SEARCH_LAB_N")?.toIntOrNull() ?: 150
+
+        class Rank { var n = 0; var empty = 0; var page1 = 0; var rank31to60 = 0; var rank61to150 = 0; var later = 0; var absent = 0 }
+
+        val byType = linkedMapOf<String, Rank>()
+
+        for (probe in probes(perType) + affixProbes(perType)) {
+
+            val sql = KamusSql.search(probe.query, Constants.AR, sarafEnabled = true)!!.replace(" LIMIT 30 ", " ").replace(" LIMIT 10 ", " ")
+
+            val ids = db.createStatement().use { statement ->
+                statement.executeQuery(sql).use { results ->
+                    val out = ArrayList<Int>()
+                    while (results.next()) out.add(results.getInt(1))
+                    out
+                }
+            }
+
+            val rank = ids.indexOf(probe.targetId)
+            val stat = byType.getOrPut(probe.type) { Rank() }
+
+            stat.n++
+            when {
+                ids.isEmpty() -> stat.empty++
+                rank < 0 -> stat.absent++
+                rank < 30 -> stat.page1++
+                rank < 60 -> stat.rank31to60++
+                rank < 150 -> stat.rank61to150++
+                else -> stat.later++
+            }
+        }
+
+        for ((type, r) in byType) {
+            println(
+                    "SPRINT3-RANK type=$type n=${r.n} empty=${r.empty} page1=${r.page1} rank31to60=${r.rank31to60} " +
+                            "rank61to150=${r.rank61to150} later=${r.later} absent=${r.absent}"
+            )
+        }
+    }
+
     private fun timeMs(block: () -> Unit): Double {
         val start = System.nanoTime()
         block()

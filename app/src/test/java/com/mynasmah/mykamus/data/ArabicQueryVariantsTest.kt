@@ -48,9 +48,20 @@ class ArabicQueryVariantsTest {
         }
     }
 
-    /** The same lookup the app does in `DatabaseHelper.getKamusData`: the typed text, then the fallback. */
-    private fun withFallback(text: String, language: String = Constants.AR): List<Int> =
-            KamusSql.firstNonEmpty(text, language) { variant -> literal(variant, language) }
+    /** The same lookup the app does in `DatabaseHelper.getKamusData`: the statements in order, the first with rows wins. */
+    private fun withFallback(text: String, language: String = Constants.AR): List<Int> {
+        for (sql in KamusSql.searchAttempts(text, language, sarafEnabled = true)) {
+            val ids = db.createStatement().use { statement ->
+                statement.executeQuery(sql).use { results ->
+                    val out = ArrayList<Int>()
+                    while (results.next()) out.add(results.getInt(1))
+                    out
+                }
+            }
+            if (ids.isNotEmpty()) return ids
+        }
+        return emptyList()
+    }
 
     // ---------------------------------------------------------------------------- variants
 

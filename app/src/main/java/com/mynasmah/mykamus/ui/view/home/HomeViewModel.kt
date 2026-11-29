@@ -74,6 +74,16 @@ class HomeViewModel @Inject constructor(
         queries.tryEmit(Query(text, language))
     }
 
+    /**
+     * The user submitted a search, so the autocomplete list is no longer wanted. This drops a lookup that is
+     * still waiting for the pause in typing, and clears the list: without it, a list arriving up to
+     * [SUGGEST_DEBOUNCE_MS] after the search (search pressed right after the last keystroke, a pasted text)
+     * popped up over the results the search had just produced.
+     */
+    fun onSearchSubmitted(language: String) {
+        queries.tryEmit(Query("", language))
+    }
+
     companion object {
         const val SUGGEST_DEBOUNCE_MS = 400L
     }

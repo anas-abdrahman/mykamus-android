@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ crops the splash icon to a circle; the inset keeps the whole logo inside it. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/logo"
-    android:inset="26%" />
+<!--
+    The splash icon for Android 7.0 and 7.1 (API 24 and 25). A percentage inset (see drawable-v26/splash_logo.xml)
+    makes the theme fail to load on Android 7.0, so the app crashed on launch there. These versions draw the icon
+    on the window background and do not crop it to a circle, so no inset is needed.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/logo" />
+</layer-list>

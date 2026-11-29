@@ -35,6 +35,65 @@ object KamusSql {
     }
 
     /**
+     * The statements to try for one search, in order; the first that returns rows wins (see
+     * `DatabaseHelper.getKamusData`). The first is always the search for the text as typed, so a query that
+     * finds rows today returns exactly the same rows in the same order. Only when it finds nothing:
+     *  - Arabic: the plain and the folded spelling of the query ([queryVariants]);
+     *  - Malay and English: the same search ignoring apostrophes on both sides ([searchIgnoringApostrophes]).
+     */
+    fun searchAttempts(word: String, language: String, sarafEnabled: Boolean): List<String> {
+
+        val typed = search(word, language, sarafEnabled) ?: return emptyList()
+
+        val later = when (language) {
+            Constants.AR -> queryVariants(word, language).drop(1).mapNotNull { search(it, language, sarafEnabled) }
+            else -> listOfNotNull(searchIgnoringApostrophes(word, language))
+        }
+
+        return listOf(typed) + later
+    }
+
+    /**
+     * Malay and English only: the full search with every apostrophe-like character removed from the query AND
+     * from the column, so that "gentlemen's agreement" finds "Gentlemen`S Agreement" and "bidah" finds
+     * "Bid'Ah". The dictionary spells the apostrophe in several ways (' ` ’ and more) inside the same
+     * language. Null for Arabic, unknown languages, and a query that is only apostrophes.
+     */
+    fun searchIgnoringApostrophes(word: String, language: String): String? {
+
+        val column = when (language) {
+            Constants.MY -> "melayu"
+            Constants.EN -> "english"
+            else -> return null
+        }
+
+        val stripped = word.filterNot { it in APOSTROPHES }.trim()
+        if (stripped.isEmpty()) return null
+
+        val safe = stripped.escapeSqlLiteral()
+        val expression = withoutApostrophes(column)
+
+        val where = if (language == Constants.MY) QueryUtils.melayuQuery(safe, expression) else QueryUtils.englishQuery(safe, expression)
+
+        val limit = if (word.length > 2) " LIMIT 30 " else " LIMIT 10 "
+
+        return "SELECT * FROM Kamus WHERE $where $limit"
+    }
+
+    /** The characters people type for an apostrophe: ' ` and the typographic and modifier forms. Removed from the QUERY. */
+    private const val APOSTROPHES = "'`\u2019\u2018\u00B4\u02BC\u02BB"
+
+    /**
+     * The apostrophe forms the dictionary actually contains (a test checks that no other form occurs). Only these are
+     * removed from the COLUMN: every nested REPLACE costs time on every one of the 79,016 rows.
+     */
+    private const val STORED_APOSTROPHES = "'`\u2019"
+
+    /** A SQL expression for [column] with every apostrophe form stored in the dictionary removed. */
+    private fun withoutApostrophes(column: String): String =
+            STORED_APOSTROPHES.fold(column) { inner, c -> "REPLACE($inner, ${if (c == '\'') "\'\'\'\'" else "'$c'"}, '')" }
+
+    /**
      * Autocomplete lookup. Returns null for an unknown [language], and for a single character
      * (it would match most of the dictionary).
      */

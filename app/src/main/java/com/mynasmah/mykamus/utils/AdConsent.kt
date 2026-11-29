@@ -42,11 +42,17 @@ object AdConsent {
     /**
      * Debug builds only: `adb shell am start -n <activity> --es consent_debug eea` pretends the
      * device is in the EEA ("us" = a US state with privacy law, "other", or "reset" to forget the
-     * stored answer).
+     * stored answer). `no_ads` never allows ads at all: the UI tests use it, because an ad's WebView can
+     * block the main thread for seconds on an emulator.
      */
     const val EXTRA_DEBUG = "consent_debug"
 
+    /** The [EXTRA_DEBUG] value that switches ads off, in debug builds only. */
+    const val NO_ADS = "no_ads"
+
     fun gather(activity: Activity, debug: String? = null) {
+
+        if (BuildConfig.DEBUG && debug == NO_ADS) return
 
         val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
 

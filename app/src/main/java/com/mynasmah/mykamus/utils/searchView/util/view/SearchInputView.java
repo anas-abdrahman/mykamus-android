@@ -16,7 +16,11 @@ public class SearchInputView extends AppCompatEditText {
         public boolean onKey(View view, int keyCode, KeyEvent keyEvent) {
 
             if (keyCode == KeyEvent.KEYCODE_ENTER && mSearchKeyListener != null) {
-                mSearchKeyListener.onSearchKeyClicked();
+                // The keyboard's search button arrives as a key DOWN and a key UP. Searching on both ran every
+                // search twice (the screen flashed "Searching" twice); search on DOWN, consume both.
+                if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+                    mSearchKeyListener.onSearchKeyClicked();
+                }
                 return true;
             }
             return false;

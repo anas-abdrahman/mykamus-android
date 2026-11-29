@@ -206,3 +206,88 @@ gain. A key file costs 2.5 MB and a first-run build under a second on these emul
 
 Limits: the same as in section 3 (probes derived from the dictionary, Arabic only, emulator data). The affix
 probes are synthetic. Real-device timings are still UNKNOWN.
+
+## 7. Sprint 3 update: ranking, apostrophes and the first UI tests
+
+### 7.1 Is ranking the problem? (rank diagnosis of the search before the fallback)
+
+`SearchLabTest.rankDiagnosisForTheSearchBaselineReport` runs the current search without the page limit and records
+where the target lands (150 probes per type, opt-in with `MYKAMUS_SEARCH_LAB=1`):
+
+| Probe type | empty result | on page 1 | rank 31 to 60 | rank 61 to 150 | later | not matched at all |
+|---|---|---|---|---|---|---|
+| plain | 0 | 150 | 0 | 0 | 0 | 0 |
+| with harakat | 150 | 0 | 0 | 0 | 0 | 0 |
+| hamza typed on the first letter | 131 | 0 | 0 | 0 | 0 | 19 |
+| ha for ta marbuta | 10 | 132 | 1 | 0 | 0 | 7 |
+| hamza omitted | 5 | 128 | 3 | 3 | 1 | 10 |
+| ya for alef maqsura | 2 | 127 | 8 | 5 | 2 | 6 |
+| ta marbuta for ha | 1 | 133 | 3 | 0 | 0 | 13 |
+| `ال` + headword | 12 | 125 | 2 | 1 | 0 | 10 |
+| headword + `ون` / `ين` / `ات` | 0 | 146 / 146 / 147 | 1 / 1 / 1 | 0 | 0 | 3 / 3 / 2 |
+| first-letter swap | 0 | 150 | 0 | 0 | 0 | 0 |
+
+Of the probes that return something but miss page 1, **54 are not matched at all and only 32 are ranked on page 2 or
+later**. Better ranking could therefore recover at most about a third of those misses, and a page of 50 instead of 30
+would recover very few. **No ranking change was made**: the larger gain is in matching (the empty results are handled by
+the fallbacks), not in order.
+
+### 7.2 Apostrophes in Malay and English
+
+The dictionary writes the apostrophe in several ways inside the same language (`DICTIONARY_DATA_QUALITY.md`): Malay
+uses `'` in 16 rows, a grave accent in 37 and a curly `’` in 12; English uses a grave accent in **668 rows**
+("One`S", "Gentlemen`S Agreement") and a curly one in 1. A keyboard types `'`, so "gentlemen's agreement",
+"bidah" and "mi'raj" found nothing.
+
+`KamusSql.searchAttempts` now returns, for Malay and English, the search as typed first and, only if that finds nothing,
+the same search with apostrophe-like characters removed from the query and from the column
+(`KamusSql.searchIgnoringApostrophes`, a nested `REPLACE` over the three forms the data contains; a unit test fails if
+another form ever appears). Queries that find rows are unchanged.
+
+| Query | before | now |
+|---|---|---|
+| English `gentlemen's agreement` | no result | "Gentlemen`S Agreement" (id 301) |
+| Malay `bidah` | no result | "Bid'Ah, ..." (id 16346); shown on the real UI of an R8 build on API 24 |
+| Malay `mi'raj` | no result | "Mi’Raj" (id 5766) |
+
+Cost on the emulators (median of 5, data layer only): a search that finds rows as typed is unchanged (English `water`
+23.8 ms, Arabic `كتاب` 36.1 ms on API 36). The apostrophe attempt costs about 75 to 95 ms, so a **miss in English or Malay
+now takes about 70 to 95 ms** (about 20 ms before), and an Arabic miss stays about 19 ms. Emulator figures:
+
+| | API 24 | API 36 |
+|---|---|---|
+| Arabic, vocalized (fallback hit) | 78.9 ms | 78.3 ms |
+| Arabic, miss (3 attempts) | 17.3 ms | 19.2 ms |
+| English, apostrophe fallback hit | 71.4 ms | 74.5 ms |
+| English, miss (2 attempts) | 78.2 ms | 86.2 ms |
+| Malay, apostrophe fallback hit | 93.9 ms | 96.7 ms |
+| Malay, miss (2 attempts) | 91.6 ms | 85.3 ms |
+
+The first version removed seven forms from the column and cost about 110 to 130 ms; limiting it to the three forms
+that exist roughly halved that.
+
+### 7.3 UI tests and what they found
+
+`app/src/androidTest/.../ui/SearchScreenSmokeTest.kt` (7 tests, Espresso, real touch and key events): English search,
+Arabic vocalized search, no-result page, tapping the star saves and removes a bookmark, tapping a result opens the
+details and Back returns, the result title survives the details screen, and a late autocomplete list does not cover the
+results. On the API 36 emulator the 7 tests passed in 4 runs before the retry helper described below, and then in 6 consecutive runs with it. The full
+suite of 29 passed once on API 36 (before the retry helper) and failed once there (1 of 29, the flake described below, again before the helper); after
+the helper, the full suite of 29 passed on the API 24 emulator. The helper only touches the UI test file, and the 22 other tests were not run again
+on API 36 after it.
+
+They found, and this sprint fixed, three bugs that no other test could see:
+
+1. **The app did not launch on Android 7.0 (API 24, the minimum).** The splash icon used a percentage inset that
+   Android 7.0 cannot load, so the theme failed and the app crashed at start (`FATAL EXCEPTION`, `splash_logo`).
+   It dates from the Phase 3 splash screen. Fix: a plain drawable for API 24 and 25 and the inset version for API 26+.
+2. **Every search ran twice.** The keyboard's search button arrives as a key down and a key up, and the search bar searched
+   on both (since the original 2018 code), flashing "Searching" twice. It now searches on the key down only.
+3. **A late autocomplete list popped up over the results.** If search was pressed within 400 ms of the last keystroke (a
+   pasted text, a fast typist), the pending autocomplete lookup still completed afterwards and its list covered the result
+   rows. Submitting a search now drops it.
+
+Testing notes: an ad's WebView can block the main thread for seconds on an emulator, so the tests start the activity with
+the debug-only extra `consent_debug=no_ads` (`AdConsent.NO_ADS`, ignored by release builds). In about 48 searches the key
+press did not start a search twice (a screenshot showed the text typed and no search); the cause is not known and the
+test helper presses the key again when nothing starts.

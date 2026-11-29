@@ -286,7 +286,7 @@ object QueryUtils {
                 )
     }
 
-    fun melayuQuery(str: String): String {
+    fun melayuQuery(str: String, column: String = "melayu"): String {
         var value = str
 
         try {
@@ -312,22 +312,22 @@ object QueryUtils {
         }
 
 
-        return " melayu LIKE  '%" + value + "%' ORDER BY (" +
-                "CASE WHEN melayu = '" + value + "' " +
-                "THEN 1 WHEN melayu LIKE '" + value + ",%' " +
-                "OR melayu LIKE '" + value + " ,%' " +
-                "THEN 2 WHEN  melayu LIKE '%," + value + "' " +
-                "THEN 3 WHEN melayu LIKE '%," + value + ",%' " +
-                "OR melayu LIKE '%," + value + " ,%' " +
-                "OR melayu LIKE '%, " + value + ",%' " +
-                "OR melayu LIKE '%, " + value + " ,%' " +
-                "THEN 4 WHEN melayu LIKE '" + value + " %' " +
-                "THEN 5 WHEN melayu LIKE '" + value + "%'  " +
+        return " " + column + " LIKE  '%" + value + "%' ORDER BY (" +
+                "CASE WHEN " + column + " = '" + value + "' " +
+                "THEN 1 WHEN " + column + " LIKE '" + value + ",%' " +
+                "OR " + column + " LIKE '" + value + " ,%' " +
+                "THEN 2 WHEN  " + column + " LIKE '%," + value + "' " +
+                "THEN 3 WHEN " + column + " LIKE '%," + value + ",%' " +
+                "OR " + column + " LIKE '%," + value + " ,%' " +
+                "OR " + column + " LIKE '%, " + value + ",%' " +
+                "OR " + column + " LIKE '%, " + value + " ,%' " +
+                "THEN 4 WHEN " + column + " LIKE '" + value + " %' " +
+                "THEN 5 WHEN " + column + " LIKE '" + value + "%'  " +
                 "THEN 6 ELSE 7 END)"
 
     }
 
-    fun englishQuery(word: String): String {
+    fun englishQuery(word: String, column: String = "english"): String {
 
         var str = word
 
@@ -352,17 +352,17 @@ object QueryUtils {
             e.printStackTrace()
         }
 
-        return " english LIKE  '%" + str + "%' ORDER BY (" +
-                "CASE WHEN english = '" + str + "' " +
-                "THEN 1 WHEN english LIKE '" + str + ",%' " +
-                "   OR english LIKE '" + str + " ,%' " +
-                "THEN 2 WHEN  english LIKE '%," + str + "' " +
-                "THEN 3 WHEN english LIKE '%," + str + ",%' " +
-                "OR english LIKE '%," + str + " ,%' " +
-                "OR english LIKE '%, " + str + ",%' " +
-                "OR english LIKE '%, " + str + " ,%' " +
-                "THEN 4 WHEN english LIKE '" + str + " %' " +
-                "THEN 5 WHEN english LIKE '" + str + "%'  " +
+        return " " + column + " LIKE  '%" + str + "%' ORDER BY (" +
+                "CASE WHEN " + column + " = '" + str + "' " +
+                "THEN 1 WHEN " + column + " LIKE '" + str + ",%' " +
+                "   OR " + column + " LIKE '" + str + " ,%' " +
+                "THEN 2 WHEN  " + column + " LIKE '%," + str + "' " +
+                "THEN 3 WHEN " + column + " LIKE '%," + str + ",%' " +
+                "OR " + column + " LIKE '%," + str + " ,%' " +
+                "OR " + column + " LIKE '%, " + str + ",%' " +
+                "OR " + column + " LIKE '%, " + str + " ,%' " +
+                "THEN 4 WHEN " + column + " LIKE '" + str + " %' " +
+                "THEN 5 WHEN " + column + " LIKE '" + str + "%'  " +
                 "THEN 6 ELSE 7 END)"
 
     }

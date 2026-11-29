@@ -153,6 +153,17 @@ other = collections.Counter(c for r in rows for c in (r[1] or "") if not is_arab
 w("- Non-letter characters inside `arab_cari`, by frequency: %s" % ", ".join("`%s` %d" % (c, n) for c, n in other.most_common(10)))
 w("")
 
+w("### Apostrophe-like characters in the translation columns")
+w("")
+w("The same language uses several characters for an apostrophe, so a straight apostrophe typed by a keyboard does not match them all (the search ignores them since Sprint 3).")
+w("")
+w("| Character | `melayu` rows | `english` rows |")
+w("|---|---|---|")
+for name, cp in [("apostrophe", 0x27), ("grave accent", 0x60), ("right single quotation mark", 0x2019), ("left single quotation mark", 0x2018), ("acute accent", 0xB4), ("modifier letter apostrophe", 0x2BC), ("modifier letter turned comma", 0x2BB)]:
+    ch = chr(cp)
+    w("| %s (U+%04X) | %d | %d |" % (name, cp, sum(1 for r in rows if ch in (r[4] or "")), sum(1 for r in rows if ch in (r[5] or ""))))
+w("")
+
 w("## 3. Spelling consistency of the search column")
 w("")
 def count_with(ch):

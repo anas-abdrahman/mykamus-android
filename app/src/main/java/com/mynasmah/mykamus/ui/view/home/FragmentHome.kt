@@ -309,6 +309,9 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
     override fun sendData(str: String) {
 
+        // A late autocomplete list must not appear over the results of this search.
+        viewModel.onSearchSubmitted(language)
+
         // The page for the current language; every language page is kept alive (see initPager).
         val page = childFragmentManager.fragments
                 .filterIsInstance<FragmentKamus>()

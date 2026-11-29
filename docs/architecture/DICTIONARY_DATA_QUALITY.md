@@ -124,6 +124,20 @@ First 15 of those, as id lists: [968, 969]; [3430, 3431]; [3459, 3460]; [5068, 5
 - Rows with leading or trailing whitespace: `arab_cari` 0, `arab_ori` 0, `arab_des` 0, `melayu` 0, `english` 0
 - Non-letter characters inside `arab_cari`, by frequency: `-` 3786, `[` 728, `]` 728, `(` 49, `)` 49, `/` 48, `!` 40, `؟` 33, `1` 24, `0` 16
 
+### Apostrophe-like characters in the translation columns
+
+The same language uses several characters for an apostrophe, so a straight apostrophe typed by a keyboard does not match them all (the search ignores them since Sprint 3).
+
+| Character | `melayu` rows | `english` rows |
+|---|---|---|
+| apostrophe (U+0027) | 16 | 0 |
+| grave accent (U+0060) | 37 | 668 |
+| right single quotation mark (U+2019) | 12 | 1 |
+| left single quotation mark (U+2018) | 0 | 0 |
+| acute accent (U+00B4) | 0 | 0 |
+| modifier letter apostrophe (U+02BC) | 0 | 0 |
+| modifier letter turned comma (U+02BB) | 0 | 0 |
+
 ## 3. Spelling consistency of the search column
 
 Rows whose `arab_cari` contains each spelling variant (not normalized, which is why the search needs the rules in `QueryUtils`):

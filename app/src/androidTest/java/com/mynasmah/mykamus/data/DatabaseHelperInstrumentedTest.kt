@@ -4,6 +4,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mynasmah.mykamus.utils.Constants
+import android.os.Build
+import android.util.Log
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -92,5 +94,45 @@ class DatabaseHelperInstrumentedTest {
                 helper.getKamusSuggestion("ارس", Constants.AR).map { it.body },
                 helper.getKamusSuggestion("اَرْسَ", Constants.AR).map { it.body }
         )
+    }
+
+    @Test
+    fun anApostropheTypedStraightFindsEntriesWrittenWithOtherApostrophes() {
+        // id 301 is "Gentlemen`S Agreement" (a grave accent), id 16346 "Bid'Ah", id 5766 "Mi’Raj" (a curly apostrophe).
+        assertTrue(literal("gentlemen's agreement", Constants.EN).isEmpty())
+        assertTrue(helper.getKamusData("gentlemen's agreement", Constants.EN).any { it.id == 301 })
+
+        assertTrue(helper.getKamusData("bidah", Constants.MY).any { it.id == 16346 })
+        assertTrue(helper.getKamusData("mi'raj", Constants.MY).any { it.id == 5766 })
+    }
+
+    @Test
+    fun reportWhatAMissAndAFallbackHitCost() {
+        // Median of 5 calls of the real data layer. A miss runs every attempt; the figures are indicative (emulator).
+        fun median(language: String, word: String): Pair<Double, Int> {
+            var rows = 0
+            val times = (1..5).map {
+                val start = System.nanoTime()
+                rows = helper.getKamusData(word, language).size
+                (System.nanoTime() - start) / 1_000_000.0
+            }
+            return times.sorted()[2] to rows
+        }
+
+        val cases = listOf(
+                Triple(Constants.AR, "كتاب", "hit as typed"),
+                Triple(Constants.AR, "اَرْسَلَ", "Arabic fallback hit"),
+                Triple(Constants.AR, "ظظظظظظ", "Arabic miss (3 attempts)"),
+                Triple(Constants.EN, "water", "English hit as typed"),
+                Triple(Constants.EN, "gentlemen's agreement", "English apostrophe fallback hit"),
+                Triple(Constants.EN, "zzqxjk", "English miss (2 attempts)"),
+                Triple(Constants.MY, "bidah", "Malay apostrophe fallback hit"),
+                Triple(Constants.MY, "zzqxjk", "Malay miss (2 attempts)")
+        )
+
+        for ((language, word, label) in cases) {
+            val (ms, rows) = median(language, word)
+            Log.i("SPRINT3-BENCH", "sdk=${Build.VERSION.SDK_INT} $label [$language '$word']: rows=$rows median=${"%.1f".format(ms)} ms")
+        }
     }
 }
