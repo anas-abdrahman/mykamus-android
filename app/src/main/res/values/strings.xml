@@ -93,6 +93,8 @@
     <string name="details">Details</string>
     <string name="label_offline">Offline</string>
 
+    <string name="total_searches">Total searches (%1$d) : %2$s</string>
+
     <!-- Accessibility -->
     <string name="cd_font_larger">Increase font size</string>
     <string name="cd_font_smaller">Decrease font size</string>

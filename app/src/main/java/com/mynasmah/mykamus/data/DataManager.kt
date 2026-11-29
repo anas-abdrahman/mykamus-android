@@ -1,36 +1,25 @@
 package com.mynasmah.mykamus.data
 
-import android.content.Context
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.data.model.Suggestion
-import com.mynasmah.mykamus.di.annotation.ApplicationContext
-import com.mynasmah.mykamus.ui.view.home.FragmentHome
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
+ * The SQLite-backed [Dictionary].
+ *
  * Created by ANAS on 25/15/17.
  */
+@Singleton
+class DataManager @Inject constructor(private val databaseHelper: DatabaseHelper) : Dictionary {
 
-@Singleton class DataManager @Inject constructor(@ApplicationContext private val mContext: Context, private val mDatabaseHelper: DatabaseHelper, private val mSharedPrefsHelper: SharedPrefsHelper) {
+    override fun databaseExists(): Boolean = databaseHelper.databaseExists()
 
-    fun copyDatabase()
-    {
-        return mDatabaseHelper.copyDatabase()
-    }
+    override fun ensureDatabase() = databaseHelper.ensureDatabase()
 
-    fun getKamus(string : String, language: String) : List<Kamus>
-    {
-        return mDatabaseHelper.getKamusData(string, language)
-    }
+    override fun search(word: String, language: String): List<Kamus> =
+            databaseHelper.getKamusData(word, language)
 
-    fun getSuggestion(string : String, language: String) : List<Suggestion>
-    {
-        return mDatabaseHelper.getKamusSuggestion(string, language)
-    }
-
-
-    fun getContex() : Context{
-        return mContext
-    }
+    override fun suggest(text: String, language: String): List<Suggestion> =
+            databaseHelper.getKamusSuggestion(text, language)
 }

@@ -9,12 +9,14 @@ import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.utils.AdConsent
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
+import dagger.hilt.android.AndroidEntryPoint
 
 
 /**
  * Created by ANAS on 2017/02/05.
  */
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

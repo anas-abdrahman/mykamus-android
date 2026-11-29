@@ -16,7 +16,7 @@ Please feel free to create issues, or fork and pull request - this project shoul
 - Kotlin
 - Java (vendored `FloatingSearchView`)
 - Material 3 with light and dark themes (follows the system, or choose in Settings)
-- Dagger 2 (KSP), Kotlin coroutines
+- Hilt (KSP), ViewModel + StateFlow, Kotlin coroutines
 - Firebase (Crashlytics, Analytics), AdMob with Google's User Messaging Platform (consent)
 - SQLite, Lucene spell-checker
 

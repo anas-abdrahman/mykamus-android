@@ -2,31 +2,24 @@ package com.mynasmah.mykamus.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.data.model.Suggestion
-import com.mynasmah.mykamus.di.annotation.ApplicationContext
-import com.mynasmah.mykamus.di.annotation.DatabaseInfo
 import com.mynasmah.mykamus.utils.Constants
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.random.Random
 
 /**
  * Created by ANAS on 29/01/19.
  */
 
 @Singleton
-class DatabaseHelper
-@Inject constructor(
-        @ApplicationContext val context: Context,
-        @DatabaseInfo val dbName: String,
-        @DatabaseInfo val version: Int?) : SQLiteOpenHelper(context, dbName, null, version!!) {
+class DatabaseHelper @Inject constructor(@ApplicationContext private val context: Context) {
 
     private val databaseFile: String = context.getDatabasePath(Constants.DB_NAME).path
 
@@ -83,7 +76,26 @@ class DatabaseHelper
      * Copies the bundled dictionary DB out of the APK. Written to a temp file and renamed at the
      * end, so an interrupted copy can never leave a truncated DB that looks like a valid one.
      */
-    fun copyDatabase() {
+    fun databaseExists(): Boolean = File(databaseFile).exists()
+
+    /**
+     * Makes sure the bundled dictionary is on disk, copying it on the very first run. Safe to call
+     * repeatedly and from several threads (a rotation during the first-run copy used to start a
+     * second copy into the same temp file).
+     */
+    @Synchronized
+    fun ensureDatabase() {
+        if (databaseExists()) return
+
+        try {
+            copyDatabase()
+        } catch (e: IOException) {
+            Log.e(TAG, "Could not copy the dictionary out of the APK", e)
+            throw e
+        }
+    }
+
+    private fun copyDatabase() {
 
         val target = File(databaseFile)
         val temp = File("$databaseFile.tmp")
@@ -265,9 +277,5 @@ class DatabaseHelper
 
         return listClear
     }
-
-    override fun onCreate(p0: SQLiteDatabase?) {}
-
-    override fun onUpgrade(p0: SQLiteDatabase?, p1: Int, p2: Int) {}
 
 }

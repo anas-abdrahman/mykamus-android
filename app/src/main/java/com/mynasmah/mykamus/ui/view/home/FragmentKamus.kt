@@ -2,24 +2,22 @@ package com.mynasmah.mykamus.ui.view.home
 
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.preference.PreferenceManager
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.lifecycle.lifecycleScope
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.DataManager
-import com.mynasmah.mykamus.data.SuggestionIndex
-import com.mynasmah.mykamus.data.model.History
-import com.mynasmah.mykamus.data.model.save.SaveBookmark
-import com.mynasmah.mykamus.data.model.save.SaveHistory
 import com.mynasmah.mykamus.ui.adapter.KamusAdapter
 import com.mynasmah.mykamus.ui.adapter.SuggestAdapter
 import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
@@ -27,18 +25,18 @@ import com.mynasmah.mykamus.ui.view.activity.ActivityDetails
 import com.mynasmah.mykamus.ui.view.activity.ActivityHistory
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.searchView.FloatingSearchView
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 
 /**
+ * One language page (Arabic, Malay or English). It only draws the [SearchUi] its [KamusViewModel]
+ * holds, so the results are still there after a rotation.
+ *
  * Created by NASMAH on 8/16/2017.
  */
-
-open class FragmentKamus : Fragment() {
+@AndroidEntryPoint
+class FragmentKamus : Fragment() {
 
     companion object {
         fun newInstance(language: String): FragmentKamus {
@@ -54,160 +52,130 @@ open class FragmentKamus : Fragment() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    private val viewModel: KamusViewModel by viewModels()
 
-        (activity?.application as MainApplication).component.inject(this)
+    /** The language this page searches (arab, melayu or english). */
+    val language: String?
+        get() = arguments?.getString(Constants.TAG_BAHASA)
 
-        initFragment(); initLanguage()
+    private val description: String
+        get() = getString(when (language) {
+            Constants.AR -> R.string.bahasa_arab
+            Constants.MY -> R.string.bahasa_melayu
+            else -> R.string.bahasa_english
+        })
 
-        language?.let { suggestionIndex.prepare(it) }
-    }
-
-    /** Fills the "Did you mean :" block. It stays hidden when there is nothing to suggest. */
-    private fun getSuggestionSearch() {
-
-        val query = DataQuery
-        val lang = language ?: return
-
-        viewLifecycleOwner.lifecycleScope.launch {
-
-            val list = suggestionIndex.suggest(lang, query)
-
-            // The user may have searched again while this was running.
-            if (list.isEmpty() || query != DataQuery || layoutNoResult.visibility != View.VISIBLE) return@launch
-
-            listSuggest.adapter = SuggestAdapter(requireContext(), list)
-
-            listSuggest.setOnItemClickListener { _, _, position, _ ->
-
-                val textNew = list[position]
-
-                searchKamus(textNew)
-
-                val etsearch = requireActivity().findViewById<FloatingSearchView>(R.id.et_search)
-                etsearch.setSearchText(textNew)
-
-            }
-
-            layoutSuggestion.visibility = View.VISIBLE
+    private val layoutResource: Int
+        get() = when (language) {
+            Constants.AR -> R.layout.listview_kamus_ar
+            Constants.MY -> R.layout.listview_kamus_my
+            else -> R.layout.listview_kamus_en
         }
-    }
 
+    private lateinit var layoutDashboard: LinearLayout
+    private lateinit var layoutResult: LinearLayout
+    private lateinit var layoutNoResult: LinearLayout
+    private lateinit var layoutSuggestion: LinearLayout
 
-    override fun onStart() {
-        super.onStart()
+    private lateinit var txtResult: TextView
+    private lateinit var txtQuestion: TextView
+    private lateinit var txtLabel: TextView
+    private lateinit var txtQuickHistory: TextView
+    private lateinit var txtQuickBookmark: TextView
 
-        if (kamusAdapter != null) listResult.adapter = kamusAdapter
+    private lateinit var progressBar: ProgressBar
+    private lateinit var listResult: RecyclerView
+    private lateinit var listSuggest: ListView
 
-    }
+    /**
+     * The state already on screen. A fragment that is stopped and started again (coming back from the
+     * details screen) is handed the same state: skipping it keeps the list, and where the user had
+     * scrolled to, untouched.
+     */
+    private var rendered: SearchUi? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.include_kamus_home, container, false)
     }
 
-    private fun initFragment() {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        saveBookmark = SaveBookmark()
-        saveHistory = SaveHistory()
+        layoutDashboard = view.findViewById(R.id.layout_dashboard)
+        layoutResult = view.findViewById(R.id.layout_result)
+        layoutNoResult = view.findViewById(R.id.layout_no_result)
+        layoutSuggestion = view.findViewById(R.id.layout_suggestion)
 
-    }
+        txtLabel = view.findViewById(R.id.txt_utama)
+        txtResult = view.findViewById(R.id.txt_result)
+        listResult = view.findViewById(R.id.list_result)
 
-    private fun onClickListener() {
+        txtQuestion = view.findViewById(R.id.txt_question)
+        progressBar = view.findViewById(R.id.progressBar)
+        listSuggest = view.findViewById(R.id.list_suggest)
 
-        txtResult.setOnClickListener { setVisibility(Constants.VISIBLE_DEFAULT) }
+        txtQuickHistory = view.findViewById(R.id.txt_quick_history)
+        txtQuickBookmark = view.findViewById(R.id.txt_quick_bookmark)
+
+        listResult.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+
+        txtResult.setOnClickListener { viewModel.clear() }
         txtQuickHistory.setOnClickListener { startActivity(Intent(requireContext(), ActivityHistory::class.java)) }
         txtQuickBookmark.setOnClickListener { startActivity(Intent(requireContext(), ActivityBookmarks::class.java)) }
 
-    }
-
-    private fun onItemClicked() {
-
-        kamusAdapter?.setItemClickMethod { kamus ->
-
-            val intent = Intent(requireContext(), ActivityDetails::class.java)
-
-            intent.putExtra(Constants.EXTRA_BAHASA, language)
-            intent.putExtra(Constants.EXTRA_ERTI_0, kamus.id)
-            intent.putExtra(Constants.EXTRA_ERTI_1, kamus.arab_1)
-            intent.putExtra(Constants.EXTRA_ERTI_2, kamus.arab_2)
-            intent.putExtra(Constants.EXTRA_ERTI_3, kamus.melayu)
-            intent.putExtra(Constants.EXTRA_ERTI_4, kamus.english)
-
-            startActivity(intent)
-
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(it) }
+            }
         }
-
     }
 
-
-
-    private fun initLanguage() {
-
-        language = arguments?.getString(Constants.TAG_BAHASA)
-
-        when (language) {
-
-            Constants.AR -> {
-                description = requireContext().resources.getText(R.string.bahasa_arab).toString()
-                layoutResource = R.layout.listview_kamus_ar
-
-            }
-
-            Constants.MY -> {
-                description = requireContext().resources.getText(R.string.bahasa_melayu).toString()
-                layoutResource = R.layout.listview_kamus_my
-
-            }
-
-            Constants.EN -> {
-                description = requireContext().resources.getText(R.string.bahasa_english).toString()
-                layoutResource = R.layout.listview_kamus_en
-
-            }
-
-        }
-
+    override fun onDestroyView() {
+        rendered = null
+        super.onDestroyView()
     }
 
-    private fun setVisibility(config: String) {
+    /** Searches [query] on this page. Called by the home screen's search bar. */
+    fun searchKamus(query: String) = viewModel.search(query)
+
+    private fun render(state: SearchUi) {
+
+        if (state === rendered) return
+        rendered = state
 
         resetView()
 
-        when (config) {
+        when (state) {
 
-            Constants.VISIBLE_DEFAULT -> {
-
+            SearchUi.Idle -> {
                 layoutDashboard.visibility = View.VISIBLE
                 txtLabel.text = description
 
                 txtQuickBookmark.visibility = View.VISIBLE
                 txtQuickHistory.visibility = View.VISIBLE
                 txtQuestion.visibility = View.VISIBLE
-
             }
 
-            Constants.VISIBLE_RESULT -> {
-                layoutResult.visibility = View.VISIBLE
-            }
-
-            Constants.VISIBLE_NORESULT -> {
-
-                layoutNoResult.visibility = View.VISIBLE
-
-                getSuggestionSearch()
-
-
-            }
-
-            Constants.VISIBLE_SEARCH -> {
+            is SearchUi.Searching -> {
                 layoutDashboard.visibility = View.VISIBLE
                 progressBar.visibility = View.VISIBLE
                 txtLabel.setText(R.string.sedang_cari)
             }
-        }
 
+            is SearchUi.Results -> {
+                layoutResult.visibility = View.VISIBLE
+                txtResult.text = getString(R.string.total_searches, state.items.size, state.query)
+
+                val adapter = KamusAdapter(requireContext(), state.items, language.orEmpty(), layoutResource)
+                adapter.setItemClickMethod { kamus -> openDetails(kamus) }
+                listResult.adapter = adapter
+            }
+
+            is SearchUi.NoResult -> {
+                layoutNoResult.visibility = View.VISIBLE
+                showSuggestions(state.suggestions)
+            }
+        }
     }
 
     private fun resetView() {
@@ -222,157 +190,39 @@ open class FragmentKamus : Fragment() {
         txtQuestion.visibility = View.GONE
 
         progressBar.visibility = View.GONE
-
     }
 
-    fun searchKamus(query: String) {
+    /** The "Did you mean :" block. It stays hidden when there is nothing to suggest. */
+    private fun showSuggestions(suggestions: List<String>) {
 
-        DataQuery = query
+        if (suggestions.isEmpty()) return
 
-        searchJob?.cancel()
+        listSuggest.adapter = SuggestAdapter(requireContext(), suggestions)
 
-        setVisibility(Constants.VISIBLE_SEARCH)
+        listSuggest.setOnItemClickListener { _, _, position, _ ->
 
-        searchJob = viewLifecycleOwner.lifecycleScope.launch {
+            val word = suggestions[position]
 
-            val list = withContext(Dispatchers.IO) {
-                dataManager.getKamus(query, language!!)
-            }
+            viewModel.search(word)
 
-            if (list.isEmpty()) {
-
-                setVisibility(Constants.VISIBLE_NORESULT)
-
-                logSearch(query, found = false)
-
-            } else {
-
-                if (checkHistory(query, true)) {
-                    saveHistory.addHistory(requireContext(), History(query.length, query, Constants.OFFLINE, language))
-                }
-
-                setVisibility(Constants.VISIBLE_RESULT)
-
-                txtResult.text = StringBuilder("Total searches (" + list.size + ") : " + query)
-
-                kamusAdapter = KamusAdapter(requireContext(), list, language!!, layoutResource)
-
-                listResult.adapter = kamusAdapter
-
-                onItemClicked()
-
-                logSearch(query, found = true)
-
-            }
-
+            requireActivity().findViewById<FloatingSearchView>(R.id.et_search).setSearchText(word)
         }
 
+        layoutSuggestion.visibility = View.VISIBLE
     }
 
-    private fun logSearch(query: String, found: Boolean) {
+    private fun openDetails(kamus: com.mynasmah.mykamus.data.model.Kamus) {
 
-        val params = Bundle().apply {
-            putString(FirebaseAnalytics.Param.SEARCH_TERM, query)
-            putString("language", language)
-            putString("result", if (found) "found" else "not-found")
-        }
+        val intent = Intent(requireContext(), ActivityDetails::class.java)
 
-        FirebaseAnalytics.getInstance(requireContext()).logEvent(FirebaseAnalytics.Event.SEARCH, params)
+        intent.putExtra(Constants.EXTRA_BAHASA, language)
+        intent.putExtra(Constants.EXTRA_ERTI_0, kamus.id)
+        intent.putExtra(Constants.EXTRA_ERTI_1, kamus.arab_1)
+        intent.putExtra(Constants.EXTRA_ERTI_2, kamus.arab_2)
+        intent.putExtra(Constants.EXTRA_ERTI_3, kamus.melayu)
+        intent.putExtra(Constants.EXTRA_ERTI_4, kamus.english)
 
-    }
-
-    fun checkHistory(checkHistory : String, deleteHistory : Boolean = false) : Boolean {
-
-        var check = false
-
-        val histories = saveHistory.getHistory(requireContext())
-
-        if (histories != null) {
-            for (history in histories) {
-                if (history.text.equals(checkHistory)) {
-
-                    check = if ( deleteHistory ) {
-
-                        saveHistory.removeHistory(requireContext(), history)
-
-                        false
-
-                    }else{
-
-                        true
-
-                    }
-
-                    break
-                }
-            }
-        }
-
-        return !check
-    }
-
-    @Inject
-    lateinit var dataManager: DataManager
-    @Inject
-    lateinit var suggestionIndex: SuggestionIndex
-    private var description: String = ""
-    private var DataQuery: String = ""
-    var language: String? = ""
-        private set
-    private var layoutResource: Int = 0
-    private var searchJob: Job? = null
-
-
-    private lateinit var layoutDashboard: LinearLayout
-    private lateinit var layoutResult: LinearLayout
-    private lateinit var layoutNoResult: LinearLayout
-    private lateinit var layoutSuggestion: LinearLayout
-
-    private lateinit var txtResult: TextView
-    private lateinit var txtQuestion: TextView
-    private lateinit var txtLabel: TextView
-    private lateinit var txtQuickHistory: TextView
-    private lateinit var txtQuickBookmark: TextView
-    private lateinit var txtNoResult: TextView
-    private lateinit var imgLabel: ImageView
-    private lateinit var imgNoResult: ImageView
-
-    private lateinit var saveHistory: SaveHistory
-    private lateinit var saveBookmark: SaveBookmark
-    private lateinit var preferences: SharedPreferences
-
-    private lateinit var progressBar: ProgressBar
-    private lateinit var listResult: RecyclerView
-    private lateinit var listSuggest: ListView
-    private var kamusAdapter: KamusAdapter? = null
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        layoutDashboard = view.findViewById(R.id.layout_dashboard)
-        layoutResult = view.findViewById(R.id.layout_result)
-        layoutNoResult = view.findViewById(R.id.layout_no_result)
-        layoutSuggestion = view.findViewById(R.id.layout_suggestion)
-
-        txtLabel = view.findViewById(R.id.txt_utama)
-        imgLabel = view.findViewById(R.id.img_utama)
-
-        txtResult = view.findViewById(R.id.txt_result)
-        listResult = view.findViewById(R.id.list_result)
-
-        imgNoResult = view.findViewById(R.id.img_noResult)
-        txtNoResult = view.findViewById(R.id.txt_noResult)
-        txtQuestion = view.findViewById(R.id.txt_question)
-        progressBar = view.findViewById(R.id.progressBar)
-        listSuggest = view.findViewById(R.id.list_suggest)
-
-        txtQuickHistory = view.findViewById(R.id.txt_quick_history)
-        txtQuickBookmark = view.findViewById(R.id.txt_quick_bookmark)
-
-        listResult.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
-
-        onClickListener(); setVisibility(Constants.VISIBLE_DEFAULT)
-
+        startActivity(intent)
     }
 
 }

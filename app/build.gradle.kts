@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -87,8 +88,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // DI
-    implementation(libs.dagger)
-    ksp(libs.dagger.compiler)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     // Firebase + Ads
     implementation(platform(libs.firebase.bom))
@@ -109,5 +110,6 @@ dependencies {
 
     // Unit tests run on the JVM. sqlite-jdbc lets them run the app's real SQL against the bundled dictionary DB.
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqlite.jdbc)
 }

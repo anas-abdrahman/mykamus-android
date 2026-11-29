@@ -20,13 +20,15 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.DataManager
 import com.mynasmah.mykamus.data.model.Suggestion
 import com.mynasmah.mykamus.ui.adapter.PagerAdapter
 import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
@@ -40,18 +42,14 @@ import com.mynasmah.mykamus.utils.LANGUAGE
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.searchView.FloatingSearchView
 import com.mynasmah.mykamus.utils.searchView.suggestions.model.SearchSuggestion
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.IOException
-import javax.inject.Inject
 
+@AndroidEntryPoint
 class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSelectedListener {
 
-    @Inject
-    lateinit var dataManager: DataManager
+    private val viewModel: HomeViewModel by viewModels()
+
     var language: String = LANGUAGE.ARAB.text
 
     lateinit var et_search: FloatingSearchView
@@ -59,8 +57,6 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
     lateinit var nav_view: NavigationView
     lateinit var tabs: TabLayout
     lateinit var viewPager: ViewPager2
-
-    private var suggestJob: Job? = null
 
     private val historyLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
@@ -72,9 +68,10 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as MainApplication).component.inject(this)
-
-        initDatabase()
+        // First run only: the intro is shown while the dictionary is copied (see HomeViewModel).
+        if (viewModel.consumeIntro()) {
+            startActivity(Intent(activity, Intro::class.java))
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -173,39 +170,30 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
     }
 
-    /**
-     * Autocomplete: wait 400 ms after the last keystroke, then query the DB off the main thread.
-     * Typing again cancels the pending/in-flight lookup.
-     */
+    /** Autocomplete. The waiting and the lookup live in [HomeViewModel]; this only draws the list. */
     private fun setupSuggestions() {
 
         et_search.setOnQueryChangeListener { _, newQuery ->
-
-            suggestJob?.cancel()
-
-            if (newQuery.isEmpty()) {
-
-                et_search.swapSuggestions(emptyList())
-                et_search.hideProgress()
-
-            } else {
-
-                et_search.showProgress()
-
-                suggestJob = viewLifecycleOwner.lifecycleScope.launch {
-                    delay(SUGGEST_DEBOUNCE_MS)
-
-                    val suggestions = withContext(Dispatchers.IO) {
-                        dataManager.getSuggestion(newQuery, language)
-                    }
-
-                    et_search.swapSuggestions(suggestions)
-                    et_search.hideProgress()
-                }
-            }
-
+            viewModel.onQueryChanged(newQuery, language)
         }
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.suggestions.collect { ui ->
+                    when (ui) {
+                        SuggestionsUi.Cleared -> {
+                            et_search.swapSuggestions(emptyList())
+                            et_search.hideProgress()
+                        }
+                        SuggestionsUi.Loading -> et_search.showProgress()
+                        is SuggestionsUi.Loaded -> {
+                            et_search.swapSuggestions(ui.items)
+                            et_search.hideProgress()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun initDrawer() {
@@ -340,38 +328,6 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         builder.show()
 
-    }
-
-    private fun initDatabase() {
-
-        try {
-
-            val isDatabaseExists = requireContext().getDatabasePath(Constants.DB_NAME).exists()
-
-            if (!isDatabaseExists) {
-
-                startActivity(Intent(activity, Intro::class.java))
-
-                lifecycleScope.launch(Dispatchers.IO) {
-
-                    try {
-                        dataManager.copyDatabase()
-                    } catch (e: IOException) {
-                        e.printStackTrace()
-                    }
-
-                }
-
-            }
-
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-
-    }
-
-    private companion object {
-        const val SUGGEST_DEBOUNCE_MS = 400L
     }
 
 }

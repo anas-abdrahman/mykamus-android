@@ -6,10 +6,10 @@ import android.util.Log
 import androidx.preference.PreferenceManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.mynasmah.mykamus.BuildConfig
-import com.mynasmah.mykamus.di.annotation.ApplicationContext
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.lucene.DictionaryFile
 import com.mynasmah.mykamus.utils.lucene.Indexer
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +43,7 @@ import javax.inject.Singleton
  * instead of crashing the app.
  */
 @Singleton
-class SuggestionIndex @Inject constructor(@ApplicationContext private val context: Context) {
+class SuggestionIndex @Inject constructor(@ApplicationContext private val context: Context) : SpellSuggestions {
 
     private companion object {
         const val TAG = "SuggestionIndex"
@@ -75,7 +75,7 @@ class SuggestionIndex @Inject constructor(@ApplicationContext private val contex
 
     /** Starts opening (or, the first time, building) the index for [language]. Safe to call repeatedly. */
     @Synchronized
-    fun prepare(language: String) {
+    override fun prepare(language: String) {
 
         if (jobs.containsKey(language)) return
 
@@ -91,13 +91,13 @@ class SuggestionIndex @Inject constructor(@ApplicationContext private val contex
      * Words close to [word] in [language]; empty while the index is not ready yet (the first
      * launch after install), so the screen never waits on it.
      */
-    suspend fun suggest(language: String, word: String, max: Int = MAX_SUGGESTIONS): List<String> {
+    override suspend fun suggest(language: String, word: String): List<String> {
 
         val checker = ready[language] ?: return emptyList()
 
         return withContext(Dispatchers.IO) {
             try {
-                checker.suggestSimilar(word, max).toList()
+                checker.suggestSimilar(word, MAX_SUGGESTIONS).toList()
             } catch (e: IOException) {
                 Log.w(TAG, "Suggestion lookup failed for $language", e)
                 emptyList()
