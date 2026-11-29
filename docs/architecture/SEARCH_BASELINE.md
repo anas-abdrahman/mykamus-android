@@ -282,12 +282,15 @@ They found, and this sprint fixed, three bugs that no other test could see:
    Android 7.0 cannot load, so the theme failed and the app crashed at start (`FATAL EXCEPTION`, `splash_logo`).
    It dates from the Phase 3 splash screen. Fix: a plain drawable for API 24 and 25 and the inset version for API 26+.
 2. **Every search ran twice.** The keyboard's search button arrives as a key down and a key up, and the search bar searched
-   on both (since the original 2018 code), flashing "Searching" twice. It now searches on the key down only.
+   on both (since the original 2018 code), flashing "Searching" twice. Sprint 3 first changed it to search on the key down only;
+   the integration review then showed that this lost the search whenever the keyboard swallowed the DOWN (see
+   [SPRINT_3_INTEGRATION_REVIEW.md](SPRINT_3_INTEGRATION_REVIEW.md)). It now searches once per press, on whichever of the
+   press's DOWN and UP arrives first.
 3. **A late autocomplete list popped up over the results.** If search was pressed within 400 ms of the last keystroke (a
    pasted text, a fast typist), the pending autocomplete lookup still completed afterwards and its list covered the result
    rows. Submitting a search now drops it.
 
 Testing notes: an ad's WebView can block the main thread for seconds on an emulator, so the tests start the activity with
 the debug-only extra `consent_debug=no_ads` (`AdConsent.NO_ADS`, ignored by release builds). In about 48 searches the key
-press did not start a search twice (a screenshot showed the text typed and no search); the cause is not known and the
-test helper presses the key again when nothing starts.
+press did not start a search twice (a screenshot showed the text typed and no search). Cause found in the integration review:
+the key-down-only change above. The retry in the test helper was removed.

@@ -35,6 +35,7 @@ assistant) exists. None does. Sprint 0 delivers the foundation they will be buil
 | [SPRINT_1_REPORT.md](SPRINT_1_REPORT.md) | What Sprint 1 did, what it did not, the results and the next sprint. |
 | [SPRINT_2_REPORT.md](SPRINT_2_REPORT.md) | What Sprint 2 did (the first change to the app's search), the results and the next sprint. |
 | [SPRINT_3_REPORT.md](SPRINT_3_REPORT.md) | What Sprint 3 did (the first UI tests, an API 24 launch crash, apostrophe search), the results and the next sprint. |
+| [SPRINT_3_INTEGRATION_REVIEW.md](SPRINT_3_INTEGRATION_REVIEW.md) | Git branch audit of sprints 0 to 3, the cause and fix of the Enter key that sometimes did nothing, the UI test plan, regression risks and the order for the pull requests. |
 
 ## Reading order
 

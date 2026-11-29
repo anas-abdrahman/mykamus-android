@@ -46,7 +46,7 @@ debug, `qa` (R8) and release builds, lint 0 errors and 120 warnings (unchanged),
 | Change | Before | Now |
 |---|---|---|
 | Launch on Android 7.0 / 7.1 | crash (7.0 confirmed) | starts; icon drawn without a circle inset (`drawable/splash_logo.xml`); API 26+ unchanged (`drawable-v26/`) |
-| Search key (Enter / the keyboard's search button) | two searches per press | one search (on key down) |
+| Search key (Enter / the keyboard's search button) | two searches per press | one search per press (first version: on key down only, which lost searches, see [SPRINT_3_INTEGRATION_REVIEW.md](SPRINT_3_INTEGRATION_REVIEW.md); now the first of the press's DOWN and UP) |
 | Autocomplete after a search | a pending lookup could finish later and show its list over the results | dropped when a search is submitted (`HomeViewModel.onSearchSubmitted`) |
 | English / Malay query that finds nothing | no result | retried ignoring `'`, `` ` ``, `’` (`KamusSql.searchIgnoringApostrophes`); queries that find rows are unchanged |
 | Cost of an English/Malay miss | about 20 ms (emulator) | about 70 to 95 ms (emulator): one more full scan with nested `REPLACE` |
@@ -63,7 +63,7 @@ default), ranking, the dictionary, the UI layouts.
 | English: 668 rows use a grave accent as an apostrophe; Malay: `'` 16, grave 37, `’` 12 rows | `tools/dictionary_quality_report.py` |
 | Device timings of the data layer, hit/fallback/miss, on API 24 and 36 | `DatabaseHelperInstrumentedTest.reportWhatAMissAndAFallbackHitCost` (`SPRINT3-BENCH`) |
 | The nested `REPLACE` over 7 characters cost 110 to 130 ms; over the 3 stored forms about half | same |
-| The UI search key press did not start a search 2 times in about 48 searches (cause unknown) | `SearchScreenSmokeTest` helper log `SPRINT3-UI` |
+| The UI search key press did not start a search 2 times in about 48 searches (cause found afterwards: [SPRINT_3_INTEGRATION_REVIEW.md](SPRINT_3_INTEGRATION_REVIEW.md)) | `SearchScreenSmokeTest` helper log `SPRINT3-UI` |
 
 ## 6. Files
 
@@ -72,7 +72,7 @@ default), ranking, the dictionary, the UI layouts.
 | File | Change |
 |---|---|
 | `res/drawable/splash_logo.xml` (new) and `res/drawable-v26/splash_logo.xml` (the old file, moved) | launch fix for API 24 and 25 |
-| `utils/searchView/util/view/SearchInputView.java` | search on the key down only (vendored library, 4 lines) |
+| `utils/searchView/util/view/SearchInputView.java` | search on the key down only (vendored library, 4 lines); replaced in the integration review by `SearchKeyPresses` (one search per press) |
 | `ui/view/home/HomeViewModel.kt`, `FragmentHome.kt` | `onSearchSubmitted` and one call in `sendData` |
 | `data/KamusSql.kt` | `searchAttempts`, `searchIgnoringApostrophes` |
 | `data/QueryUtils.kt` | the Malay and English builders take the column expression (default unchanged) |
@@ -125,21 +125,21 @@ The original dictionary is unchanged (SHA-256 `e3f2b38b...`).
   fix was confirmed on API 24 only; API 25 uses the same plain drawable by assumption.
 - The apostrophe fallback makes an English or Malay miss take about four times as long (about 70 to 95 ms on an emulator). If real phones make this
   noticeable, the next step is the key file or limiting the fallback.
-- The cause of the occasional dropped search key press is unknown. It could also affect real users.
+- The occasional dropped search key press had no known cause when this report was written; the integration review found it (the key-down-only change of this sprint) and fixed it.
 - The Malay and English fallbacks cover apostrophes only; no other normalization (accents, hyphens, case beyond ASCII) was added or measured.
 - The UI tests cover the search screen; the drawer, history, bookmarks screen and settings have no UI test.
 - Ranking inside non-empty results is unchanged.
 
 ## 11. Risks and unresolved questions
 
-1. Whether the dropped key press is a real bug; a log in `FloatingSearchView` around the key listener on an emulator run would show it.
+1. ~~Whether the dropped key press is a real bug~~ Answered in [SPRINT_3_INTEGRATION_REVIEW.md](SPRINT_3_INTEGRATION_REVIEW.md): yes, introduced by this sprint's key-down-only change.
 2. Android 8.0 to 11 were not run; the same class of resource incompatibility could exist there.
 3. Earlier open items: dictionary defects and decisions (Sprint 1), content licence and provenance, the backup rules before a user database.
 
 ## 12. Recommended next sprint (Sprint 4)
 
 1. **Test more Android versions** (for example API 26, 28, 30, 33) with the instrumented suite, and run the UI tests in CI-like fashion.
-2. **Investigate the dropped search key** with logging.
+2. ~~Investigate the dropped search key~~ Done in the integration review.
 3. UI tests for the history, bookmarks and settings screens (these screens were the last to be rebuilt in Phase 6).
 4. **Key file** only if real-device timings show the misses are too slow; otherwise Sprint 1's owner decisions (duplicates, `#REF!` rows).
 5. Continue the older list: mapping tooling after the licence review, `mykamus_user.db` after the backup rules, CI.
