@@ -72,9 +72,9 @@ The rules that go with this picture are in [MODULE_BOUNDARIES.md](MODULE_BOUNDAR
 | Component | Status | Evidence / note |
 |---|---|---|
 | Dictionary engine (`mykamus_6_0.db`, `DatabaseHelper`, `KamusSql`, `QueryUtils`) | **EXISTING** | Unchanged by Sprint 0. Original DB is byte-identical (SHA-256 recorded in the sprint report). |
-| Search (SQL `LIKE`, ranking by `CASE`, Lucene spell suggestions) | **EXISTING** | Unchanged. Weaknesses documented in the baseline. |
+| Search (SQL `LIKE`, ranking by `CASE`, Lucene spell suggestions) | **EXISTING**, extended in Sprint 2 | The SQL and its rules are unchanged. Since Sprint 2 an Arabic query that finds nothing is retried on its plain and folded spellings (`KamusSql.queryVariants`); queries that find rows are unaffected. |
 | Bookmarks, history | **EXISTING** | `BookmarkRepository`, `HistoryRepository` over SharedPreferences. Not duplicated or migrated. |
-| Arabic normalization (`core.text.ArabicNormalizer`) | **IMPLEMENTED (tested)** | 20 unit tests plus 5 tests that run it over all 79,016 dictionary rows. **Not wired into the search yet** (no behavior change). |
+| Arabic normalization (`core.text.ArabicNormalizer`) | **IMPLEMENTED (tested)** | 20 unit tests plus 5 tests that run it over all 79,016 dictionary rows. Used by the Arabic query fallback since Sprint 2; **not** used to build keys or indexes. |
 | Linguistic database foundation (schema, versioning, repository, writer) | **IMPLEMENTED (tested)** | `data.linguistic.*`, `domain.linguistic.*`. 44 tests on the real SQLite engine (JVM). The database is created **empty**. |
 | Android binding of the linguistic database (`AndroidSqlDatabase`, `LinguisticDatabaseHelper`, `LinguisticDatabase`, `di/LinguisticModule`) | **IMPLEMENTED (tested on device)** | 11 instrumented tests pass on API 24 and API 36 emulators (Sprint 1). In release/R8 builds it is shrunk away because nothing uses it yet. |
 | Dependency rules for `core` and `domain` | **IMPLEMENTED (tested)** | `ArchitectureBoundariesTest` (4 tests). |

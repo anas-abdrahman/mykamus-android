@@ -61,9 +61,10 @@ class DatabaseHelper @Inject constructor(@ApplicationContext private val context
         val isSarafEnable = language == Constants.AR &&
                 PreferenceManager.getDefaultSharedPreferences(context).getBoolean(Constants.SARAF_ENABLE, true)
 
-        val sql = KamusSql.search(word, language, isSarafEnable) ?: return emptyList()
-
-        return queryKamus(sql)
+        // The typed text first; a vocalized Arabic query falls back to its plain spelling (see KamusSql.queryVariants).
+        return KamusSql.firstNonEmpty(word, language) { text ->
+            KamusSql.search(text, language, isSarafEnable)?.let(::queryKamus).orEmpty()
+        }
     }
 
 
@@ -116,7 +117,10 @@ class DatabaseHelper @Inject constructor(@ApplicationContext private val context
         }
     }
 
-    private fun querySuggestion(text: String, language: String): List<Suggestion> {
+    private fun querySuggestion(text: String, language: String): List<Suggestion> =
+            KamusSql.firstNonEmpty(text, language) { variant -> suggestionsFor(variant, language) }
+
+    private fun suggestionsFor(text: String, language: String): List<Suggestion> {
 
         val sql = KamusSql.suggestions(text, language) ?: return emptyList()
 

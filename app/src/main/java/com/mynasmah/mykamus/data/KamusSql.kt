@@ -1,5 +1,6 @@
 package com.mynasmah.mykamus.data
 
+import com.mynasmah.mykamus.core.text.ArabicNormalizer
 import com.mynasmah.mykamus.utils.Constants
 
 /**
@@ -53,6 +54,44 @@ object KamusSql {
                 prefixMatch = QueryUtils.suggestionQuery(safe, column, limit),
                 containsMatch = "SELECT $column FROM Kamus WHERE $column LIKE '%$safe%' $limit"
         )
+    }
+
+    /**
+     * The texts to look up for one query, in order. The first text is always what the user typed, so a
+     * query that finds something today finds exactly the same thing. For Arabic two more texts are added
+     * when they differ from the ones before them:
+     *  1. the plain spelling ([ArabicNormalizer] at the MINIMAL level: harakat, tatweel and invisible
+     *     characters removed), because the search column `arab_cari` has no harakat, so a vocalized query
+     *     such as "اَرْسَلَ" matched nothing at all;
+     *  2. the folded spelling (SEARCH level: alef with hamza or madda to plain alef, alef maqsura to ya,
+     *     ta marbuta to ha, hamza carriers), because the dictionary spells many words with a plain alef and
+     *     the current rules only expand a plain first alef, never a typed hamza.
+     * Use [firstNonEmpty] to run them: a later text is only tried when the earlier ones found nothing.
+     * Other languages are never rewritten.
+     */
+    fun queryVariants(text: String, language: String): List<String> {
+
+        if (language != Constants.AR) return listOf(text)
+
+        val plain = ArabicNormalizer.normalize(text, ArabicNormalizer.Level.MINIMAL)
+        val folded = ArabicNormalizer.normalize(text, ArabicNormalizer.Level.SEARCH)
+
+        return listOf(text, plain, folded).filter { it.isNotEmpty() }.distinct().ifEmpty { listOf(text) }
+    }
+
+    /**
+     * Runs [lookup] for each text of [queryVariants] and returns the first non-empty result. A later
+     * text is only tried when every earlier one found nothing, so this can never return less than a
+     * lookup of the typed text alone.
+     */
+    inline fun <T> firstNonEmpty(text: String, language: String, lookup: (String) -> List<T>): List<T> {
+
+        for (variant in queryVariants(text, language)) {
+            val found = lookup(variant)
+            if (found.isNotEmpty()) return found
+        }
+
+        return emptyList()
     }
 
     /** The column the autocomplete reads for a language. */

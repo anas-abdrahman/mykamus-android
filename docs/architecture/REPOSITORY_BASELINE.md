@@ -64,7 +64,7 @@ O(1)", last release 5.9); it was not changed.
 | Matching is SQL `LIKE` built by string concatenation | Yes: `KamusSql.search` escapes the text and `QueryUtils.arabQuery` (line 71), `melayuQuery` (289), `englishQuery` (330) concatenate it. `QueryUtils.kt` is 1,089 lines. |
 | Full table scans | Yes: `EXPLAIN QUERY PLAN` for `arab_cari LIKE '%…%'` gives `SCAN kamus`; the ordering adds a temporary B-tree. |
 | Arabic normalization is incomplete | Yes. No code removes diacritics from the user's input (the identifiers `hamzahHarakatQuery` in `QueryUtils` are about hamza variants, not harakat). `arab_cari` has no harakat but is **not** normalized: alef/hamza, ya/alef maqsura and ta marbuta spellings are mixed. |
-| Typing harakat finds nothing | Yes: a vocalized query such as `اَرْسَلَ` matches **0** rows with the base `LIKE`. |
+| Typing harakat finds nothing | Yes: a vocalized query such as `اَرْسَلَ` matches **0** rows with the base `LIKE`. *(Changed in Sprint 2: the app now falls back to the plain spelling; see `SEARCH_BASELINE.md` section 6.)* |
 | Variant handling is partial and on the query side | Yes: only when the "saraf_enable" setting is on (default), hamza variants for the **first** letter, `ة↔ه` and `ي↔ى` for the **last** letter, removal of the `ال` prefix, plural endings, `ي↔ت` first-letter swap and the `checkSaraf` position patterns. |
 | Base `LIKE` is spelling-sensitive | Yes, measured on the real DB: `ارسل` → 2 rows, `أرسل` → 28; `مدرسة` → 51, `مدرسه` → 0; `مصطفى` → 4, `مصطفي` → 0. |
 | Lucene is only for suggestions | Yes: `SuggestionIndex` (`SpellChecker`) over the three word lists, used only for "Did you mean" on the no-result screen. |

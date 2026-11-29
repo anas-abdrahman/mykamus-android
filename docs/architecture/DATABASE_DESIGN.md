@@ -352,15 +352,22 @@ exclude only the two content databases by name and include `mykamus_user.db`.
 - Orphans are tolerated by design: a mapping whose entry no longer exists is an empty lookup, not a crash.
   An import tool should validate entry ids against the dictionary before writing mappings.
 
-## 5. Search keys beyond Sprint 0 (PROPOSED)
+## 5. Search keys beyond Sprint 2 (PROPOSED)
 
-`ArabicNormalizer` produces search keys but is **not connected to the existing search**: the current
-`QueryUtils`/`LIKE` behavior is unchanged. A faster and more tolerant search needs a **separate** index
-file (for example `mykamus_search.db` with a normalized key per dictionary `id`, or FTS5) so the original
-database stays untouched. Before choosing, a benchmark on real low-end devices is required, and FTS5
-availability in the platform SQLite was verified in Sprint 1: **FTS5 is NOT available** on the API 24 emulator (SQLite 3.9.2) nor on the API 36 emulator (3.44.3); FTS3/FTS4 are. See `SEARCH_BASELINE.md`. See `SPRINT_0_REPORT.md`, next sprint.
+`ArabicNormalizer` produces search keys. Since Sprint 2 it feeds a query-side fallback (`KamusSql.queryVariants`) in the
+existing search (**IMPLEMENTED (tested)**). It is **not** used to build stored keys, and the `QueryUtils`/`LIKE` rules are
+unchanged.
 
-**Benchmark requirements before any search-engine change** (PROPOSED; none of this has been run):
+A stored key would have to live in a **separate** file (for example `mykamus_search.db` with a normalized key per
+dictionary `id`), so that the original database stays untouched. **FTS5 is not an option**: it is not available in the
+platform SQLite on the API 24 emulator (SQLite 3.9.2) nor on the API 36 emulator (3.44.3); FTS3/FTS4 are
+(Sprint 1, `SEARCH_BASELINE.md`). Sprint 2 measured a key file on both emulators: one-time build 0.45 to 0.82 s,
+2.5 MB, about 14.5 ms per query against about 28 ms for the current search; in-memory keys were rejected
+(`SEARCH_BASELINE.md` section 6). A key file would have to run **after** the current rules, not instead of them,
+because the rules (definite article, plural endings, first-letter swap) find 79% to 99% of the inflected probes
+and a normalized key finds almost none.
+
+**Benchmark requirements before any further search-engine change** (PROPOSED). Sprint 1 and 2 ran an emulator-only first pass; real devices have not been measured:
 
 - *Devices:* at least one low-end device on API 24 to 26, one mid-range and one recent device, plus the emulator
   for repeatability. Measure on the release (R8) build, not on debug.

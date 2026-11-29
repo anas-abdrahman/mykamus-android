@@ -33,6 +33,7 @@ assistant) exists. None does. Sprint 0 delivers the foundation they will be buil
 | [SEARCH_BASELINE.md](SEARCH_BASELINE.md) | Sprint 1: platform SQLite capabilities (no FTS5), on-device search timings, current search versus a normalized key. |
 | [DICTIONARY_DATA_QUALITY.md](DICTIONARY_DATA_QUALITY.md) | Sprint 1: read-only data-quality report of the dictionary, with ids. |
 | [SPRINT_1_REPORT.md](SPRINT_1_REPORT.md) | What Sprint 1 did, what it did not, the results and the next sprint. |
+| [SPRINT_2_REPORT.md](SPRINT_2_REPORT.md) | What Sprint 2 did (the first change to the app's search), the results and the next sprint. |
 
 ## Reading order
 

@@ -74,6 +74,21 @@ class SearchLabTest {
 
     private fun newEngine(word: String): List<Int> = prototype.search(word)
 
+    /**
+     * The current search, tried on three texts in order and stopping at the first that finds anything:
+     * as typed, with harakat/tatweel removed (MINIMAL), and with spelling variants folded (SEARCH). Because
+     * a later text is only used when every earlier one found nothing, it can never lose a result.
+     */
+    private fun threeStepFallback(word: String): List<Int> {
+        val texts = listOf(word, ArabicNormalizer.normalize(word, MINIMAL), ArabicNormalizer.normalize(word, ArabicNormalizer.Level.SEARCH)).distinct()
+        for (text in texts) {
+            if (text.isEmpty()) continue
+            val ids = currentEngine(text)
+            if (ids.isNotEmpty()) return ids
+        }
+        return emptyList()
+    }
+
     // -------------------------------------------------------------------------------- queries
 
     private class Probe(val type: String, val query: String, val targetId: Int)
@@ -128,6 +143,49 @@ class SearchLabTest {
         return result
     }
 
+    /**
+     * Probes typed with the affixes the CURRENT search has rules for: the definite article `ال`, the plural
+     * and dual endings `ون`, `ين`, `ات`, and the first-letter swap `ت` to `ي` (3rd feminine to 3rd masculine
+     * of a verb). They are built synthetically on top of dictionary headwords, so they exercise the rules
+     * rather than natural usage. The target is the entry the headword came from.
+     */
+    private fun affixProbes(perType: Int): List<Probe> {
+
+        val result = ArrayList<Probe>()
+        val counts = HashMap<String, Int>()
+        val step = maxOf(1, entries.size / (perType * 3))
+
+        fun add(type: String, query: String, id: Int) {
+            if (counts.getOrDefault(type, 0) >= perType) return
+            counts[type] = counts.getOrDefault(type, 0) + 1
+            result.add(Probe(type, query, id))
+        }
+
+        var index = step / 2
+        var attempts = 0
+
+        while (attempts++ < entries.size) {
+
+            val entry = entries[index]
+            index = (index + step) % entries.size
+
+            val plain = entry.ori.split(' ').map { ArabicNormalizer.normalize(it, MINIMAL) }.firstOrNull { isArabicLetters(it) } ?: continue
+            if (!ArabicNormalizer.normalize(entry.cari, MINIMAL).contains(plain)) continue
+
+            if (!plain.startsWith("ال")) add("with-al", "ال" + plain, entry.id)
+            if (plain.length in 3..8) {
+                add("plural-un", plain + "ون", entry.id)
+                add("plural-in", plain + "ين", entry.id)
+                add("plural-at", (if (plain.endsWith("ة")) plain.dropLast(1) else plain) + "ات", entry.id)
+            }
+            if (plain.length >= 4 && plain.startsWith("ت")) add("person-swap", "ي" + plain.substring(1), entry.id)
+
+            if (counts.size == 5 && counts.values.all { it >= perType }) break
+        }
+
+        return result
+    }
+
     private class Stat(
             var n: Int = 0,
             var oldHit: Int = 0,
@@ -137,6 +195,9 @@ class SearchLabTest {
             /** The current search fed with the query after MINIMAL normalization only (the cheap quick win). */
             var quickHit: Int = 0,
             var quickAny: Int = 0,
+            /** The current search with the fallback: as typed, then MINIMAL, then SEARCH-folded text. */
+            var fallbackHit: Int = 0,
+            var fallbackAny: Int = 0,
             /** Matched by the prototype at all, whatever its rank. */
             var newReachable: Int = 0,
             /** Found by the current search but ranked outside the prototype's first page (a ranking difference). */
@@ -145,15 +206,16 @@ class SearchLabTest {
             var recallLoss: Int = 0
     )
 
-    private fun measure(perType: Int): Map<String, Stat> {
+    private fun measure(probes: List<Probe>): Map<String, Stat> {
 
         val stats = linkedMapOf<String, Stat>()
 
-        for (probe in probes(perType)) {
+        for (probe in probes) {
 
             val old = currentEngine(probe.query)
             val new = newEngine(probe.query)
             val quick = currentEngine(ArabicNormalizer.normalize(probe.query, MINIMAL))
+            val fallback = threeStepFallback(probe.query)
             val reachable = prototype.search(probe.query, limit = Int.MAX_VALUE).contains(probe.targetId)
             val stat = stats.getOrPut(probe.type) { Stat() }
 
@@ -164,6 +226,8 @@ class SearchLabTest {
             if (new.isNotEmpty()) stat.newAny++
             if (probe.targetId in quick) stat.quickHit++
             if (quick.isNotEmpty()) stat.quickAny++
+            if (probe.targetId in fallback) stat.fallbackHit++
+            if (fallback.isNotEmpty()) stat.fallbackAny++
             if (reachable) stat.newReachable++
             if (probe.targetId in old && probe.targetId !in new) {
                 if (reachable) stat.rankLoss++ else stat.recallLoss++
@@ -177,8 +241,8 @@ class SearchLabTest {
         for ((type, s) in stats) {
             println(
                     "SPRINT1-SEARCH-STAT $label type=$type n=${s.n} " +
-                            "current_hit=${s.oldHit} quick_hit=${s.quickHit} prototype_hit=${s.newHit} " +
-                            "current_nonempty=${s.oldAny} quick_nonempty=${s.quickAny} prototype_nonempty=${s.newAny} " +
+                            "current_hit=${s.oldHit} quick_hit=${s.quickHit} fallback_hit=${s.fallbackHit} prototype_hit=${s.newHit} " +
+                            "current_nonempty=${s.oldAny} quick_nonempty=${s.quickAny} fallback_nonempty=${s.fallbackAny} prototype_nonempty=${s.newAny} " +
                             "prototype_reachable=${s.newReachable} rank_loss=${s.rankLoss} recall_loss=${s.recallLoss}"
             )
         }
@@ -210,13 +274,21 @@ class SearchLabTest {
 
     @Test
     fun onAFixedSampleThePrototypeNeverLosesTheRecallOfTheCurrentSearch() {
-        val stats = measure(perType = 20)
+        val stats = measure(probes(perType = 20))
         print("sample20", stats)
 
         // Ranking differences (an entry on page 2 instead of page 1) are expected until the ranking is
         // tuned; an entry the prototype does not match at all would be a real loss.
         val detail = stats.map { "${it.key}:${it.value.recallLoss}" }
         assertEquals("entries found today but not matched at all by the prototype: $detail", 0, stats.values.sumOf { it.recallLoss })
+    }
+
+    @Test
+    fun theLabDerivesAffixProbesForEveryRule() {
+        val types = affixProbes(10).groupBy { it.type }.mapValues { it.value.size }
+
+        assertEquals(setOf("with-al", "plural-un", "plural-in", "plural-at", "person-swap"), types.keys)
+        assertTrue(types.toString(), types.values.all { it == 10 })
     }
 
     @Test
@@ -237,8 +309,12 @@ class SearchLabTest {
         val perType = System.getenv("MYKAMUS_SEARCH_LAB_N")?.toIntOrNull() ?: 300
 
         val started = System.nanoTime()
-        val stats = measure(perType)
+        val stats = measure(probes(perType))
         print("large$perType", stats)
+
+        // Inflected forms: the rules of the current search (definite article, plural endings, person swap).
+        val affix = measure(affixProbes(perType))
+        print("affix$perType", affix)
 
         // Latency of the two engines on this desktop SQLite / JVM, for orientation only.
         val sample = probes(30).map { it.query }
