@@ -12,13 +12,14 @@ public class SearchInputView extends AppCompatEditText {
 
     private OnKeyboardDismissedListener mOnKeyboardDismissedListener;
 
+    private final SearchKeyPresses mSearchKeyPresses = new SearchKeyPresses();
+
     private OnKeyListener mOnKeyListener = new OnKeyListener() {
         public boolean onKey(View view, int keyCode, KeyEvent keyEvent) {
 
             if (keyCode == KeyEvent.KEYCODE_ENTER && mSearchKeyListener != null) {
-                // The keyboard's search button arrives as a key DOWN and a key UP. Searching on both ran every
-                // search twice (the screen flashed "Searching" twice); search on DOWN, consume both.
-                if (keyEvent.getAction() == KeyEvent.ACTION_DOWN) {
+                // One search per press, whether the DOWN, the UP or both arrive (see SearchKeyPresses); both are consumed.
+                if (mSearchKeyPresses.shouldSearch(keyEvent.getAction(), keyEvent.getRepeatCount(), keyEvent.getDownTime())) {
                     mSearchKeyListener.onSearchKeyClicked();
                 }
                 return true;

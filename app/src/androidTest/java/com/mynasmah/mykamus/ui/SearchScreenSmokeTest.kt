@@ -16,9 +16,11 @@ import androidx.test.espresso.ViewAction
 import androidx.test.espresso.ViewAssertion
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.pressImeActionButton
 import androidx.test.espresso.action.ViewActions.pressKey
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
@@ -119,23 +121,15 @@ class SearchScreenSmokeTest {
     }
 
     /**
-     * Types [query] and presses the search key. Once in about forty runs the key press did not reach the search
-     * bar (the screenshot showed the text typed, the suggestions open and no search started); the cause is not
-     * known. The key is therefore pressed again, at most three times, when nothing starts within a few seconds.
+     * Types [query] and presses the search key, once. (An earlier version pressed it again when nothing started:
+     * that hid a real bug, see [anEnterWhoseKeyDownWasSwallowedByTheKeyboardStillSearches].)
      */
     private fun search(query: String) {
         onView(withId(R.id.search_bar_text)).perform(click(), replaceText(query))
+        onView(withId(R.id.search_bar_text)).perform(pressKey(KeyEvent.KEYCODE_ENTER))
 
-        repeat(3) { attempt ->
-            onView(withId(R.id.search_bar_text)).perform(pressKey(KeyEvent.KEYCODE_ENTER))
-
-            if (searchStarted(6_000)) {
-                onView(withId(R.id.search_bar_text)).perform(closeSoftKeyboard())
-                return
-            }
-
-            Log.w("SPRINT3-UI", "the search key did not start a search (attempt ${attempt + 1}) for '$query'")
-        }
+        assertTrue("the search key started no search for '$query'", searchStarted(10_000))
+        onView(withId(R.id.search_bar_text)).perform(closeSoftKeyboard())
     }
 
     /** True once a result, the no-result page or the progress indicator is on screen. */
@@ -223,6 +217,38 @@ class SearchScreenSmokeTest {
 
         onView(withId(R.id.suggestions_list)).check(matches(not(isDisplayed())))
         onView(visible(R.id.list_result)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun theSearchButtonOfTheSoftKeyboardStartsASearch() {
+        showPage("english")
+        onView(withId(R.id.search_bar_text)).perform(click(), replaceText("water"))
+
+        // What the keyboard's search button does: performEditorAction(IME_ACTION_SEARCH).
+        onView(withId(R.id.search_bar_text)).perform(pressImeActionButton())
+
+        assertTrue("the keyboard's search button started no search", searchStarted(10_000))
+        eventually { assertTrue(itemCountOfResults() > 0) }
+    }
+
+    /**
+     * The bug behind the "Enter sometimes does nothing" report: a key that goes through the input method can lose its
+     * DOWN there (Gboard consumes it while it is still starting after the search bar was tapped), so the search bar
+     * sees only the UP. The key event stream is replayed here as the search bar saw it, without the keyboard.
+     */
+    @Test
+    fun anEnterWhoseKeyDownWasSwallowedByTheKeyboardStillSearches() {
+        showPage("english")
+        onView(withId(R.id.search_bar_text)).perform(click(), replaceText("water"))
+        eventually { onView(withId(R.id.search_bar_text)).check(matches(hasFocus())) }
+
+        scenario!!.onActivity { activity ->
+            val now = android.os.SystemClock.uptimeMillis()
+            activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0))
+        }
+
+        assertTrue("an Enter that arrived as an UP only started no search", searchStarted(10_000))
+        eventually { assertTrue(itemCountOfResults() > 0) }
     }
 
     @Test
