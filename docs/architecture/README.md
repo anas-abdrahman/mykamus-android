@@ -1,0 +1,53 @@
+# MyKamus architecture documentation
+
+Written during **Sprint 0 (foundation)** of MyKamus 2.0, on branch `feature/mykamus-2-foundation`
+(based on `refactor/phase6-saved-screens`, commit `4c46295`). These documents describe the code as it is,
+the decisions that were approved, and the design of what is still to come. They are kept deliberately
+honest about the difference.
+
+## Status labels
+
+Every component, table and rule in these documents carries one of these labels.
+
+| Label | Meaning |
+|---|---|
+| **EXISTING** | Was in the repository before Sprint 0 and has been verified against the current code. |
+| **IMPLEMENTED (tested)** | Added in Sprint 0; covered by unit tests that were run (see `SPRINT_0_REPORT.md`). |
+| **IMPLEMENTED (not tested)** | Added in Sprint 0 and compiled in every build type, but not exercised by any test (it needs the Android framework, and the project has no instrumented tests yet). |
+| **PROPOSED** | Designed and recorded here (often in an ADR); no code exists. |
+| **FUTURE** | Out of scope for Sprint 0; not designed beyond a mention. |
+
+No document claims that a linguistic engine (sarf, nahwu, i'rab, word intelligence, text analyzer, AI
+assistant) exists. None does. Sprint 0 delivers the foundation they will be built on.
+
+## Documents
+
+| Document | What it is |
+|---|---|
+| [REPOSITORY_BASELINE.md](REPOSITORY_BASELINE.md) | Verified state of the repository at the start of Sprint 0, build/test baseline, differences from the earlier audit. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Current architecture, target architecture (modular monolith) and the status of every component. |
+| [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | The three databases: the original dictionary, the new linguistic database (implemented) and the future user database (design only). |
+| [MODULE_BOUNDARIES.md](MODULE_BOUNDARIES.md) | Packages, the dependency rules and which of them are enforced by tests. |
+| [ADR/](ADR) | The ten approved architecture decisions (ADR-001 to ADR-010). |
+| [SPRINT_0_REPORT.md](SPRINT_0_REPORT.md) | What Sprint 0 did, what it did not, the results and the next sprint. |
+
+## Reading order
+
+1. `REPOSITORY_BASELINE.md`, to know what exists.
+2. `ARCHITECTURE.md` and the ADRs, to know where it is going.
+3. `DATABASE_DESIGN.md`, before touching any data.
+4. `MODULE_BOUNDARIES.md`, before adding a package.
+
+## Build and test
+
+Use the Android Studio JDK. From the repository root:
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+
+./gradlew :app:testDebugUnitTest          # all JVM unit tests
+./gradlew :app:testDebugUnitTest --rerun  # force the tests to execute even if Gradle thinks nothing changed
+./gradlew :app:assembleDebug :app:assembleQa :app:assembleRelease
+./gradlew :app:lintDebug                  # run on its own, not in the same invocation as assembleQa
+```
