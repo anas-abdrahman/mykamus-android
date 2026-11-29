@@ -1,45 +1,45 @@
 package com.mynasmah.mykamus.ui.view.activity
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import android.view.View
-import android.widget.LinearLayout
-import android.widget.ListView
-import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
-import com.mynasmah.mykamus.ui.adapter.HistoryAdapter
-import com.mynasmah.mykamus.data.model.History
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.model.save.SaveHistory
+import com.mynasmah.mykamus.data.model.History
 import com.mynasmah.mykamus.databinding.ActivityHistoryBinding
+import com.mynasmah.mykamus.ui.adapter.HistoryAdapter
+import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.addSystemBarPadding
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
-import kotlinx.coroutines.Dispatchers
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
-
+/**
+ * The search history. Tapping a magnifier finishes with the word as the result, and the home
+ * screen searches it again.
+ */
+@AndroidEntryPoint
 class ActivityHistory : AppCompatActivity() {
 
-    internal lateinit var list_history: ListView
-    lateinit var saveKamus: SaveHistory
-    internal var historys: MutableList<History>? = null
+    private val viewModel: HistoryViewModel by viewModels()
 
-    lateinit var kamusListAdapter: HistoryAdapter
-    internal lateinit var txt_title: TextView
-    internal lateinit var txt_remove_all: TextView
-
-    lateinit var noHistory: LinearLayout
+    private lateinit var binding: ActivityHistoryBinding
 
     public override fun onCreate(savedInstanceState: Bundle?) {
 
         setupEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        val binding = ActivityHistoryBinding.inflate(layoutInflater)
+        binding = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
         limitContentWidth()
 
@@ -47,106 +47,49 @@ class ActivityHistory : AppCompatActivity() {
         binding.adContainerHistory.addSystemBarPadding(bottom = true)
         binding.adContainerHistory.loadAdaptiveBanner(this, getString(R.string.app_ads_history))
 
-        saveKamus = SaveHistory()
-        historys = saveKamus.getHistory(this)
-        list_history = findViewById(R.id.list_history)
-        txt_title = findViewById(R.id.txt_title_history)
-        txt_remove_all = findViewById(R.id.txt_remove_all)
-        noHistory = findViewById(R.id.no_history)
+        val adapter = HistoryAdapter(
+                onSearch = ::returnToSearch,
+                onRemove = { history -> showUndo(R.string.history_item_removed, viewModel.remove(history)) }
+        )
 
-        if (historys != null && historys!!.size != 0) {
+        binding.listHistory.layoutManager = LinearLayoutManager(this)
+        binding.listHistory.adapter = adapter
 
-            noHistory.visibility = View.GONE
-            txt_remove_all.visibility = View.VISIBLE
-            list_history.visibility = View.VISIBLE
-
-            setCountHistory(historys!!.size)
-            historys!!.reverse()
-            kamusListAdapter = HistoryAdapter(this, historys)
-            list_history.adapter = kamusListAdapter
-
-        } else {
-
-            setCountHistory(0)
-            txt_remove_all.visibility = View.GONE
-            list_history.visibility = View.GONE
-            noHistory.visibility = View.VISIBLE
-
+        binding.txtRemoveAll.setOnClickListener {
+            showUndo(R.string.history_cleared, viewModel.clear())
         }
 
-        txt_remove_all.setOnClickListener { v ->
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.history.collect { history ->
 
-            try {
+                    adapter.submitList(history)
 
-                if (historys!!.size != 0) {
+                    binding.txtTitleHistory.text = getString(R.string.history_count, history.size)
 
-                    setCountHistory(0)
-                    txt_remove_all.visibility = View.GONE
-                    list_history.visibility = View.GONE
-                    noHistory.visibility = View.VISIBLE
-
-                    Snackbar.make(v, "The History has been successfully removed!", Snackbar.LENGTH_SHORT).show()
-
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        try {
-
-                            if (checkFavoriteItem(historys!![0])) {
-
-                                for (i in historys!!.indices.reversed()) {
-
-                                    try {
-
-                                        saveKamus.removeHistory(this@ActivityHistory, historys!![i])
-                                        historys!!.removeAt(i)
-
-                                    } catch (e: Exception) {}
-
-                                }
-                            }
-
-                        } catch (e: Exception) { }
-
-
-                    }
-
-                }
-
-            } catch (e: Exception) { }
-
-
-        }
-
-    }
-
-    private fun checkFavoriteItem(checkHistory: History?): Boolean {
-
-        var check = false
-
-        if (checkHistory != null) {
-
-            val favorites = saveKamus.getHistory(this)
-
-            if (favorites != null) {
-
-                for (history in favorites) {
-
-                    if (history == checkHistory) {
-                        check = true
-                        break
-                    }
+                    val empty = history.isEmpty()
+                    binding.noHistory.visibility = if (empty) View.VISIBLE else View.GONE
+                    binding.listHistory.visibility = if (empty) View.GONE else View.VISIBLE
+                    binding.txtRemoveAll.visibility = if (empty) View.GONE else View.VISIBLE
                 }
             }
         }
-
-        return check
     }
 
+    private fun returnToSearch(history: History) {
 
-    fun setCountHistory(count: Int) {
+        val data = Intent()
+                .putExtra(Constants.EXTRA_HISTORY_TEXT, history.text)
+                .putExtra(Constants.EXTRA_HISTORY_BAHASA, history.bahasa)
 
-        val textOfFavorite = "Search History ( $count )"
-
-        txt_title.text = textOfFavorite
+        setResult(Activity.RESULT_OK, data)
+        finish()
     }
 
+    /** Anchored to the screen, not to the row: the row is gone by the time the message shows. */
+    private fun showUndo(message: Int, before: List<History>) {
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo) { viewModel.undo(before) }
+                .show()
+    }
 }

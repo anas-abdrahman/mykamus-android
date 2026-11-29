@@ -5,7 +5,9 @@ import com.mynasmah.mykamus.data.DataManager
 import com.mynasmah.mykamus.data.Dictionary
 import com.mynasmah.mykamus.data.SearchRecorder
 import com.mynasmah.mykamus.data.SpellSuggestions
+import com.mynasmah.mykamus.data.PrefsTextStorage
 import com.mynasmah.mykamus.data.SuggestionIndex
+import com.mynasmah.mykamus.data.TextStorage
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -32,6 +34,9 @@ abstract class AppModule {
 
     @Binds
     abstract fun bindSearchRecorder(impl: AndroidSearchRecorder): SearchRecorder
+
+    @Binds
+    abstract fun bindTextStorage(impl: PrefsTextStorage): TextStorage
 
     companion object {
 

@@ -93,6 +93,14 @@
     <string name="details">Details</string>
     <string name="label_offline">Offline</string>
 
+    <string name="bookmark_added">Added to bookmarks</string>
+    <string name="bookmark_removed">Removed from bookmarks</string>
+    <string name="history_item_removed">Removed from history</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="undo">Undo</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="bookmarks_count">Bookmarks ( %1$d )</string>
+    <string name="history_count">Search History ( %1$d )</string>
     <string name="total_searches">Total searches (%1$d) : %2$s</string>
 
     <!-- Accessibility -->

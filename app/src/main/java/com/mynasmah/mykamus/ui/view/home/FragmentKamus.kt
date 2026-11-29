@@ -17,12 +17,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.mynasmah.mykamus.R
+import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.ui.adapter.KamusAdapter
 import com.mynasmah.mykamus.ui.adapter.SuggestAdapter
 import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
 import com.mynasmah.mykamus.ui.view.activity.ActivityDetails
-import com.mynasmah.mykamus.ui.view.activity.ActivityHistory
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.searchView.FloatingSearchView
 import dagger.hilt.android.AndroidEntryPoint
@@ -120,12 +121,16 @@ class FragmentKamus : Fragment() {
         listResult.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
 
         txtResult.setOnClickListener { viewModel.clear() }
-        txtQuickHistory.setOnClickListener { startActivity(Intent(requireContext(), ActivityHistory::class.java)) }
+        // Through the home screen, which is the one that searches the word picked in the history again.
+        txtQuickHistory.setOnClickListener { (parentFragment as? FragmentHome)?.openHistory() }
         txtQuickBookmark.setOnClickListener { startActivity(Intent(requireContext(), ActivityBookmarks::class.java)) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { render(it) }
+                launch { viewModel.state.collect { render(it) } }
+
+                // A star changed elsewhere (the details screen) shows here without redrawing the list.
+                launch { viewModel.bookmarkedIds.collect { (listResult.adapter as? KamusAdapter)?.bookmarkedIds = it } }
             }
         }
     }
@@ -134,6 +139,10 @@ class FragmentKamus : Fragment() {
         rendered = null
         super.onDestroyView()
     }
+
+    /** The word this page last searched, for the search bar; null while it shows the start page. */
+    val query: String?
+        get() = viewModel.state.value.queryOrNull
 
     /** Searches [query] on this page. Called by the home screen's search bar. */
     fun searchKamus(query: String) = viewModel.search(query)
@@ -166,8 +175,17 @@ class FragmentKamus : Fragment() {
                 layoutResult.visibility = View.VISIBLE
                 txtResult.text = getString(R.string.total_searches, state.items.size, state.query)
 
-                val adapter = KamusAdapter(requireContext(), state.items, language.orEmpty(), layoutResource)
-                adapter.setItemClickMethod { kamus -> openDetails(kamus) }
+                val adapter = KamusAdapter(
+                        language = language.orEmpty(),
+                        layout = layoutResource,
+                        onBookmark = { view, kamus, bookmarked ->
+                            viewModel.setBookmarked(kamus, bookmarked)
+                            Snackbar.make(view, if (bookmarked) R.string.bookmark_added else R.string.bookmark_removed, Snackbar.LENGTH_SHORT).show()
+                        },
+                        onOpen = ::openDetails
+                )
+                adapter.bookmarkedIds = viewModel.bookmarkedIds.value
+                adapter.submitList(state.items)
                 listResult.adapter = adapter
             }
 
@@ -211,7 +229,7 @@ class FragmentKamus : Fragment() {
         layoutSuggestion.visibility = View.VISIBLE
     }
 
-    private fun openDetails(kamus: com.mynasmah.mykamus.data.model.Kamus) {
+    private fun openDetails(kamus: Kamus) {
 
         val intent = Intent(requireContext(), ActivityDetails::class.java)
 

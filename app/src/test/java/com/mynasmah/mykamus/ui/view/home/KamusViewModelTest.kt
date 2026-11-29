@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import com.mynasmah.mykamus.testing.FakeDictionary
 import com.mynasmah.mykamus.testing.FakeSearchRecorder
 import com.mynasmah.mykamus.testing.FakeSpellSuggestions
+import com.mynasmah.mykamus.testing.FakeTextStorage
 import com.mynasmah.mykamus.testing.MainDispatcherRule
 import com.mynasmah.mykamus.testing.kamus
+import com.mynasmah.mykamus.data.BookmarkRepository
 import com.mynasmah.mykamus.utils.Constants
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -29,10 +31,11 @@ class KamusViewModelTest {
     private val dictionary = FakeDictionary(results = mapOf("water" to water, "book" to listOf(kamus(3, "Book"))))
     private val spell = FakeSpellSuggestions(mapOf("wtaer" to listOf("Water", "Waiter")))
     private val recorder = FakeSearchRecorder()
+    private val bookmarks = BookmarkRepository(FakeTextStorage())
 
     private fun viewModel(language: String = Constants.EN) = KamusViewModel(
             SavedStateHandle(mapOf(Constants.TAG_BAHASA to language)),
-            dictionary, spell, recorder, dispatcher
+            dictionary, spell, recorder, bookmarks, dispatcher
     )
 
     @Test
@@ -114,5 +117,21 @@ class KamusViewModelTest {
 
         // The fragment relies on this to skip redrawing (and losing the scroll position) when it restarts.
         assertTrue(vm.state.value === vm.state.value)
+    }
+
+    @Test
+    fun theStarsFollowTheBookmarkRepositoryEvenWhenAnotherScreenChangesIt() {
+        val vm = viewModel()
+        assertTrue(vm.bookmarkedIds.value.isEmpty())
+
+        vm.setBookmarked(kamus(1), true)
+        assertEquals(setOf(1), vm.bookmarkedIds.value)
+
+        // The details screen bookmarks word 2 through the same repository.
+        bookmarks.set(kamus(2), true)
+        assertEquals(setOf(1, 2), vm.bookmarkedIds.value)
+
+        vm.setBookmarked(kamus(1), false)
+        assertEquals(setOf(2), vm.bookmarkedIds.value)
     }
 }

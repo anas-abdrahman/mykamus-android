@@ -3,9 +3,11 @@ package com.mynasmah.mykamus.ui.view.home
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mynasmah.mykamus.data.BookmarkRepository
 import com.mynasmah.mykamus.data.Dictionary
 import com.mynasmah.mykamus.data.SearchRecorder
 import com.mynasmah.mykamus.data.SpellSuggestions
+import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.di.IoDispatcher
 import com.mynasmah.mykamus.utils.Constants
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +30,7 @@ class KamusViewModel @Inject constructor(
         private val dictionary: Dictionary,
         private val spellSuggestions: SpellSuggestions,
         private val recorder: SearchRecorder,
+        private val bookmarks: BookmarkRepository,
         @IoDispatcher private val io: CoroutineDispatcher
 ) : ViewModel() {
 
@@ -35,6 +38,11 @@ class KamusViewModel @Inject constructor(
 
     private val _state = MutableStateFlow<SearchUi>(SearchUi.Idle)
     val state: StateFlow<SearchUi> = _state.asStateFlow()
+
+    /** The ids of the bookmarked words, so the star on each result row is right even after the details screen changed it. */
+    val bookmarkedIds: StateFlow<Set<Int>> = bookmarks.ids
+
+    fun setBookmarked(kamus: Kamus, bookmarked: Boolean) = bookmarks.set(kamus, bookmarked)
 
     private var searchJob: Job? = null
 

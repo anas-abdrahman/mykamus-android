@@ -91,13 +91,12 @@
 
     </LinearLayout>
 
-    <ListView
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list_history"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         android:visibility="visible"
         android:background="@color/bg_light"
-        android:divider="@null"
         android:layout_weight="1"/>
 
     <FrameLayout

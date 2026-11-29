@@ -4,32 +4,29 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import android.view.View
-
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.databinding.ActivityDetailsBinding
 import com.mynasmah.mykamus.utils.Constants
-import com.mynasmah.mykamus.data.model.save.SaveBookmark
 import com.mynasmah.mykamus.utils.addSystemBarPadding
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
+/** One word with its meanings: bookmark it, copy a line, share it, change the text size. */
+@AndroidEntryPoint
+class ActivityDetails : AppCompatActivity() {
 
-
-class ActivityDetails : AppCompatActivity(), View.OnClickListener {
-
-    internal var id: Int = 0
-    lateinit var bahasa: String
-    lateinit var arab_1: String
-    lateinit var arab_2: String
-    lateinit var melayu: String
-    lateinit var english: String
-
-    lateinit var saveBookmark: SaveBookmark
+    private val viewModel: DetailsViewModel by viewModels()
 
     private lateinit var binding: ActivityDetailsBinding
 
@@ -37,13 +34,6 @@ class ActivityDetails : AppCompatActivity(), View.OnClickListener {
 
         setupEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        id      = intent.getIntExtra(Constants.EXTRA_ERTI_0, 0)
-        bahasa  = intent.getStringExtra(Constants.EXTRA_BAHASA).orEmpty()
-        arab_1  = intent.getStringExtra(Constants.EXTRA_ERTI_1).orEmpty()
-        arab_2  = intent.getStringExtra(Constants.EXTRA_ERTI_2).orEmpty()
-        melayu  = intent.getStringExtra(Constants.EXTRA_ERTI_3).orEmpty()
-        english = intent.getStringExtra(Constants.EXTRA_ERTI_4).orEmpty()
 
         binding = ActivityDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -53,132 +43,71 @@ class ActivityDetails : AppCompatActivity(), View.OnClickListener {
         binding.adContainerDetails.addSystemBarPadding(bottom = true)
         binding.adContainerDetails.loadAdaptiveBanner(this, getString(R.string.app_ads_details))
 
+        val kamus = viewModel.kamus
+        val arab2 = kamus.arab_2.orEmpty()
+        val english = kamus.english.orEmpty()
 
-        val kamus = Kamus()
+        binding.erti1.text = kamus.arab_1
+        binding.erti3.text = kamus.melayu
 
-        kamus.id = id
-        kamus.arab_1 = arab_1
-        kamus.arab_2 = arab_2
-        kamus.melayu = melayu
-        kamus.english = english
-
-        saveBookmark = SaveBookmark()
-
-        binding.erti1.text = arab_1
-
-        if (arab_2 == Constants.EXTRA_EMPTY) {
-
+        if (arab2 == Constants.EXTRA_EMPTY) {
             binding.erti2.visibility = View.GONE
-            binding.erti2.text = Constants.EXTRA_EMPTY
-
         } else {
-
-            binding.erti2.text = arab_2
+            binding.erti2.text = arab2
         }
 
-        binding.erti3.text = melayu
-
         if (english == Constants.EXTRA_EMPTY) {
-
             binding.label2.visibility = View.GONE
             binding.erti4.visibility = View.GONE
-            binding.erti4.text = Constants.EXTRA_EMPTY
-
         } else {
-
             binding.erti4.text = english
         }
 
-        binding.erti1.setOnClickListener(this)
-        binding.erti2.setOnClickListener(this)
-        binding.erti3.setOnClickListener(this)
-        binding.erti4.setOnClickListener(this)
+        for (line in listOf(binding.erti1, binding.erti2, binding.erti3, binding.erti4)) {
+            line.setOnClickListener { copyToClipboard(it as TextView) }
+        }
 
         binding.ivBack.setOnClickListener { finish() }
 
-        binding.btnFav.isChecked = checkFavoriteItem(kamus)
-
         binding.btnFav.setOnClickListener { view ->
 
+            // The star has already flipped itself by the time this runs.
+            val bookmarked = viewModel.setBookmarked(binding.btnFav.isChecked)
 
-
-            if (!checkFavoriteItem(kamus)) {
-
-                saveBookmark.addBookmark(applicationContext, kamus)
-                Snackbar.make(view, "Add to Bookmark!", Snackbar.LENGTH_SHORT).show()
-
-            } else {
-
-                saveBookmark.removeBookmarks(applicationContext, kamus)
-                Snackbar.make(view, "Remove from Bookmark!", Snackbar.LENGTH_SHORT).show()
-
-            }
-
+            Snackbar.make(view, if (bookmarked) R.string.bookmark_added else R.string.bookmark_removed, Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnShare.setOnClickListener {
-
-            Constants.shareText(this, bahasa, arab_1, arab_2, melayu, english)
+            Constants.shareText(this, viewModel.language, kamus.arab_1.orEmpty(), arab2, kamus.melayu.orEmpty(), english)
         }
 
-        binding.ivFontUp.setOnClickListener {
+        binding.ivFontUp.setOnClickListener { viewModel.biggerFont() }
+        binding.ivFontDown.setOnClickListener { viewModel.smallerFont() }
 
-            if(fontSize < 22f) fontSize++
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
 
-            binding.erti1.textSize = fontSize + 4
-            binding.erti2.textSize = fontSize
-            binding.erti3.textSize = fontSize
-            binding.erti4.textSize = fontSize
+                launch {
+                    viewModel.isBookmarked.collect { if (binding.btnFav.isChecked != it) binding.btnFav.isChecked = it }
+                }
 
-        }
-
-        binding.ivFontDown.setOnClickListener {
-
-            if(fontSize > 10f) fontSize--
-
-            binding.erti1.textSize = fontSize + 4
-            binding.erti2.textSize = fontSize
-            binding.erti3.textSize = fontSize
-            binding.erti4.textSize = fontSize
-
-        }
-
-    }
-
-    var fontSize = 14f
-
-    override fun onClick(view: View) {
-
-        val id = view.id
-        var clipboardText: CharSequence? = null
-
-        when (id) {
-
-            R.id.erti_1 -> clipboardText = binding.erti1.text.toString()
-            R.id.erti_2 -> clipboardText = binding.erti2.text.toString()
-            R.id.erti_3 -> clipboardText = binding.erti3.text.toString()
-            R.id.erti_4 -> clipboardText = binding.erti4.text.toString()
-        }
-
-        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = ClipData.newPlainText("mykamus", clipboardText)
-
-        clipboard.setPrimaryClip(clip)
-        com.google.android.material.snackbar.Snackbar.make(view, "Copied to Clipboard!", Snackbar.LENGTH_SHORT).show()
-    }
-
-    private fun checkFavoriteItem(checkProduct: Kamus): Boolean {
-        var check = false
-        val favorites = saveBookmark.getBookmarks(applicationContext)
-        if (favorites != null) {
-            for (product in favorites) {
-                if (product == checkProduct) {
-                    check = true
-                    break
+                launch {
+                    viewModel.fontSize.collect { size ->
+                        binding.erti1.textSize = size + 4
+                        binding.erti2.textSize = size
+                        binding.erti3.textSize = size
+                        binding.erti4.textSize = size
+                    }
                 }
             }
         }
-        return check
     }
 
+    private fun copyToClipboard(line: TextView) {
+
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("mykamus", line.text))
+
+        Snackbar.make(line, R.string.copied_to_clipboard, Snackbar.LENGTH_SHORT).show()
+    }
 }

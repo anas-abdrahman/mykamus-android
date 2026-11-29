@@ -50,7 +50,11 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
     private val viewModel: HomeViewModel by viewModels()
 
-    var language: String = LANGUAGE.ARAB.text
+    /** The language of the page showing. Read from the pager, so it cannot disagree with it after a recreation. */
+    val language: String
+        get() = languageOf(if (this::viewPager.isInitialized) viewPager.currentItem else LANGUAGE.ARAB.code)
+
+    private fun languageOf(page: Int): String = LANGUAGE.entries.firstOrNull { it.code == page }?.text ?: LANGUAGE.ARAB.text
 
     lateinit var et_search: FloatingSearchView
     lateinit var drawer_layout: DrawerLayout
@@ -126,6 +130,13 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
         }
 
         initDrawer(); initPager(); initViewListener(); setupSearchBar()
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+
+        // The pager has its page back by now, but does not always announce it.
+        viewPager.post { if (view != null) showPage(viewPager.currentItem) }
     }
 
     private fun setupSearchBar() {
@@ -247,32 +258,32 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
 
-            override fun onPageSelected(position: Int) {
-
-                when (position) {
-                    LANGUAGE.ARAB.code -> {
-                        language = LANGUAGE.ARAB.text
-                        et_search.setSearchHint(getString(R.string.label_ar))
-                        et_search.clearQuery()
-                    }
-
-                    LANGUAGE.MELAYU.code -> {
-                        language = LANGUAGE.MELAYU.text
-                        et_search.setSearchHint(getString(R.string.label_my))
-                        et_search.clearQuery()
-                    }
-
-                    LANGUAGE.ENGLISH.code -> {
-                        language = LANGUAGE.ENGLISH.text
-                        et_search.setSearchHint(getString(R.string.label_eg))
-                        et_search.clearQuery()
-                    }
-                }
-
-            }
+            override fun onPageSelected(position: Int) = showPage(position)
 
         })
 
+    }
+
+    /**
+     * Points the search bar at the page showing: its hint, and the word that page last searched (so
+     * the bar and the results agree, also after the screen was recreated).
+     */
+    private fun showPage(page: Int) {
+
+        val language = languageOf(page)
+
+        et_search.setSearchHint(getString(when (language) {
+            LANGUAGE.ARAB.text -> R.string.label_ar
+            LANGUAGE.MELAYU.text -> R.string.label_my
+            else -> R.string.label_eg
+        }))
+
+        val query = childFragmentManager.fragments
+                .filterIsInstance<FragmentKamus>()
+                .firstOrNull { it.language == language }
+                ?.query
+
+        if (query != null) et_search.setSearchText(query) else et_search.clearQuery()
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
@@ -281,7 +292,7 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         when (id) {
             R.id.nav_fav -> setActivity(ActivityBookmarks::class.java, Constants.RESULT_EMPTY)
-            R.id.nav_history -> setActivity(ActivityHistory::class.java, Constants.RESULT_HISTORY)
+            R.id.nav_history -> openHistory()
             R.id.nav_setting -> setActivity(ActivitySetting::class.java, Constants.RESULT_EMPTY)
             R.id.nav_about -> onCreateDialog()
             R.id.nav_exit -> (activity as? MainActivity)?.confirmExit()
@@ -305,6 +316,9 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
 
         page?.searchKamus(str)
     }
+
+    /** The history screen; a word picked there is searched again on this screen (see [onHistorySelected]). */
+    fun openHistory() = setActivity(ActivityHistory::class.java, Constants.RESULT_HISTORY)
 
     fun setActivity(mClass: Class<*>, mResult: Int) {
 

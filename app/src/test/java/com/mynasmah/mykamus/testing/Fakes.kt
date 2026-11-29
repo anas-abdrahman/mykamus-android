@@ -3,6 +3,7 @@ package com.mynasmah.mykamus.testing
 import com.mynasmah.mykamus.data.Dictionary
 import com.mynasmah.mykamus.data.SearchRecorder
 import com.mynasmah.mykamus.data.SpellSuggestions
+import com.mynasmah.mykamus.data.TextStorage
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.data.model.Suggestion
 import kotlinx.coroutines.Dispatchers
@@ -76,5 +77,19 @@ class FakeSearchRecorder : SearchRecorder {
 
     override fun logSearch(query: String, language: String, found: Boolean) {
         logged += query to found
+    }
+}
+
+/** The saved lists in a map; [writes] counts how often the repositories saved. */
+class FakeTextStorage(initial: Map<String, String> = emptyMap()) : TextStorage {
+
+    val values = initial.toMutableMap()
+    var writes = 0
+
+    override fun read(key: String): String? = values[key]
+
+    override fun write(key: String, value: String) {
+        writes++
+        values[key] = value
     }
 }
