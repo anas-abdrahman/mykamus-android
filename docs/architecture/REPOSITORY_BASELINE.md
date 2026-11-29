@@ -70,8 +70,9 @@ O(1)", last release 5.9); it was not changed.
 | Lucene is only for suggestions | Yes: `SuggestionIndex` (`SpellChecker`) over the three word lists, used only for "Did you mean" on the no-result screen. |
 | Performance | Indicative desktop SQLite timing for `LIKE '%x%' LIMIT 30`: median 1.1 ms (`كتاب`) and 9.9 ms (`ارسل`). The app's real query adds `ORDER BY CASE …` (full scan plus sort). **Latency on devices is UNKNOWN.** |
 
-New observation, not in the audit: whether **FTS5** is available in the platform SQLite on API 24 and
-above is **UNKNOWN** (the desktop SQLite used here has it). It must be checked before FTS5 is chosen.
+New observation, not in the audit: whether **FTS5** is available in the platform SQLite was UNKNOWN at the start of
+Sprint 0. **Sprint 1 measured it: FTS5 is not available** on the API 24 (SQLite 3.9.2) and API 36 (3.44.3)
+emulators (`SEARCH_BASELINE.md`).
 
 ## 5. Existing functionality
 
@@ -118,7 +119,7 @@ Per suite: `BookmarkRepositoryTest` 9, `HistoryRepositoryTest` 9, `KamusSqlTest`
 1. The licence and provenance of the dictionary content are undocumented (**UNKNOWN**).
 2. `kamus.id` is baked into users' saved bookmarks and must never change.
 3. The current backup rules would exclude a future user database (DATABASE_DESIGN.md section 3.5).
-4. FTS5 availability and search latency on real, low-end devices are **UNKNOWN**.
+4. Search latency on real, low-end devices is **UNKNOWN** (emulator numbers exist in `SEARCH_BASELINE.md`); FTS5 is not available in the platform SQLite.
 5. No automated UI tests: regressions in screens (for example the earlier star-button regression) are not
    caught by the test suite.
 6. Secrets in the git history of `main` (rotation is a decision for the owner; nothing was rotated).

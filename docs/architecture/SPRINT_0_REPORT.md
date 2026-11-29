@@ -143,7 +143,7 @@ converted back to `\u` escapes, and the sources and docs were scanned: no invisi
 
 ## 10. Known limitations
 
-- `AndroidSqlDatabase` and `LinguisticDatabaseHelper` (the Android binding) are compiled but **not tested**
+- *(Update: tested on device in Sprint 1.)* `AndroidSqlDatabase` and `LinguisticDatabaseHelper` (the Android binding) were compiled but **not tested** at the end of Sprint 0
   (no instrumented tests exist in the project). The repository logic above them is tested through the
   same interface on sqlite-jdbc, so the remaining risk is in the thin adapter: binding, cursor access,
   open/upgrade behavior on a device.
@@ -164,7 +164,7 @@ converted back to `\u` escapes, and the sources and docs were scanned: no invisi
    restricted; each dataset needs a review before use. `data_sources.license_status` exists for this.
 3. **Backup rules** exclude all databases; they must change before `mykamus_user.db` ships, or users lose
    data on a device change (`DATABASE_DESIGN.md` section 3.5).
-4. **FTS5 availability** on Android API 24 and above, and **search latency on real devices**, are UNKNOWN.
+4. **FTS5 availability** and **search latency on real devices** were UNKNOWN at the end of Sprint 0. *Update (Sprint 1): FTS5 is not available in the platform SQLite on the API 24 and API 36 emulators; real-device latency is still unknown. See `SEARCH_BASELINE.md`.*
 5. **How the linguistic database is delivered** (empty on first run versus a shipped read-only pack) is an
    open decision; the recommendation is a shipped pack.
 6. Where **app settings** live once a user database exists (recommendation: stay in SharedPreferences).

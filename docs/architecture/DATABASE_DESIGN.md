@@ -358,8 +358,7 @@ exclude only the two content databases by name and include `mykamus_user.db`.
 `QueryUtils`/`LIKE` behavior is unchanged. A faster and more tolerant search needs a **separate** index
 file (for example `mykamus_search.db` with a normalized key per dictionary `id`, or FTS5) so the original
 database stays untouched. Before choosing, a benchmark on real low-end devices is required, and FTS5
-availability in the platform SQLite on API 24 and above must be verified (**UNKNOWN**; the desktop SQLite used in
-the tests has it, which proves nothing about Android). See `SPRINT_0_REPORT.md`, next sprint.
+availability in the platform SQLite was verified in Sprint 1: **FTS5 is NOT available** on the API 24 emulator (SQLite 3.9.2) nor on the API 36 emulator (3.44.3); FTS3/FTS4 are. See `SEARCH_BASELINE.md`. See `SPRINT_0_REPORT.md`, next sprint.
 
 **Benchmark requirements before any search-engine change** (PROPOSED; none of this has been run):
 
@@ -373,5 +372,5 @@ the tests has it, which proves nothing about Android). See `SPRINT_0_REPORT.md`,
 - *Correctness gate:* for a fixed query set, the new engine must return a superset of what the current
   engine returns in the same or better order, or each difference must be reviewed and accepted. The current
   engine's results are the golden reference.
-- *Platform check:* verify that the SQLite on API 24 and above supports the chosen feature (FTS5), or bundle a
-  SQLite build; record the SQLite version seen on each device.
+- *Platform check:* verify that the SQLite on API 24 and above supports the chosen feature, or bundle a SQLite
+  build; record the SQLite version seen on each device. (FTS5 is known to be unavailable, see above.)

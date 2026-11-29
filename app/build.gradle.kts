@@ -28,6 +28,9 @@ android {
 
         // Only release builds report crashes to Crashlytics.
         buildConfigField("boolean", "REPORT_CRASHES", "false")
+
+        // Instrumented tests (src/androidTest) run on a device or emulator: ./gradlew connectedDebugAndroidTest
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
@@ -112,4 +115,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqlite.jdbc)
+
+    // Instrumented tests: the Android-only code (SQLite adapters) that JVM tests cannot reach.
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core)
 }

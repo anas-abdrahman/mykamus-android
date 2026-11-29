@@ -30,6 +30,9 @@ assistant) exists. None does. Sprint 0 delivers the foundation they will be buil
 | [MODULE_BOUNDARIES.md](MODULE_BOUNDARIES.md) | Packages, the dependency rules and which of them are enforced by tests. |
 | [ADR/](ADR) | The ten approved architecture decisions (ADR-001 to ADR-010). |
 | [SPRINT_0_REPORT.md](SPRINT_0_REPORT.md) | What Sprint 0 did, what it did not, the results and the next sprint. |
+| [SEARCH_BASELINE.md](SEARCH_BASELINE.md) | Sprint 1: platform SQLite capabilities (no FTS5), on-device search timings, current search versus a normalized key. |
+| [DICTIONARY_DATA_QUALITY.md](DICTIONARY_DATA_QUALITY.md) | Sprint 1: read-only data-quality report of the dictionary, with ids. |
+| [SPRINT_1_REPORT.md](SPRINT_1_REPORT.md) | What Sprint 1 did, what it did not, the results and the next sprint. |
 
 ## Reading order
 
@@ -50,4 +53,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 ./gradlew :app:testDebugUnitTest --rerun  # force the tests to execute even if Gradle thinks nothing changed
 ./gradlew :app:assembleDebug :app:assembleQa :app:assembleRelease
 ./gradlew :app:lintDebug                  # run on its own, not in the same invocation as assembleQa
+
+# Instrumented tests (need a running emulator or device)
+./gradlew :app:connectedDebugAndroidTest
 ```

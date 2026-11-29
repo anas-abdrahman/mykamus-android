@@ -76,7 +76,7 @@ The rules that go with this picture are in [MODULE_BOUNDARIES.md](MODULE_BOUNDAR
 | Bookmarks, history | **EXISTING** | `BookmarkRepository`, `HistoryRepository` over SharedPreferences. Not duplicated or migrated. |
 | Arabic normalization (`core.text.ArabicNormalizer`) | **IMPLEMENTED (tested)** | 20 unit tests plus 5 tests that run it over all 79,016 dictionary rows. **Not wired into the search yet** (no behavior change). |
 | Linguistic database foundation (schema, versioning, repository, writer) | **IMPLEMENTED (tested)** | `data.linguistic.*`, `domain.linguistic.*`. 44 tests on the real SQLite engine (JVM). The database is created **empty**. |
-| Android binding of the linguistic database (`AndroidSqlDatabase`, `LinguisticDatabaseHelper`, `LinguisticDatabase`, `di/LinguisticModule`) | **IMPLEMENTED (not tested)** | Compiled in all build types. In release/R8 builds it is shrunk away because nothing uses it yet. Needs an instrumented test. |
+| Android binding of the linguistic database (`AndroidSqlDatabase`, `LinguisticDatabaseHelper`, `LinguisticDatabase`, `di/LinguisticModule`) | **IMPLEMENTED (tested on device)** | 11 instrumented tests pass on API 24 and API 36 emulators (Sprint 1). In release/R8 builds it is shrunk away because nothing uses it yet. |
 | Dependency rules for `core` and `domain` | **IMPLEMENTED (tested)** | `ArchitectureBoundariesTest` (4 tests). |
 | Word intelligence (ism / fi'l / harf, roots, morphology) | **FUTURE** | No engine. The schema has tables for roots, lemmas and word forms, all empty. |
 | Sarf engine | **FUTURE** | No engine, no data. Tables are only sketched in DATABASE_DESIGN.md. |
@@ -85,7 +85,7 @@ The rules that go with this picture are in [MODULE_BOUNDARIES.md](MODULE_BOUNDAR
 | Vocabulary, flashcards, quiz | **FUTURE** | Only bookmarks exist. Design of `mykamus_user.db` is **PROPOSED**. |
 | AI assistant | **FUTURE** | ADR-009. No integration. |
 | `mykamus_user.db` | **PROPOSED** | Design only. |
-| Search keys in the database (`arab_norm` column, FTS5) | **PROPOSED** | Not done; needs a benchmark and a decision on where the index lives. |
+| Search keys in a separate file or in memory (normalized key per row) | **PROPOSED** | Not done; needs a device benchmark. **FTS5 is not available** in the platform SQLite (`SEARCH_BASELINE.md`). |
 | Data packs (versioned, downloadable linguistic data) | **FUTURE** | |
 
 ## 4. Cross-cutting decisions
