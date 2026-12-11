@@ -1,3 +1,4 @@
+import java.util.Properties
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
@@ -40,8 +41,23 @@ android {
         resValues = true   // app_version / app_version_detail, see defaultConfig
     }
 
+    // Release signing: the key and its passwords come from local.properties (not in git), see signing.* there.
+    // Without them the release build is still produced, but unsigned (sign it in Android Studio instead).
+    val localProps = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+    val releaseSigning = if (localProps.getProperty("signing.storePassword").isNullOrBlank()) null else
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(localProps.getProperty("signing.storeFile", "mynasmah.jks"))
+            storePassword = localProps.getProperty("signing.storePassword")
+            keyAlias = localProps.getProperty("signing.keyAlias")
+            keyPassword = localProps.getProperty("signing.keyPassword")
+        }
+
     buildTypes {
         release {
+            releaseSigning?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
