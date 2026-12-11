@@ -1,14 +1,21 @@
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.mynasmah.mykamus" target="_blank" rel="mykamus">
-    <img width="140" src="docs/images/logo.jpg" alt="MyKamus logo">
+  <a href="https://play.google.com/store/apps/details?id=com.mynasmah.mykamus" target="_blank">
+    <img src="docs/images/banner.png" alt="MyKamus: Arabic, Malay and English dictionary that works offline">
   </a>
 </p>
-
-<h1 align="center">MyKamus</h1>
 
 <p align="center">An Arabic · Malay · English dictionary for Android that works fully offline.</p>
 
 MyKamus holds more than 80,000 words in three languages. Pick a language, type a word and the meanings in the other two languages come up at once, with suggestions as you type. The whole dictionary is inside the app, so it needs no internet and nothing to download.
+
+## Screenshots
+
+<p align="center">
+  <img width="23%" src="docs/images/home-light.png" alt="Home">
+  <img width="23%" src="docs/images/results-light.png" alt="Search results">
+  <img width="23%" src="docs/images/details-light.png" alt="Word details">
+  <img width="23%" src="docs/images/results-dark.png" alt="Dark theme">
+</p>
 
 ## Features
 
