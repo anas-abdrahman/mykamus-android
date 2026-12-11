@@ -1,0 +1,21 @@
+package com.mynasmah.mykamus.ui.designsystem
+
+import androidx.compose.ui.unit.dp
+
+/** The 4 dp grid. Use these instead of loose numbers so spacing stays consistent across screens. */
+object Spacing {
+    val xxs = 2.dp
+    val xs = 4.dp
+    val sm = 8.dp
+    val md = 12.dp
+    val lg = 16.dp
+    val xl = 24.dp
+    val xxl = 32.dp
+    val xxxl = 48.dp
+
+    /** The side margin of a screen. */
+    val screenGutter = 16.dp
+
+    /** Minimum touch target (accessibility). */
+    val minTouch = 48.dp
+}
