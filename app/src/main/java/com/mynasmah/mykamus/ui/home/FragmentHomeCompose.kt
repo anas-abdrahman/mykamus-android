@@ -107,6 +107,21 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
         handleRequests(requireActivity().intent)
     }
 
+    private var lightStatusBars = true
+
+    /** The header is dark blue: the status bar icons are light while this screen shows, and go back after. */
+    override fun onResume() {
+        super.onResume()
+        val controller = androidx.core.view.WindowCompat.getInsetsController(requireActivity().window, requireView())
+        lightStatusBars = controller.isAppearanceLightStatusBars
+        controller.isAppearanceLightStatusBars = false
+    }
+
+    override fun onPause() {
+        view?.let { androidx.core.view.WindowCompat.getInsetsController(requireActivity().window, it).isAppearanceLightStatusBars = lightStatusBars }
+        super.onPause()
+    }
+
     override fun onDestroyView() {
         pronouncer = null
         super.onDestroyView()

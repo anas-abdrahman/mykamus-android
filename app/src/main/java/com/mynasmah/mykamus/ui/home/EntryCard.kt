@@ -1,6 +1,13 @@
 package com.mynasmah.mykamus.ui.home
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import com.mynasmah.mykamus.ui.designsystem.Motion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -139,10 +146,21 @@ fun EntryCard(
                 IconButton(onClick = { actions.onShare(kamus) }) {
                     Icon(painterResource(R.drawable.ic_ui_share), stringResource(R.string.cd_share), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                // The heart pops when it becomes a favorite (not when a list that already has it is drawn).
+                val pop = remember { Animatable(1f) }
+                var drawnOnce by remember { mutableStateOf(false) }
+                LaunchedEffect(bookmarked) {
+                    if (bookmarked && drawnOnce) {
+                        pop.snapTo(0.5f)
+                        pop.animateTo(1f, Motion.bouncy())
+                    }
+                    drawnOnce = true
+                }
                 IconButton(onClick = { onBookmarkToggled(!bookmarked) }) {
                     Icon(
-                        painterResource(if (bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
-                        stringResource(if (bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
+                        modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                        painter = painterResource(if (bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
+                        contentDescription = stringResource(if (bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
                         tint = if (bookmarked) MyKamusTheme.extended.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

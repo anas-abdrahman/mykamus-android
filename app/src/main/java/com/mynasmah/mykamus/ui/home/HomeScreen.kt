@@ -1,18 +1,36 @@
 package com.mynasmah.mykamus.ui.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.mynasmah.mykamus.ui.designsystem.shimmer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,9 +41,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -42,7 +60,6 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -58,7 +75,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -88,9 +104,9 @@ import com.mynasmah.mykamus.utils.LANGUAGE
 import kotlinx.coroutines.launch
 
 /**
- * The home screen of the redesign: a search field with voice input and a language selector, over either the start page
- * (word of the day, recent searches, shortcuts) or the result of the last search. Stateless: [ui] is drawn, [actions] are
- * reported. [bottomBar] is where the ad banner goes.
+ * The home screen of the redesign: a gradient header with the search field and language selector floating in it, over
+ * either the start page (word of the day, recent searches, shortcuts) or the result of the last search. Stateless: [ui] is
+ * drawn, [actions] are reported. [bottomBar] is where the ad banner goes.
  */
 @Composable
 fun HomeScreen(
@@ -102,6 +118,7 @@ fun HomeScreen(
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val haptic = LocalHapticFeedback.current
 
     ModalNavigationDrawer(
         drawerState = drawer,
@@ -113,56 +130,103 @@ fun HomeScreen(
             }
         },
     ) {
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(snackbar) },
-            modifier = Modifier.safeDrawingPadding(),
-            bottomBar = bottomBar,
-        ) { padding ->
-            Column(Modifier.padding(padding).fillMaxSize()) {
-                TopRow(onMenu = { scope.launch { drawer.open() } }, onSettings = { actions.onNavigate(HomeDestination.SETTINGS) })
-                SearchField(ui, actions)
-                val labels = LANGUAGE.entries.associateWith { languageLabel(it) }
-                LanguageChipRow(
-                    selected = ui.language,
-                    onSelect = actions.onLanguage,
-                    labelFor = { labels.getValue(it) },
-                    modifier = Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
-                )
-                val added = stringResource(R.string.bookmark_added)
-                val removed = stringResource(R.string.bookmark_removed)
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    HomeContent(ui, actions) { kamus, nowStarred ->
-                        actions.onBookmark(kamus, nowStarred)
-                        scope.launch {
-                            snackbar.currentSnackbarData?.dismiss()
-                            snackbar.showSnackbar(if (nowStarred) added else removed)
-                        }
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Hero(
+                ui = ui,
+                actions = actions,
+                onMenu = { scope.launch { drawer.open() } },
+                onLanguage = {
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    actions.onLanguage(it)
+                },
+            )
+            val added = stringResource(R.string.bookmark_added)
+            val removed = stringResource(R.string.bookmark_removed)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                HomeContent(ui, actions) { kamus, nowStarred ->
+                    haptic.performHapticFeedback(if (nowStarred) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                    actions.onBookmark(kamus, nowStarred)
+                    scope.launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        snackbar.showSnackbar(if (nowStarred) added else removed)
                     }
-                    SuggestionsPopup(ui, actions)
                 }
+                SuggestionsPopup(ui, actions)
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.sm))
+            }
+            Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
+                bottomBar()
             }
         }
     }
 }
 
+/** The gradient header: menu and settings, the title (large on the start page, small over results), the search field and the languages. */
 @Composable
-private fun TopRow(onMenu: () -> Unit, onSettings: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+private fun Hero(ui: HomeUiState, actions: HomeActions, onMenu: () -> Unit, onLanguage: (LANGUAGE) -> Unit) {
+    val colors = MyKamusTheme.extended
+    val idle = ui.search == SearchUi.Idle
+    val labels = LANGUAGE.entries.associateWith { languageLabel(it) }
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            .background(Brush.linearGradient(listOf(colors.heroStart, colors.heroEnd)))
+            .drawBehind {
+                // Two faint rings: depth without a picture.
+                drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.45f, center = Offset(size.width * 0.95f, size.height * 0.05f))
+                drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * 0.32f, center = Offset(size.width * 0.05f, size.height * 0.95f))
+            }
     ) {
-        IconButton(onClick = onMenu) {
-            Icon(painterResource(R.drawable.ic_ui_menu), stringResource(R.string.cd_menu), tint = MaterialTheme.colorScheme.onSurface)
-        }
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        IconButton(onClick = onSettings) {
-            Icon(painterResource(R.drawable.ic_ui_settings), stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurface)
+        Column(
+            Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .padding(bottom = Spacing.lg)
+        ) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onMenu) {
+                    Icon(painterResource(R.drawable.ic_ui_menu), stringResource(R.string.cd_menu), tint = colors.onHero)
+                }
+                // The small title fades in as the large one on the start page goes away.
+                val titleAlpha by animateFloatAsState(if (idle) 0f else 1f, Motion.enter(), label = "heroTitle")
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.onHero,
+                    modifier = Modifier.weight(1f).graphicsLayer { alpha = titleAlpha }.semantics { heading() },
+                )
+                IconButton(onClick = { actions.onNavigate(HomeDestination.SETTINGS) }) {
+                    Icon(painterResource(R.drawable.ic_ui_settings), stringResource(R.string.settings), tint = colors.onHero)
+                }
+            }
+            AnimatedVisibility(
+                visible = idle,
+                enter = fadeIn(Motion.enter()) + expandVertically(Motion.enter()),
+                exit = fadeOut(Motion.exit()) + shrinkVertically(Motion.exit()),
+            ) {
+                Column(Modifier.padding(horizontal = Spacing.screenGutter + Spacing.xs, vertical = Spacing.sm)) {
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = colors.onHero,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.home_greeting_sub),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onHero.copy(alpha = 0.8f),
+                    )
+                }
+            }
+            Spacer(Modifier.height(Spacing.sm))
+            SearchField(ui, actions)
+            LanguageChipRow(
+                selected = ui.language,
+                onSelect = onLanguage,
+                labelFor = { labels.getValue(it) },
+                modifier = Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.md),
+            )
         }
     }
 }
@@ -190,9 +254,16 @@ private fun SearchField(ui: HomeUiState, actions: HomeActions) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.screenGutter)
+            .shadow(10.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
             .focusRequester(requester),
         singleLine = true,
         shape = CircleShape,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = Color.Transparent,
+        ),
         textStyle = MaterialTheme.typography.bodyLarge.merge(
             TextStyle(textDirection = if (arabic) TextDirection.Rtl else TextDirection.Ltr)
         ),
@@ -330,17 +401,28 @@ private fun StartPage(ui: HomeUiState, actions: HomeActions) {
 
 @Composable
 private fun WordOfTheDay(word: com.mynasmah.mykamus.data.model.Kamus, ui: HomeUiState, actions: HomeActions) {
-    KamusCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.home_word_of_the_day),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { heading() },
-        )
-        EntryContent(word, Constants.AR, query = "", textScale = ui.textScale, modifier = Modifier.padding(top = Spacing.sm))
-        Row(Modifier.fillMaxWidth().padding(top = Spacing.sm), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+    val accent = MyKamusTheme.extended.arabic
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceContainerLowest)))
+            .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.extraLarge)
+            .padding(Spacing.xl),
+    ) {
+        Surface(shape = CircleShape, color = scheme.primary) {
+            Text(
+                stringResource(R.string.home_word_of_the_day),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onPrimary,
+                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs).semantics { heading() },
+            )
+        }
+        EntryContent(word, Constants.AR, query = "", textScale = ui.textScale, modifier = Modifier.padding(top = Spacing.md))
+        Row(Modifier.fillMaxWidth().padding(top = Spacing.md), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { actions.onSpeak(word.arab_1.orEmpty(), LANGUAGE.ARAB) }) {
-                Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word), tint = accent.accent)
             }
             TextButton(onClick = actions.onDiscoverAnother) { Text(stringResource(R.string.home_discover_another)) }
             Button(onClick = actions.onDiscoverOpen) { Text(stringResource(R.string.discover_open)) }
@@ -370,7 +452,7 @@ private fun ResultsList(
                 modifier = Modifier.padding(horizontal = Spacing.xs).semantics { heading() },
             )
         }
-        items(search.items, key = { it.id }) { kamus ->
+        itemsIndexed(search.items, key = { _, it -> it.id }) { index, kamus ->
             EntryCard(
                 kamus = kamus,
                 language = ui.language.text,
@@ -379,7 +461,7 @@ private fun ResultsList(
                 textScale = ui.textScale,
                 actions = actions,
                 onBookmarkToggled = { onBookmark(kamus, it) },
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().staggeredEntrance(index),
             )
         }
     }
@@ -419,22 +501,22 @@ private fun ErrorState(search: SearchUi.Error, actions: HomeActions) {
     }
 }
 
-/** Three grey cards that breathe while a search that takes a moment is running. */
+/** Three card-shaped placeholders with a band of light sweeping across them while a search that takes a moment runs. */
 @Composable
 private fun Skeleton() {
-    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
-        initialValue = 0.45f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "skeletonAlpha",
-    )
     Column(
-        Modifier.fillMaxSize().padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
+        Modifier.fillMaxSize().padding(horizontal = Spacing.screenGutter, vertical = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         repeat(3) {
-            Box(
-                Modifier.fillMaxWidth().height(120.dp).alpha(pulse)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.large)
-            )
+            Column(
+                Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).shimmer().padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                Box(Modifier.fillMaxWidth(0.45f).height(28.dp))
+                Box(Modifier.fillMaxWidth(0.8f).height(16.dp))
+                Box(Modifier.fillMaxWidth(0.6f).height(16.dp))
+            }
         }
     }
 }
