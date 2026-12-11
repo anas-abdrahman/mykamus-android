@@ -1,5 +1,9 @@
 package com.mynasmah.mykamus.ui.view.setting
 
+import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
+import com.mynasmah.mykamus.ui.designsystem.useNewUi
+import com.mynasmah.mykamus.ui.screens.AppearanceActions
+import com.mynasmah.mykamus.ui.screens.AppearanceScreen
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
@@ -28,6 +32,12 @@ class ActivityAppearance : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
+
+        // The redesign (Settings > New design): same behaviour, Compose screen.
+        if (useNewUi()) {
+            showComposeScreen()
+            return
+        }
 
         binding = ActivityAppearanceBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -87,4 +97,21 @@ class ActivityAppearance : AppCompatActivity() {
         binding.previewArabic.asArabic(base, extra = 6f)
         binding.previewText.asLatin(base)
     }
+
+    private fun showComposeScreen() {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
+        val theme = preferences.getString(Constants.PREF_THEME, ActivitySetting.DEFAULT_THEME) ?: ActivitySetting.DEFAULT_THEME
+        setComposeScreen {
+            AppearanceScreen(theme, FontPrefs.baseSp(this), AppearanceActions(
+                    onBack = { finish() },
+                    onTheme = { value ->
+                        preferences.edit().putString(Constants.PREF_THEME, value).apply()
+                        // The screens that are open are recreated in the new theme.
+                        if (value != theme) ThemeMode.apply(value)
+                    },
+                    onSize = { FontPrefs.save(this, it) },
+            ))
+        }
+    }
+
 }

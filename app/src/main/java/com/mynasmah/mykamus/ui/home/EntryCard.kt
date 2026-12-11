@@ -132,42 +132,50 @@ fun EntryCard(
     query: String,
     bookmarked: Boolean,
     textScale: Float,
-    actions: HomeActions,
+    onOpen: () -> Unit,
+    onSpeak: (text: String, language: LANGUAGE) -> Unit,
+    onShare: () -> Unit,
     onBookmarkToggled: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val entry = remember(kamus, language) { EntryText.of(kamus, language) }
-    KamusCard(modifier = modifier.fillMaxWidth(), onClick = { actions.onOpen(kamus) }) {
-        EntryContent(kamus, language, query, textScale, headlineTrailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { actions.onSpeak(speakable(kamus, entry), entry.headlineLanguage) }) {
-                    Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = { actions.onShare(kamus) }) {
-                    Icon(painterResource(R.drawable.ic_ui_share), stringResource(R.string.cd_share), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                // The heart pops when it becomes a favorite (not when a list that already has it is drawn).
-                val pop = remember { Animatable(1f) }
-                var drawnOnce by remember { mutableStateOf(false) }
-                LaunchedEffect(bookmarked) {
-                    if (bookmarked && drawnOnce) {
-                        pop.snapTo(0.5f)
-                        pop.animateTo(1f, Motion.bouncy())
-                    }
-                    drawnOnce = true
-                }
-                IconButton(onClick = { onBookmarkToggled(!bookmarked) }) {
-                    Icon(
-                        modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
-                        painter = painterResource(if (bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
-                        contentDescription = stringResource(if (bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
-                        tint = if (bookmarked) MyKamusTheme.extended.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    // A short word has its buttons on the headline line; a long one gets the whole line, and the buttons go below the card's text.
+    val longHeadline = entry.headline.length > LONG_HEADLINE
+    val actionRow: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onSpeak(speakable(kamus, entry), entry.headlineLanguage) }) {
+                Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        })
+            IconButton(onClick = onShare) {
+                Icon(painterResource(R.drawable.ic_ui_share), stringResource(R.string.cd_share), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // The heart pops when it becomes a favorite (not when a list that already has it is drawn).
+            val pop = remember { Animatable(1f) }
+            var drawnOnce by remember { mutableStateOf(false) }
+            LaunchedEffect(bookmarked) {
+                if (bookmarked && drawnOnce) {
+                    pop.snapTo(0.5f)
+                    pop.animateTo(1f, Motion.bouncy())
+                }
+                drawnOnce = true
+            }
+            IconButton(onClick = { onBookmarkToggled(!bookmarked) }) {
+                Icon(
+                    modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
+                    painter = painterResource(if (bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
+                    contentDescription = stringResource(if (bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
+                    tint = if (bookmarked) MyKamusTheme.extended.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    KamusCard(modifier = modifier.fillMaxWidth(), onClick = onOpen) {
+        EntryContent(kamus, language, query, textScale, headlineTrailing = if (longHeadline) ({}) else actionRow)
+        if (longHeadline) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actionRow() }
     }
 }
+
+private const val LONG_HEADLINE = 18
 
 /** The text the pronounce button reads: the headline word alone (not its Arabic forms after the colon). */
 private fun speakable(kamus: Kamus, entry: EntryText): String =

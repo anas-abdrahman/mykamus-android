@@ -1,5 +1,13 @@
 package com.mynasmah.mykamus.ui.view.offline
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.mynasmah.mykamus.data.OfflinePackInfo
+import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
+import com.mynasmah.mykamus.ui.designsystem.useNewUi
+import com.mynasmah.mykamus.ui.screens.OfflinePackActions
+import com.mynasmah.mykamus.ui.screens.OfflinePackScreen
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.Formatter
@@ -27,6 +35,12 @@ class ActivityOfflinePack : AppCompatActivity() {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
 
+        // The redesign (Settings > New design): same behaviour, Compose screen.
+        if (useNewUi()) {
+            showComposeScreen()
+            return
+        }
+
         binding = ActivityOfflinePackBinding.inflate(layoutInflater)
         setContentView(binding.root)
         limitContentWidth()
@@ -46,6 +60,7 @@ class ActivityOfflinePack : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (useNewUi()) { packInfo = OfflinePack.read(this); return }
         show()
     }
 
@@ -64,4 +79,24 @@ class ActivityOfflinePack : AppCompatActivity() {
         binding.txtSizeTotal.text = Formatter.formatFileSize(this, info.totalBytes)
         binding.txtSizeFree.text = Formatter.formatFileSize(this, info.freeBytes)
     }
+
+    /** Read again each time the screen is shown (the sizes are real file sizes). */
+    private var packInfo by mutableStateOf<OfflinePackInfo?>(null)
+
+    private fun showComposeScreen() {
+        packInfo = OfflinePack.read(this)
+        setComposeScreen {
+            packInfo?.let { info ->
+                OfflinePackScreen(info, OfflinePackActions(
+                        onBack = { finish() },
+                        onOpenDictionary = {
+                            startActivity(Intent(this, MainActivity::class.java)
+                                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                    .putExtra(Constants.EXTRA_FOCUS_SEARCH, true))
+                        },
+                ))
+            }
+        }
+    }
+
 }

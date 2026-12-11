@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.dp
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.ui.designsystem.Motion
 import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
+import com.mynasmah.mykamus.ui.designsystem.heroBackground
 import com.mynasmah.mykamus.ui.designsystem.Spacing
 import com.mynasmah.mykamus.ui.designsystem.components.KamusCard
 import com.mynasmah.mykamus.ui.designsystem.components.LanguageChipRow
@@ -169,15 +170,7 @@ private fun Hero(ui: HomeUiState, actions: HomeActions, onMenu: () -> Unit, onLa
     val labels = LANGUAGE.entries.associateWith { languageLabel(it) }
 
     Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(Brush.linearGradient(listOf(colors.heroStart, colors.heroEnd)))
-            .drawBehind {
-                // Two faint rings: depth without a picture.
-                drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.45f, center = Offset(size.width * 0.95f, size.height * 0.05f))
-                drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * 0.32f, center = Offset(size.width * 0.05f, size.height * 0.95f))
-            }
+        Modifier.fillMaxWidth().heroBackground()
     ) {
         Column(
             Modifier
@@ -459,7 +452,9 @@ private fun ResultsList(
                 query = search.query,
                 bookmarked = kamus.id in ui.bookmarkedIds,
                 textScale = ui.textScale,
-                actions = actions,
+                onOpen = { actions.onOpen(kamus) },
+                onSpeak = actions.onSpeak,
+                onShare = { actions.onShare(kamus) },
                 onBookmarkToggled = { onBookmark(kamus, it) },
                 modifier = Modifier.animateItem().staggeredEntrance(index),
             )

@@ -1,5 +1,13 @@
 package com.mynasmah.mykamus.ui.view.activity
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mynasmah.mykamus.ui.designsystem.AdBanner
+import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
+import com.mynasmah.mykamus.ui.designsystem.useNewUi
+import com.mynasmah.mykamus.ui.screens.HistoryActions
+import com.mynasmah.mykamus.ui.screens.HistoryScreen
+import com.mynasmah.mykamus.ui.screens.HistoryUiState
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -42,6 +50,12 @@ class ActivityHistory : AppCompatActivity() {
 
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
+
+        // The redesign (Settings > New design): same behaviour, Compose screen.
+        if (useNewUi()) {
+            showComposeScreen()
+            return
+        }
 
         binding = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -113,4 +127,27 @@ class ActivityHistory : AppCompatActivity() {
     private companion object {
         val LANGUAGE_LABELS = listOf(R.string.tab_arab, R.string.tab_melayu, R.string.tab_english)
     }
+
+    private fun showComposeScreen() {
+
+        val actions = HistoryActions(
+                onBack = { finish() },
+                onLanguage = { viewModel.selectLanguage(it.text) },
+                onPick = ::returnToSearch,
+                onRemove = viewModel::remove,
+                onClear = viewModel::clear,
+                onUndo = viewModel::undo,
+        )
+
+        setComposeScreen {
+            val language by viewModel.language.collectAsStateWithLifecycle()
+            val history by viewModel.history.collectAsStateWithLifecycle()
+            HistoryScreen(
+                    ui = HistoryUiState(LANGUAGE.entries.firstOrNull { it.text == language } ?: LANGUAGE.ARAB, history),
+                    actions = actions,
+                    bottomBar = { AdBanner(this, getString(R.string.app_ads_history)) },
+            )
+        }
+    }
+
 }

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
+import com.mynasmah.mykamus.ui.designsystem.heroBackground
 import com.mynasmah.mykamus.ui.designsystem.Spacing
 import com.mynasmah.mykamus.ui.designsystem.components.KamusCard
 import com.mynasmah.mykamus.ui.designsystem.components.accent
@@ -169,14 +170,7 @@ fun DetailsScreen(
 private fun Hero(ui: DetailsUiState, entry: EntryText, actions: DetailsActions) {
     val colors = MyKamusTheme.extended
     Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(Brush.linearGradient(listOf(colors.heroStart, colors.heroEnd)))
-            .drawBehind {
-                drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.45f, center = Offset(size.width * 0.95f, size.height * 0.05f))
-                drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * 0.32f, center = Offset(size.width * 0.05f, size.height * 0.95f))
-            }
+        Modifier.fillMaxWidth().heroBackground()
     ) {
         Column(
             Modifier

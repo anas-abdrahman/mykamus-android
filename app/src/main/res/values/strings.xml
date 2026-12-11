@@ -199,4 +199,8 @@
     <string name="cd_remove_favorite">Remove from favorites</string>
     <string name="home_word_of_the_day">Word of the day</string>
     <string name="home_shortcuts">Shortcuts</string>
+
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_done">Done</string>
 </resources>

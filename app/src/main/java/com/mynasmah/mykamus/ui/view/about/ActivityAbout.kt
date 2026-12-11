@@ -1,5 +1,9 @@
 package com.mynasmah.mykamus.ui.view.about
 
+import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
+import com.mynasmah.mykamus.ui.designsystem.useNewUi
+import com.mynasmah.mykamus.ui.screens.AboutActions
+import com.mynasmah.mykamus.ui.screens.AboutScreen
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -21,6 +25,12 @@ class ActivityAbout : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
+
+        // The redesign (Settings > New design): same behaviour, Compose screen.
+        if (useNewUi()) {
+            showComposeScreen()
+            return
+        }
 
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -44,4 +54,15 @@ class ActivityAbout : AppCompatActivity() {
             Toast.makeText(this, R.string.about_no_app, Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun showComposeScreen() {
+        setComposeScreen {
+            AboutScreen(getString(R.string.app_version_detail), AboutActions(
+                    onBack = { finish() },
+                    onWebsite = { open(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.WEB))) },
+                    onEmail = { open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + getString(R.string.about_email_address)))) },
+            ))
+        }
+    }
+
 }

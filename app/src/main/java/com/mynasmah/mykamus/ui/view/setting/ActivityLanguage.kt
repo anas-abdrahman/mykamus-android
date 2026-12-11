@@ -1,5 +1,9 @@
 package com.mynasmah.mykamus.ui.view.setting
 
+import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
+import com.mynasmah.mykamus.ui.designsystem.useNewUi
+import com.mynasmah.mykamus.ui.screens.LanguageActions
+import com.mynasmah.mykamus.ui.screens.LanguageScreen
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -22,6 +26,12 @@ class ActivityLanguage : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
+
+        // The redesign (Settings > New design): same behaviour, Compose screen.
+        if (useNewUi()) {
+            showComposeScreen()
+            return
+        }
 
         binding = ActivityLanguageBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -51,4 +61,19 @@ class ActivityLanguage : AppCompatActivity() {
             }
         }
     }
+
+    private fun showComposeScreen() {
+        val locales = AppCompatDelegate.getApplicationLocales()
+        val current = if (locales.isEmpty) "" else locales[0]?.language.orEmpty()
+        setComposeScreen {
+            LanguageScreen(current, LanguageActions(
+                    onBack = { finish() },
+                    onSelect = { tag ->
+                        AppCompatDelegate.setApplicationLocales(
+                                if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
+                    },
+            ))
+        }
+    }
+
 }

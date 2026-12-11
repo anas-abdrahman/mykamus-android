@@ -153,4 +153,8 @@
     <string name="cd_remove_favorite">Buang daripada kegemaran</string>
     <string name="home_word_of_the_day">Perkataan hari ini</string>
     <string name="home_shortcuts">Pintasan</string>
+
+    <string name="intro_skip">Langkau</string>
+    <string name="intro_next">Seterusnya</string>
+    <string name="intro_done">Selesai</string>
 </resources>
