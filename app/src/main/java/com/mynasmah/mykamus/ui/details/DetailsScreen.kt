@@ -124,7 +124,7 @@ fun DetailsScreen(
     }
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Hero(ui, entry, actions)
+        Hero(ui, entry, actions, toggleFavorite)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.screenGutter),
@@ -140,20 +140,19 @@ fun DetailsScreen(
                     )
                 }
                 Row(Modifier.fillMaxWidth().padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    if (ui.bookmarked) {
-                        FilledTonalButton(onClick = toggleFavorite, modifier = Modifier.weight(1f)) {
-                            Icon(painterResource(R.drawable.ic_ui_favorite_filled), null, tint = MyKamusTheme.extended.favorite)
-                            Text(stringResource(R.string.cd_remove_favorite), Modifier.padding(start = Spacing.sm))
-                        }
-                    } else {
-                        Button(onClick = toggleFavorite, modifier = Modifier.weight(1f)) {
-                            Icon(painterResource(R.drawable.ic_ui_favorite), null)
-                            Text(stringResource(R.string.cd_favorite), Modifier.padding(start = Spacing.sm))
-                        }
-                    }
                     FilledTonalButton(onClick = actions.onShare, modifier = Modifier.weight(1f)) {
                         Icon(painterResource(R.drawable.ic_ui_share), null)
                         Text(stringResource(R.string.cd_share), Modifier.padding(start = Spacing.sm))
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            actions.onCopy(entry.sections.joinToString("\n") { it.text })
+                            say(copiedMessage)
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_ui_copy), null)
+                        Text(stringResource(R.string.cd_copy_all), Modifier.padding(start = Spacing.sm))
                     }
                 }
                 Spacer(Modifier.height(Spacing.lg))
@@ -167,7 +166,7 @@ fun DetailsScreen(
 }
 
 @Composable
-private fun Hero(ui: DetailsUiState, entry: EntryText, actions: DetailsActions) {
+private fun Hero(ui: DetailsUiState, entry: EntryText, actions: DetailsActions, onToggleFavorite: () -> Unit) {
     val colors = MyKamusTheme.extended
     Box(
         Modifier.fillMaxWidth().heroBackground()
@@ -214,11 +213,17 @@ private fun Hero(ui: DetailsUiState, entry: EntryText, actions: DetailsActions) 
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                FilledTonalIconButton(
-                    onClick = { actions.onSpeak(ui.kamus.arab_1.orEmpty(), LANGUAGE.ARAB) },
-                    modifier = Modifier.padding(top = Spacing.md),
-                ) {
-                    Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word))
+                Row(Modifier.padding(top = Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    FilledTonalIconButton(onClick = { actions.onSpeak(ui.kamus.arab_1.orEmpty(), LANGUAGE.ARAB) }) {
+                        Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word))
+                    }
+                    FilledTonalIconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            painterResource(if (ui.bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
+                            stringResource(if (ui.bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
+                            tint = if (ui.bookmarked) MyKamusTheme.extended.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

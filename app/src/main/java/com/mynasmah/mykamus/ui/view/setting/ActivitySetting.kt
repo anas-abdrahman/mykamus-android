@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mynasmah.mykamus.ui.designsystem.AdBanner
 import com.mynasmah.mykamus.ui.designsystem.setComposeScreen
-import com.mynasmah.mykamus.ui.designsystem.useNewUi
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,20 +13,17 @@ import com.mynasmah.mykamus.ui.screens.SettingsUiState
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.databinding.ActivitySettingsBinding
 import com.mynasmah.mykamus.ui.view.about.ActivityAbout
+import com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks
+import com.mynasmah.mykamus.ui.view.activity.ActivityHistory
 import com.mynasmah.mykamus.ui.view.offline.ActivityOfflinePack
 import com.mynasmah.mykamus.utils.AdConsent
 import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.FontPrefs
-import com.mynasmah.mykamus.utils.addSystemBarPadding
-import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
 
 /**
@@ -37,74 +33,16 @@ import com.mynasmah.mykamus.utils.setupEdgeToEdge
  */
 class ActivitySetting : AppCompatActivity() {
 
-    private lateinit var binding: ActivitySettingsBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
 
-        // The redesign (Settings > New design): same behaviour, Compose screen.
-        if (useNewUi()) {
-            showComposeScreen()
-            return
-        }
-
-        binding = ActivitySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        limitContentWidth()
-
-        binding.header.root.addSystemBarPadding(top = true)
-
-        binding.header.ivBack.setOnClickListener { finish() }
-        binding.header.screenTitle.setText(R.string.settings_title)
-
-        binding.rowLanguage.setOnClickListener { startActivity(Intent(this, ActivityLanguage::class.java)) }
-        binding.rowAppearance.setOnClickListener { startActivity(Intent(this, ActivityAppearance::class.java)) }
-        binding.rowOffline.setOnClickListener { startActivity(Intent(this, ActivityOfflinePack::class.java)) }
-        binding.rowAbout.setOnClickListener { startActivity(Intent(this, ActivityAbout::class.java)) }
-        binding.rowWebsite.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.WEB))) }
-
-        // Whether Arabic words typed in another form are matched too (the sarf rules of the Arabic search).
-        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
-        binding.rowSuggestions.isToggled = preferences.getBoolean(Constants.SARAF_ENABLE, true)
-        binding.rowSuggestions.onToggled { preferences.edit().putBoolean(Constants.SARAF_ENABLE, it).apply() }
-
-        // The preview of the Compose home screen. Applies at once: the main screen is restarted so the other one is shown.
-        binding.rowNewUi.isToggled = preferences.getBoolean(Constants.NEW_UI_ENABLED, false)
-        binding.rowNewUi.onToggled {
-            preferences.edit().putBoolean(Constants.NEW_UI_ENABLED, it).apply()
-            startActivity(Intent(this, com.mynasmah.mykamus.ui.view.activity.MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        }
-
-        // Required by law where ad consent is asked (EEA, UK, some US states); hidden elsewhere.
-        binding.rowPrivacy.visibility = if (AdConsent.privacyOptionsRequired(this)) View.VISIBLE else View.GONE
-        binding.rowPrivacy.setOnClickListener { AdConsent.showPrivacyOptions(this) }
+        showComposeScreen()
     }
 
     override fun onResume() {
         super.onResume()
-        if (useNewUi()) { resumed++; return }
-        showCurrentChoices()
-    }
-
-    /** What is chosen now, as the summary of the row that changes it. */
-    private fun showCurrentChoices() {
-
-        binding.rowLanguage.setSummary(currentLanguageName())
-
-        val theme = when (PreferenceManager.getDefaultSharedPreferences(this).getString(Constants.PREF_THEME, DEFAULT_THEME)) {
-            "dark" -> R.string.theme_dark
-            "system" -> R.string.theme_system
-            else -> R.string.theme_light
-        }
-        val size = when (FontPrefs.baseSp(this)) {
-            FontPrefs.SMALL -> R.string.text_size_small
-            FontPrefs.LARGE -> R.string.text_size_large
-            FontPrefs.HUGE -> R.string.text_size_huge
-            else -> R.string.text_size_medium
-        }
-        binding.rowAppearance.setSummary("${getString(theme)} · ${getString(size)}")
+        resumed++
     }
 
     private fun currentLanguageName(): String {
@@ -128,7 +66,6 @@ class ActivitySetting : AppCompatActivity() {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(this)
         var sarf by mutableStateOf(preferences.getBoolean(Constants.SARAF_ENABLE, true))
-        var newUi by mutableStateOf(preferences.getBoolean(Constants.NEW_UI_ENABLED, false))
 
         val actions = SettingsActions(
                 onBack = { finish() },
@@ -136,12 +73,11 @@ class ActivitySetting : AppCompatActivity() {
                 onAppearance = { startActivity(Intent(this, ActivityAppearance::class.java)) },
                 onOffline = { startActivity(Intent(this, ActivityOfflinePack::class.java)) },
                 onSarf = { sarf = it; preferences.edit().putBoolean(Constants.SARAF_ENABLE, it).apply() },
-                onNewUi = {
-                    newUi = it
-                    preferences.edit().putBoolean(Constants.NEW_UI_ENABLED, it).apply()
-                    startActivity(Intent(this, com.mynasmah.mykamus.ui.view.activity.MainActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-                },
+                onFavorites = { startActivity(Intent(this, ActivityBookmarks::class.java)) },
+                onHistory = { startActivity(Intent(this, ActivityHistory::class.java)) },
+                onShare = { shareApp() },
+                onRate = { rateApp() },
+                onContact = { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + getString(R.string.about_email_address)))) },
                 onPrivacy = { AdConsent.showPrivacyOptions(this) },
                 onWebsite = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Constants.WEB))) },
                 onAbout = { startActivity(Intent(this, ActivityAbout::class.java)) },
@@ -152,12 +88,28 @@ class ActivitySetting : AppCompatActivity() {
             SettingsScreen(
                     SettingsUiState(
                             languageName = summaries.first, appearanceSummary = summaries.second,
-                            sarfEnabled = sarf, newUiEnabled = newUi,
+                            sarfEnabled = sarf,
                             privacyVisible = AdConsent.privacyOptionsRequired(this),
                             versionDetail = getString(R.string.app_version_detail),
                     ),
                     actions,
             )
+        }
+    }
+
+    private fun shareApp() {
+        val link = "https://play.google.com/store/apps/details?id=$packageName"
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, getString(R.string.settings_share_text, link))
+        startActivity(Intent.createChooser(send, getString(R.string.settings_share)))
+    }
+
+    /** Opens the store page; the web page when no store app is installed. */
+    private fun rateApp() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+        } catch (e: android.content.ActivityNotFoundException) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName")))
         }
     }
 

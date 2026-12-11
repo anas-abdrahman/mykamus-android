@@ -9,6 +9,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.graphicsLayer
 import com.mynasmah.mykamus.ui.designsystem.Motion
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -48,6 +66,13 @@ fun languageLabel(language: LANGUAGE): String = stringResource(
         LANGUAGE.ENGLISH -> R.string.tab_english
     }
 )
+
+/** The two-letter tag of the reference design (AR, MY, EN). */
+internal fun shortLabel(language: LANGUAGE): String = when (language) {
+    LANGUAGE.ARAB -> "AR"
+    LANGUAGE.MELAYU -> "MY"
+    LANGUAGE.ENGLISH -> "EN"
+}
 
 internal fun TextStyle.scaled(scale: Float): TextStyle = copy(
     fontSize = if (fontSize == TextUnit.Unspecified) fontSize else fontSize * scale,
@@ -90,24 +115,34 @@ fun EntryContent(
                 )
             }
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val arabicSection = entry.sections.firstOrNull { it.language == LANGUAGE.ARAB }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 Text(
                     highlighted(entry.headline, query, arabic = false, color = match),
                     style = MyKamusTheme.script.latinHeadword.scaled(textScale),
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
+                arabicSection?.let {
+                    Text(
+                        it.text,
+                        style = MyKamusTheme.script.arabicBody.scaled(textScale * 1.15f).merge(RtlStyle),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 headlineTrailing()
             }
         }
 
-        entry.sections.forEach { section ->
+        val onHeadlineRow = entry.headlineLanguage != LANGUAGE.ARAB
+        entry.sections.filterNot { onHeadlineRow && it.language == LANGUAGE.ARAB }.forEach { section ->
             val accent = section.language.accent()
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 Surface(shape = CircleShape, color = accent.container, modifier = Modifier.padding(top = Spacing.xs)) {
                     Text(
-                        languageLabel(section.language),
-                        style = MaterialTheme.typography.labelMedium,
+                        shortLabel(section.language),
+                        style = MaterialTheme.typography.labelSmall,
                         color = accent.onContainer,
                         modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
                     )
@@ -124,7 +159,11 @@ fun EntryContent(
     }
 }
 
-/** One search result: the entry, with pronounce, favorite and share on the end of the headline row. Tapping it opens the details. */
+/**
+ * One search result, laid out like a printed dictionary entry: the searched word first, then each other language under its
+ * own small label (Arabic right-aligned in its own script), a hairline, and the actions: favorite and share on the left,
+ * "Details" on the right. Tapping anywhere opens the details.
+ */
 @Composable
 fun EntryCard(
     kamus: Kamus,
@@ -139,16 +178,54 @@ fun EntryCard(
     modifier: Modifier = Modifier,
 ) {
     val entry = remember(kamus, language) { EntryText.of(kamus, language) }
-    // A short word has its buttons on the headline line; a long one gets the whole line, and the buttons go below the card's text.
-    val longHeadline = entry.headline.length > LONG_HEADLINE
-    val actionRow: @Composable () -> Unit = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onSpeak(speakable(kamus, entry), entry.headlineLanguage) }) {
-                Icon(painterResource(R.drawable.ic_ui_volume), stringResource(R.string.speak_word), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val scheme = MaterialTheme.colorScheme
+    val match = MyKamusTheme.extended.searchMatch
+    val shape = RoundedCornerShape(18.dp)
+
+    Column(
+        modifier
+            .fillMaxWidth()
+            .shadow(4.dp, shape, ambientColor = scheme.primary, spotColor = scheme.primary)
+            .clip(shape)
+            .background(scheme.surfaceContainerLowest)
+            .clickable(onClick = onOpen),
+    ) {
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            // The searched word, with the matching part marked.
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                EntryLabel(entry.headlineLanguage)
+                if (entry.headlineLanguage == LANGUAGE.ARAB) {
+                    val text = remember(entry, query, match) {
+                        buildAnnotatedString {
+                            append(highlighted(entry.headline, query, arabic = true, color = match))
+                            entry.derived?.let { withStyle(SpanStyle(color = Color.Unspecified)) { append("  :  $it") } }
+                        }
+                    }
+                    Text(text, style = MyKamusTheme.script.arabicBody.scaled(textScale).merge(RtlStyle), color = scheme.onSurface, modifier = Modifier.fillMaxWidth())
+                } else {
+                    Text(
+                        highlighted(entry.headline, query, arabic = false, color = match),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold).scaled(textScale),
+                        color = scheme.onSurface,
+                    )
+                }
             }
-            IconButton(onClick = onShare) {
-                Icon(painterResource(R.drawable.ic_ui_share), stringResource(R.string.cd_share), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            entry.sections.forEach { section ->
+                val accent = section.language.accent()
+                val arabic = section.language == LANGUAGE.ARAB
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                    EntryLabel(section.language)
+                    Text(
+                        section.text,
+                        style = (if (arabic) MyKamusTheme.script.arabicBody.merge(RtlStyle) else MaterialTheme.typography.bodyLarge).scaled(textScale),
+                        color = if (arabic) scheme.onSurface else accent.accent,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.lg), color = scheme.outlineVariant.copy(alpha = 0.6f))
+        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
             // The heart pops when it becomes a favorite (not when a list that already has it is drawn).
             val pop = remember { Animatable(1f) }
             var drawnOnce by remember { mutableStateOf(false) }
@@ -164,20 +241,26 @@ fun EntryCard(
                     modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
                     painter = painterResource(if (bookmarked) R.drawable.ic_ui_favorite_filled else R.drawable.ic_ui_favorite),
                     contentDescription = stringResource(if (bookmarked) R.string.cd_remove_favorite else R.string.cd_favorite),
-                    tint = if (bookmarked) MyKamusTheme.extended.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (bookmarked) MyKamusTheme.extended.favorite else scheme.onSurfaceVariant,
                 )
+            }
+            IconButton(onClick = onShare) {
+                Icon(painterResource(R.drawable.ic_ui_share), stringResource(R.string.cd_share), tint = scheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = onOpen) {
+                Text(stringResource(R.string.details), style = MaterialTheme.typography.labelLarge)
+                Icon(painterResource(R.drawable.ic_ui_chevron_right), null, Modifier.padding(start = Spacing.xxs))
             }
         }
     }
-    KamusCard(modifier = modifier.fillMaxWidth(), onClick = onOpen) {
-        EntryContent(kamus, language, query, textScale, headlineTrailing = if (longHeadline) ({}) else actionRow)
-        if (longHeadline) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actionRow() }
-    }
 }
 
-private const val LONG_HEADLINE = 18
-
-/** The text the pronounce button reads: the headline word alone (not its Arabic forms after the colon). */
-private fun speakable(kamus: Kamus, entry: EntryText): String =
-    if (entry.headlineLanguage == LANGUAGE.ARAB) kamus.arab_1.orEmpty() else entry.headline
-
+/** The small caption above a language's text: a coloured dot and the language's name. */
+@Composable
+private fun EntryLabel(language: LANGUAGE) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Box(Modifier.size(6.dp).background(language.accent().accent, CircleShape))
+        Text(languageLabel(language), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

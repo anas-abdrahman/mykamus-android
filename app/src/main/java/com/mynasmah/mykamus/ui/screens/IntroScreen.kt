@@ -73,7 +73,7 @@ fun IntroScreen(onFinished: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Box(Modifier.size(140.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(140.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(slides[page].icon), null, tint = colors.onHero, modifier = Modifier.size(72.dp))
                 }
                 Text(
@@ -90,13 +90,13 @@ fun IntroScreen(onFinished: () -> Unit) {
                 repeat(slides.size) { index ->
                     val selected = index == pager.currentPage
                     val width = animateDpAsState(if (selected) 24.dp else 8.dp, Motion.smooth(), label = "dot")
-                    val color = animateColorAsState(if (selected) Color.White else Color.White.copy(alpha = 0.4f), Motion.enter(), label = "dotColor")
+                    val color = animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), Motion.enter(), label = "dotColor")
                     Box(Modifier.height(8.dp).size(width.value, 8.dp).clip(CircleShape).background(color.value))
                 }
             }
             Button(
                 onClick = { if (last) onFinished() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = colors.heroStart),
+                colors = ButtonDefaults.buttonColors(),
             ) { Text(stringResource(if (last) R.string.intro_done else R.string.intro_next)) }
         }
     }

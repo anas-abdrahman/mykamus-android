@@ -63,8 +63,6 @@ class Constants {
         const val PREF_THEME = "theme"
         const val SARAF_ENABLE = "saraf_enable"
 
-        /** Preview switch (Settings): the Compose home screen of the 2026 redesign instead of the View one. */
-        const val NEW_UI_ENABLED = "new_ui_enabled"
         const val TAG_BAHASA = "bahasa"
 
         const val WEB = "http://mynasmah.com/mykamus/"

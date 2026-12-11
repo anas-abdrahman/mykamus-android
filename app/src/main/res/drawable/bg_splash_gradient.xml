@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same blue wash as the home page, so the intro melts into it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/splash_mid"
+        android:centerY="0.35"
+        android:endColor="@color/splash_bottom"
+        android:startColor="@color/splash_top"
+        android:type="linear" />
+</shape>

@@ -4,14 +4,16 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import androidx.activity.addCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnPreDraw
 import com.mynasmah.mykamus.data.OfflinePack
 import com.mynasmah.mykamus.ui.Motion
+import com.mynasmah.mykamus.ui.designsystem.components.showExitDialog
 import androidx.navigation.fragment.NavHostFragment
 import com.mynasmah.mykamus.R
 import androidx.preference.PreferenceManager
@@ -51,26 +53,22 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) { confirmExit() }
     }
 
-    /**
-     * The home screen is the View one, or the Compose one of the redesign when the preview switch in Settings is on. The graph
-     * is set here (not in the layout) because its start destination depends on that switch.
-     */
+    /** The home screen is the Compose one: the graph starts there. */
     private fun chooseHomeScreen() {
         val host = supportFragmentManager.findFragmentById(R.id.nav_host_kamus) as NavHostFragment
-        val controller = host.navController
-        val graph = controller.navInflater.inflate(R.navigation.nav_kamus)
-        val preview = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(Constants.NEW_UI_ENABLED, false)
-        graph.setStartDestination(if (preview) R.id.fragmentHomeCompose else R.id.fragmentMain)
-        controller.setGraph(graph, null)
+        host.navController.setGraph(R.navigation.nav_kamus, null)
     }
 
     private var splashTicker: Runnable? = null
+    private val splashLoops = mutableListOf<android.animation.Animator>()
 
     /**
-     * The branded intro, for a start from the launcher: the official logo (only faded and scaled), the title, and a soft wave,
-     * for about half a second over a home screen that is already ready (touches go through it). The loading indicator shows
-     * only while the dictionary is really being prepared (the first run), and the intro stays until it is. It is not shown
-     * when the screen is recreated or opened by another screen, nor when the user switched animations off.
+     * The branded intro, for a start from the launcher, over a home screen that is already ready (touches go through it):
+     * the logo springs in on a soft glow with a few sparkles, the title rises, and the three languages appear one by one in
+     * their own colours. When it ends, the logo flies up to where it lives in the new home screen (or simply shrinks away in
+     * the old one) while the background melts into the home page. The loading indicator shows only while the dictionary is
+     * really being prepared (the first run). Not shown when the screen is recreated or opened by another screen, nor when
+     * the user switched animations off.
      */
     private fun showBrandSplash(savedInstanceState: Bundle?) {
 
@@ -86,10 +84,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         val density = resources.displayMetrics.density
-        val wave = findViewById<View>(R.id.splash_wave).apply { alpha = 0f }
-        val logo = findViewById<View>(R.id.splash_logo_tile).apply { alpha = 0f; scaleX = 0.92f; scaleY = 0.92f }
-        val title = findViewById<View>(R.id.splash_title).apply { alpha = 0f; translationY = 8f * density }
-        val tagline = findViewById<View>(R.id.splash_tagline).apply { alpha = 0f; translationY = 8f * density }
+        val bg = findViewById<View>(R.id.splash_bg)
+        val wave = findViewById<View>(R.id.splash_wave).apply { alpha = 0f; translationY = 120f * density }
+        val glow = findViewById<View>(R.id.splash_glow).apply { alpha = 0f; scaleX = 0.5f; scaleY = 0.5f }
+        val logo = findViewById<View>(R.id.splash_logo_tile).apply { alpha = 0f; scaleX = 0.5f; scaleY = 0.5f; rotation = -8f }
+        val title = findViewById<View>(R.id.splash_title).apply { alpha = 0f; translationY = 14f * density }
+        val words = listOf(R.id.splash_word_ar, R.id.splash_word_ms, R.id.splash_word_en)
+                .map { findViewById<View>(it).apply { alpha = 0f; translationY = 10f * density } }
+        val sparks = listOf(R.id.splash_spark_1, R.id.splash_spark_2, R.id.splash_spark_3)
+                .map { findViewById<View>(it).apply { alpha = 0f; scaleX = 0f; scaleY = 0f } }
         val progress = findViewById<View>(R.id.splash_progress)
 
         overlay.visibility = View.VISIBLE
@@ -99,11 +102,39 @@ class MainActivity : AppCompatActivity() {
         // seconds later (the system splash is on screen until then).
         overlay.doOnPreDraw {
 
-            wave.animate().alpha(1f).setDuration(Motion.MEDIUM).start()
-            logo.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(60).setDuration(Motion.MEDIUM + 20)
+            wave.animate().alpha(1f).translationY(0f).setDuration(700).setInterpolator(DecelerateInterpolator()).start()
+            glow.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(100).setDuration(800)
                     .setInterpolator(DecelerateInterpolator()).start()
-            title.animate().alpha(1f).translationY(0f).setStartDelay(200).setDuration(Motion.MEDIUM - 20).start()
-            tagline.animate().alpha(1f).translationY(0f).setStartDelay(260).setDuration(Motion.MEDIUM - 20).start()
+            logo.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(80).setDuration(700)
+                    .setInterpolator(OvershootInterpolator(1.6f)).start()
+            title.animate().alpha(1f).translationY(0f).setStartDelay(420).setDuration(420)
+                    .setInterpolator(DecelerateInterpolator()).start()
+            words.forEachIndexed { i, word ->
+                word.animate().alpha(1f).translationY(0f).setStartDelay(640L + i * 130L).setDuration(380)
+                        .setInterpolator(DecelerateInterpolator()).start()
+            }
+            sparks.forEachIndexed { i, spark ->
+                spark.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(520L + i * 140L).setDuration(420)
+                        .setInterpolator(OvershootInterpolator(2.2f)).start()
+            }
+
+            // Once in, the glow breathes and the sparkles twinkle until the intro ends.
+            overlay.postDelayed({
+                splashLoops += android.animation.ObjectAnimator.ofPropertyValuesHolder(
+                        glow,
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.1f),
+                        android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.1f),
+                ).apply {
+                    duration = 1400; repeatCount = android.animation.ValueAnimator.INFINITE
+                    repeatMode = android.animation.ValueAnimator.REVERSE; start()
+                }
+                sparks.forEachIndexed { i, spark ->
+                    splashLoops += android.animation.ObjectAnimator.ofFloat(spark, View.ALPHA, 1f, 0.35f).apply {
+                        duration = 700L + i * 160L; repeatCount = android.animation.ValueAnimator.INFINITE
+                        repeatMode = android.animation.ValueAnimator.REVERSE; start()
+                    }
+                }
+            }, 900)
 
             val started = SystemClock.uptimeMillis()
 
@@ -122,9 +153,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         overlay.postDelayed(this, 200)
                     } else {
-                        overlay.animate().alpha(0f).setStartDelay(0).setDuration(Motion.MEDIUM)
-                                .withEndAction { overlay.visibility = View.GONE }
-                                .start()
+                        finishBrandSplash(overlay, bg, logo, listOf(wave, glow, title, progress) + words + sparks)
                     }
                 }
             }
@@ -134,6 +163,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** The way out: the logo flies to its place in the new home screen's top bar while everything else fades and the background melts away. */
+    private fun finishBrandSplash(overlay: View, bg: View, logo: View, others: List<View>) {
+
+        splashLoops.forEach { it.cancel() }
+        splashLoops.clear()
+
+        val density = resources.displayMetrics.density
+        val done = { overlay.visibility = View.GONE }
+
+        others.forEach { it.animate().cancel(); it.animate().alpha(0f).setStartDelay(0).setDuration(220).start() }
+
+        val at = IntArray(2)
+        logo.getLocationOnScreen(at)
+        val statusBar = androidx.core.view.ViewCompat.getRootWindowInsets(overlay)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        // Where the small logo of the home top bar is: 68 dp from the left, half a 48 dp bar below the status bar.
+        val targetX = 68f * density
+        val targetY = statusBar + 24f * density
+        val dx = targetX - (at[0] + logo.width / 2f)
+        val dy = targetY - (at[1] + logo.height / 2f)
+        val scale = 24f * density / logo.width
+
+        bg.animate().alpha(0f).setStartDelay(120).setDuration(520).start()
+        logo.animate().cancel()
+        logo.animate().translationX(dx).translationY(dy).scaleX(scale).scaleY(scale).rotation(0f)
+                .setStartDelay(0).setDuration(560).setInterpolator(AccelerateDecelerateInterpolator())
+                .withEndAction {
+                    logo.animate().alpha(0f).setDuration(140).withEndAction(done).start()
+                }.start()
+    }
+
     override fun onDestroy() {
         // Nothing of the intro outlives the screen.
         findViewById<View>(R.id.splash_overlay)?.let { overlay ->
@@ -141,6 +201,8 @@ class MainActivity : AppCompatActivity() {
             overlay.animate().cancel()
         }
         splashTicker = null
+        splashLoops.forEach { it.cancel() }
+        splashLoops.clear()
         super.onDestroy()
     }
 
@@ -153,19 +215,11 @@ class MainActivity : AppCompatActivity() {
         (host?.childFragmentManager?.primaryNavigationFragment as? HomeRequests)?.handleRequests(intent)
     }
 
-    fun confirmExit() {
-        AlertDialog.Builder(this)
-                .setTitle(R.string.exit_title)
-                .setMessage(R.string.exit_message)
-                .setNegativeButton(R.string.no, null)
-                .setPositiveButton(R.string.yes) { _, _ -> finish() }
-                .create()
-                .show()
-    }
+    fun confirmExit() = showExitDialog { finish() }
 
     private companion object {
         /** How long the logo and the title stay before the intro fades out (they are in 260 ms). */
-        const val INTRO_MILLIS = 560L
+        const val INTRO_MILLIS = 1500L
 
         /** The longest the intro waits for the dictionary to be prepared; after that the home screen shows what it has. */
         const val MAX_PREPARING_MILLIS = 8_000L

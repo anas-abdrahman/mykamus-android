@@ -76,4 +76,11 @@
     <color name="entry_band_end">#E9F2FD</color>
     <!-- the part of a word that matches what was searched: a clear red, only the text colour changes -->
     <color name="search_match">#C62828</color>
+    <color name="splash_top">#D9EDFF</color>
+    <color name="splash_mid">#F7FAFF</color>
+    <color name="splash_bottom">#AECDF0</color>
+    <color name="splash_glow">#661265C8</color>
+    <color name="splash_ar">#1265C8</color>
+    <color name="splash_ms">#1265C8</color>
+    <color name="splash_en">#1265C8</color>
 </resources>

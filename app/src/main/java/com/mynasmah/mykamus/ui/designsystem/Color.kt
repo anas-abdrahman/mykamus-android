@@ -87,10 +87,12 @@ data class ExtendedColors(
     val success: Color,
     val warning: Color,
     val favorite: Color,
-    /** The header of the home screen: a gradient from [heroStart] to [heroEnd], with [onHero] text on it. */
+    /** The header of every screen: a soft vertical wash from [heroStart] to [heroEnd], with [onHero] text on it. */
     val heroStart: Color,
     val heroEnd: Color,
     val onHero: Color,
+    /** The bottom of the page wash: the page fades from [heroStart] through [heroEnd] to this, so white cards stand out on it. */
+    val pageBottom: Color,
 )
 
 internal val LightExtendedColors = ExtendedColors(
@@ -101,9 +103,10 @@ internal val LightExtendedColors = ExtendedColors(
     success = Color(0xFF23A58A),
     warning = Color(0xFFB45309),
     favorite = Color(0xFFD93B4C),
-    heroStart = Color(0xFF0A3A82),
-    heroEnd = Color(0xFF1B74D6),
-    onHero = Color(0xFFFFFFFF),
+    heroStart = Color(0xFFD9EDFF),
+    heroEnd = Color(0xFFF7FAFF),
+    onHero = Color(0xFF092B55),
+    pageBottom = Color(0xFFAECDF0),
 )
 
 internal val DarkExtendedColors = ExtendedColors(
@@ -114,7 +117,8 @@ internal val DarkExtendedColors = ExtendedColors(
     success = Color(0xFF3FCFAB),
     warning = Color(0xFFF5A623),
     favorite = Color(0xFFFF7A80),
-    heroStart = Color(0xFF071F3D),
-    heroEnd = Color(0xFF14406D),
+    heroStart = Color(0xFF0F3D73),
+    heroEnd = Color(0xFF06182F),
     onHero = Color(0xFFEAF3FF),
+    pageBottom = Color(0xFF0B2A52),
 )

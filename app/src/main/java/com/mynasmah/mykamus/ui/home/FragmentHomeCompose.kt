@@ -114,7 +114,8 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
         super.onResume()
         val controller = androidx.core.view.WindowCompat.getInsetsController(requireActivity().window, requireView())
         lightStatusBars = controller.isAppearanceLightStatusBars
-        controller.isAppearanceLightStatusBars = false
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        controller.isAppearanceLightStatusBars = !night
     }
 
     override fun onPause() {

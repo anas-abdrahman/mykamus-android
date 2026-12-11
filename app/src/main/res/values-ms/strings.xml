@@ -142,8 +142,6 @@
     <string name="discover_nothing">Belum ada perkataan untuk dipaparkan.</string>
 
     <!-- Reka bentuk baharu (skrin utama Compose) -->
-    <string name="settings_new_ui">Reka bentuk baharu (pratonton)</string>
-    <string name="settings_new_ui_sub">Cuba skrin utama baharu dengan carian suara dan sebutan</string>
     <string name="voice_search">Cari dengan suara</string>
     <string name="voice_prompt">Sebut satu perkataan</string>
     <string name="speak_word">Sebut</string>
@@ -157,4 +155,25 @@
     <string name="intro_skip">Langkau</string>
     <string name="intro_next">Seterusnya</string>
     <string name="intro_done">Selesai</string>
+    <string name="home_card_history_sub">Carian terkini</string>
+    <string name="home_card_offline_sub">Status kamus</string>
+    <string name="home_card_settings_sub">Keutamaan</string>
+    <string name="home_offline_ready">Tersedia luar talian</string>
+    <string name="home_offline_ready_sub">Kamus boleh digunakan tanpa internet</string>
+    <string name="nav_home">Utama</string>
+    <string name="nav_more">Lainnya</string>
+    <string name="cd_copy_all">Salin</string>
+    <string name="settings_section_library">Koleksi saya</string>
+    <string name="settings_section_support">Sokongan</string>
+    <string name="settings_favorites">Kegemaran</string>
+    <string name="settings_favorites_sub">Perkataan yang anda simpan</string>
+    <string name="settings_history">Sejarah carian</string>
+    <string name="settings_history_sub">Perkataan yang baru dicari</string>
+    <string name="settings_share">Kongsi MyKamus</string>
+    <string name="settings_share_sub">Beritahu rakan tentang kamus ini</string>
+    <string name="settings_share_text">MyKamus: kamus Arab, Melayu dan English, boleh digunakan tanpa internet. %1$s</string>
+    <string name="settings_rate">Nilai aplikasi</string>
+    <string name="settings_rate_sub">Tinggalkan ulasan di kedai aplikasi</string>
+    <string name="settings_contact">Hantar maklum balas</string>
+    <string name="settings_contact_sub">Laporkan kesilapan atau cadangkan perkataan</string>
 </resources>

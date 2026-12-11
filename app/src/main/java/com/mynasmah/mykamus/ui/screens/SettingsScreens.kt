@@ -120,7 +120,6 @@ data class SettingsUiState(
     val languageName: String,
     val appearanceSummary: String,
     val sarfEnabled: Boolean,
-    val newUiEnabled: Boolean,
     val privacyVisible: Boolean,
     val versionDetail: String,
 )
@@ -131,7 +130,11 @@ class SettingsActions(
     val onAppearance: () -> Unit,
     val onOffline: () -> Unit,
     val onSarf: (Boolean) -> Unit,
-    val onNewUi: (Boolean) -> Unit,
+    val onFavorites: () -> Unit,
+    val onHistory: () -> Unit,
+    val onShare: () -> Unit,
+    val onRate: () -> Unit,
+    val onContact: () -> Unit,
     val onPrivacy: () -> Unit,
     val onWebsite: () -> Unit,
     val onAbout: () -> Unit,
@@ -156,11 +159,18 @@ fun SettingsScreen(ui: SettingsUiState, actions: SettingsActions) {
                     stringResource(R.string.settings_suggestions), icon = R.drawable.ic_ui_search,
                     summary = stringResource(R.string.settings_suggestions_sub), trailing = Trailing.Toggle(ui.sarfEnabled, actions.onSarf),
                 )
+            }
+            SettingsGroup(stringResource(R.string.settings_section_library)) {
+                SettingsItem(stringResource(R.string.settings_favorites), icon = R.drawable.ic_ui_favorite, summary = stringResource(R.string.settings_favorites_sub), onClick = actions.onFavorites)
                 SettingsDivider()
-                SettingsItem(
-                    stringResource(R.string.settings_new_ui), icon = R.drawable.ic_ui_apps,
-                    summary = stringResource(R.string.settings_new_ui_sub), trailing = Trailing.Toggle(ui.newUiEnabled, actions.onNewUi),
-                )
+                SettingsItem(stringResource(R.string.settings_history), icon = R.drawable.ic_ui_history, summary = stringResource(R.string.settings_history_sub), onClick = actions.onHistory)
+            }
+            SettingsGroup(stringResource(R.string.settings_section_support)) {
+                SettingsItem(stringResource(R.string.settings_share), icon = R.drawable.ic_ui_share, summary = stringResource(R.string.settings_share_sub), onClick = actions.onShare)
+                SettingsDivider()
+                SettingsItem(stringResource(R.string.settings_rate), icon = R.drawable.ic_ui_check_circle, summary = stringResource(R.string.settings_rate_sub), onClick = actions.onRate)
+                SettingsDivider()
+                SettingsItem(stringResource(R.string.settings_contact), icon = R.drawable.ic_ui_mail, summary = stringResource(R.string.settings_contact_sub), onClick = actions.onContact)
             }
             SettingsGroup(stringResource(R.string.settings_section_about)) {
                 if (ui.privacyVisible) {

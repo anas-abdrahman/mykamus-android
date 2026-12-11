@@ -13,16 +13,13 @@ import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 
-/** Whether the redesign is switched on (Settings > New design). Every screen with a Compose version asks this once, in onCreate. */
-fun AppCompatActivity.useNewUi(): Boolean =
-    PreferenceManager.getDefaultSharedPreferences(this).getBoolean(Constants.NEW_UI_ENABLED, false)
-
-/** Shows [content], in the app theme, as the whole screen of this activity. The header is dark blue, so the status bar icons are light. */
+/** Shows [content], in the app theme, as the whole screen of this activity. The header is light in the light theme, so the status bar icons follow the theme. */
 fun AppCompatActivity.setComposeScreen(content: @Composable () -> Unit) {
     val compose = ComposeView(this).apply { setContent { MyKamusTheme { content() } } }
     setContentView(compose)
     limitContentWidth()
-    WindowCompat.getInsetsController(window, compose).isAppearanceLightStatusBars = false
+    WindowCompat.getInsetsController(window, compose).isAppearanceLightStatusBars =
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES
 }
 
 /** The ad banner of a screen, in a Compose layout. */

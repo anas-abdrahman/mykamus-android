@@ -39,7 +39,7 @@ fun PillSearchField(value: String, onValueChange: (String) -> Unit, hint: String
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = Color.Transparent,
         ),
-        placeholder = { Text(hint) },
+        placeholder = { Text(hint, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_ui_search), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         trailingIcon = {
             if (value.isNotEmpty()) {

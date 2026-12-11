@@ -14,6 +14,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -29,9 +38,8 @@ import com.mynasmah.mykamus.utils.LANGUAGE
 /** The accent of [this] language in the current theme. */
 @Composable
 fun LANGUAGE.accent(): LanguageAccent = when (this) {
-    LANGUAGE.ARAB -> MyKamusTheme.extended.arabic
-    LANGUAGE.MELAYU -> MyKamusTheme.extended.malay
-    LANGUAGE.ENGLISH -> MyKamusTheme.extended.english
+    // One blue for every language: the languages are told apart by their names, not by a colour each.
+    LANGUAGE.ARAB, LANGUAGE.MELAYU, LANGUAGE.ENGLISH -> MyKamusTheme.extended.malay
 }
 
 /** One language as a selectable chip: a coloured dot, the label, and a colour change that animates when it is selected. */
@@ -73,21 +81,62 @@ fun LanguageChip(
     )
 }
 
-/** The three languages in a row: Arabic, Malay, English. The caller supplies the labels (they come from string resources). */
+/**
+ * The three languages as one sliding segmented control: a pill of the selected language's colour glides under the labels
+ * when the selection changes (by tap, or by swiping the content below).
+ */
 @Composable
 fun LanguageChipRow(
     selected: LANGUAGE,
     onSelect: (LANGUAGE) -> Unit,
     labelFor: (LANGUAGE) -> String,
     modifier: Modifier = Modifier,
+    /** Inside another card (the dock): no shadow of its own, and a tinted track instead of a white one. */
+    flat: Boolean = false,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth().semantics { role = Role.RadioButton },
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
+    val entries = LANGUAGE.entries
+    val index = entries.indexOf(selected)
+    val accent = selected.accent()
+    val indicatorColor by animateColorAsState(accent.accent, Motion.enter(), label = "segmentColor")
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .then(if (flat) Modifier else Modifier.shadow(4.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary))
+            .background(if (flat) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLowest, shape)
+            .padding(4.dp)
+            .semantics { role = Role.RadioButton },
     ) {
-        LANGUAGE.entries.forEach { language ->
-            LanguageChip(labelFor(language), language, language == selected, onClick = { onSelect(language) })
+        val segment = maxWidth / entries.size
+        val offset by androidx.compose.animation.core.animateDpAsState(segment * index, Motion.smooth(), label = "segmentOffset")
+        Box(
+            Modifier
+                .offset(x = offset)
+                .width(segment)
+                .fillMaxHeight()
+                .background(indicatorColor, androidx.compose.foundation.shape.RoundedCornerShape(22.dp)),
+        )
+        Row(Modifier.fillMaxSize()) {
+            entries.forEach { language ->
+                val on = language == selected
+                val textColor by animateColorAsState(
+                    if (on) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    Motion.enter(),
+                    label = "segmentText",
+                )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                        .clickable { onSelect(language) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(labelFor(language), style = MaterialTheme.typography.titleSmall, color = textColor)
+                }
+            }
         }
     }
 }

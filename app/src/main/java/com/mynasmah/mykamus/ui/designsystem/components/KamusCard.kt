@@ -20,13 +20,14 @@ fun KamusCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    val elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     val inner: @Composable ColumnScope.() -> Unit = {
         Column(Modifier.padding(Spacing.lg), content = content)
     }
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large, colors = colors, border = border, content = inner)
+        Card(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large, colors = colors, border = border, elevation = elevation, content = inner)
     } else {
-        Card(modifier = modifier, shape = MaterialTheme.shapes.large, colors = colors, border = border, content = inner)
+        Card(modifier = modifier, shape = MaterialTheme.shapes.large, colors = colors, border = border, elevation = elevation, content = inner)
     }
 }

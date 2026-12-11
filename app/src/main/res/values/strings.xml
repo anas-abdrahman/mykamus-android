@@ -188,8 +188,6 @@
     <string name="discover_nothing">There is no word to show yet.</string>
 
     <!-- New design (Compose home screen) -->
-    <string name="settings_new_ui">New design (preview)</string>
-    <string name="settings_new_ui_sub">Try the redesigned home screen with voice search and pronunciation</string>
     <string name="voice_search">Search by voice</string>
     <string name="voice_prompt">Say a word</string>
     <string name="speak_word">Pronounce</string>
@@ -203,4 +201,28 @@
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
     <string name="intro_done">Done</string>
+    <string name="home_card_history_sub">Recent searches</string>
+    <string name="home_card_offline_sub">Dictionary status</string>
+    <string name="home_card_settings_sub">Preferences</string>
+    <string name="home_offline_ready">Available offline</string>
+    <string name="home_offline_ready_sub">The dictionary works without internet</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_more">More</string>
+    <string name="cd_copy_all">Copy</string>
+    <string name="splash_word_ar" translatable="false">Arab</string>
+    <string name="splash_word_ms" translatable="false">Melayu</string>
+    <string name="splash_word_en" translatable="false">English</string>
+    <string name="settings_section_library">My library</string>
+    <string name="settings_section_support">Support</string>
+    <string name="settings_favorites">Favorites</string>
+    <string name="settings_favorites_sub">Words you have saved</string>
+    <string name="settings_history">Search history</string>
+    <string name="settings_history_sub">Words you looked up recently</string>
+    <string name="settings_share">Share MyKamus</string>
+    <string name="settings_share_sub">Tell a friend about the dictionary</string>
+    <string name="settings_share_text">MyKamus: Arabic, Malay and English dictionary, works offline. %1$s</string>
+    <string name="settings_rate">Rate the app</string>
+    <string name="settings_rate_sub">Leave a review on the store</string>
+    <string name="settings_contact">Send feedback</string>
+    <string name="settings_contact_sub">Report a mistake or suggest a word</string>
 </resources>
