@@ -23,7 +23,6 @@ android {
         versionName = "7.0"
 
         // One source of truth for the version text shown in the drawer, About and Settings.
-        resValue("string", "app_version", "mykamus v$versionName")
         resValue("string", "app_version_detail", "Version $versionName ($versionCode)")
 
         // Only release builds report crashes to Crashlytics.
@@ -103,8 +102,6 @@ dependencies {
 
     // Misc
     implementation(libs.gson)
-    // com.daasuu:EasingInterpolator (a transitive dep) is no longer hosted anywhere; see com/daasuu/ei.
-    implementation(libs.shinebutton) { exclude(group = "com.daasuu") }
     implementation(libs.appintro)
 
     // Lucene (SpellChecker) - Android port, vendored

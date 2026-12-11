@@ -33,7 +33,6 @@ ump = "4.0.0"
 
 # Misc
 gson = "2.15.0"
-shinebutton = "1.0.0"
 appintro = "6.3.1"
 
 # Unit tests (JVM only)
@@ -75,7 +74,6 @@ play-services-ads = { module = "com.google.android.gms:play-services-ads", versi
 google-ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "ump" }
 
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-shinebutton = { module = "com.sackcentury:shinebutton", version.ref = "shinebutton" }
 appintro = { module = "com.github.AppIntro:AppIntro", version.ref = "appintro" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
