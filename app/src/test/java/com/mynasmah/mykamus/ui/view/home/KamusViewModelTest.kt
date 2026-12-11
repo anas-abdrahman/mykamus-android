@@ -8,6 +8,7 @@ import com.mynasmah.mykamus.testing.FakeTextStorage
 import com.mynasmah.mykamus.testing.MainDispatcherRule
 import com.mynasmah.mykamus.testing.kamus
 import com.mynasmah.mykamus.data.BookmarkRepository
+import com.mynasmah.mykamus.data.recovery.FailureKind
 import com.mynasmah.mykamus.utils.Constants
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -84,6 +85,47 @@ class KamusViewModelTest {
     }
 
     @Test
+    fun aDictionaryThatCannotBeReadShowsAnErrorAndNotNoResult() = runTest(dispatcher) {
+        dictionary.lookupFailure = FailureKind.PERMISSION
+        val vm = viewModel()
+
+        vm.search("water")
+        advanceUntilIdle()
+
+        assertEquals(SearchUi.Error("water", FailureKind.PERMISSION), vm.state.value)
+        assertEquals("the search bar still shows the word", "water", vm.state.value.queryOrNull)
+        assertTrue("a failure is not added to the history", recorder.history.isEmpty())
+        assertTrue("and sends no \"not found\" event", recorder.logged.isEmpty())
+    }
+
+    @Test
+    fun retryingAfterAnErrorStartsANewSearchThatCanSucceed() = runTest(dispatcher) {
+        dictionary.lookupFailure = FailureKind.IO
+        val vm = viewModel()
+
+        vm.search("water")
+        advanceUntilIdle()
+        assertTrue(vm.state.value is SearchUi.Error)
+
+        dictionary.lookupFailure = null
+        vm.search("water")
+        advanceUntilIdle()
+
+        assertEquals(SearchUi.Results("water", water), vm.state.value)
+        assertEquals(listOf("water"), recorder.history)
+    }
+
+    @Test
+    fun aWordTheDictionaryDoesNotHoldIsStillNoResultAndNeverAnError() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        vm.search("zzzz")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value is SearchUi.NoResult)
+    }
+
+    @Test
     fun aNewSearchAbandonsTheOneStillWaiting() = runTest(dispatcher) {
         val vm = viewModel()
 
@@ -120,18 +162,90 @@ class KamusViewModelTest {
     }
 
     @Test
-    fun theStarsFollowTheBookmarkRepositoryEvenWhenAnotherScreenChangesIt() {
+    fun theStarsFollowTheBookmarkRepositoryEvenWhenAnotherScreenChangesIt() = runTest(dispatcher) {
         val vm = viewModel()
+        advanceUntilIdle()
         assertTrue(vm.bookmarkedIds.value.isEmpty())
 
         vm.setBookmarked(kamus(1), true)
+        advanceUntilIdle()
         assertEquals(setOf(1), vm.bookmarkedIds.value)
 
         // The details screen bookmarks word 2 through the same repository.
-        bookmarks.set(kamus(2), true)
+        bookmarks.set(kamus(2), Constants.EN, true)
+        advanceUntilIdle()
         assertEquals(setOf(1, 2), vm.bookmarkedIds.value)
 
         vm.setBookmarked(kamus(1), false)
+        advanceUntilIdle()
         assertEquals(setOf(2), vm.bookmarkedIds.value)
+    }
+
+    @Test
+    fun aStarIsForThePageItWasTappedOn() = runTest(dispatcher) {
+        val malay = viewModel(Constants.MY)
+        val english = viewModel(Constants.EN)
+
+        malay.setBookmarked(kamus(1), true)
+        advanceUntilIdle()
+
+        assertEquals(setOf(1), malay.bookmarkedIds.value)
+        assertTrue("not starred on the English page", english.bookmarkedIds.value.isEmpty())
+        assertTrue(bookmarks.isBookmarked(kamus(1), Constants.MY))
+        assertTrue(!bookmarks.isBookmarked(kamus(1), Constants.EN))
+    }
+
+    @Test
+    fun aBlankSearchIsNotASearch() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        vm.search("")
+        vm.search("   ")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value === SearchUi.Idle)
+        assertTrue("nothing was looked up", dictionary.searched.isEmpty())
+        assertTrue("nothing was recorded", recorder.history.isEmpty())
+    }
+
+    @Test
+    fun theSpacesAroundTheWordAreNotPartOfTheSearch() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        vm.search("  water ")
+        advanceUntilIdle()
+
+        assertEquals(listOf("water"), dictionary.searched)
+        assertEquals(listOf("water"), recorder.history)
+        assertEquals("water", (vm.state.value as SearchUi.Results).query)
+    }
+
+    @Test
+    fun theDidYouMeanListHasNoSymbolsAndNoRepeats() = runTest(dispatcher) {
+        val tidySpell = FakeSpellSuggestions(mapOf("wtaer" to listOf("Water", "(Water,", "Waiter)")))
+        val vm = KamusViewModel(
+                SavedStateHandle(mapOf(Constants.TAG_BAHASA to Constants.EN)),
+                dictionary, tidySpell, recorder, bookmarks, dispatcher
+        )
+
+        vm.search("wtaer")
+        advanceUntilIdle()
+
+        assertEquals(listOf("Water", "Waiter"), (vm.state.value as SearchUi.NoResult).suggestions)
+    }
+
+    @Test
+    fun anEntryTheDictionaryHoldsTwiceIsShownOnce() = runTest(dispatcher) {
+        val twice = listOf(kamus(1, "Water"), kamus(2, "Water"), kamus(3, "Watery"))
+        val repeating = FakeDictionary(results = mapOf("water" to twice))
+        val vm = KamusViewModel(
+                SavedStateHandle(mapOf(Constants.TAG_BAHASA to Constants.EN)),
+                repeating, spell, recorder, bookmarks, dispatcher
+        )
+
+        vm.search("water")
+        advanceUntilIdle()
+
+        assertEquals(listOf(1, 3), (vm.state.value as SearchUi.Results).items.map { it.id })
     }
 }

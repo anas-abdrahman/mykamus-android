@@ -35,6 +35,27 @@ object KamusSql {
     }
 
     /**
+     * "Discover a word" on the start page: ONE real entry of the dictionary, picked by [seed]. It is not a search and changes no
+     * search statement. Only entries that read well as a card are eligible: all three languages present, short, and plain
+     * letters (no lists of meanings, no punctuation). The same seed always gives the same entry: the first eligible entry
+     * whose id is at or after `seed mod (the largest id)`, or the first eligible entry of all when there is none after it.
+     * One pass over the table and no sorting of the eligible rows, so it is cheap (it shares the connection with the searches).
+     */
+    fun discover(seed: Long): String {
+
+        val start = Math.floorMod(seed, Int.MAX_VALUE.toLong())
+
+        return "SELECT * FROM Kamus WHERE $DISCOVER_WHERE " +
+                "ORDER BY (id < $start % COALESCE(NULLIF((SELECT MAX(id) FROM Kamus), 0), 1)), id LIMIT 1"
+    }
+
+    private const val DISCOVER_WHERE =
+            "arab_ori <> '' AND melayu <> '' AND english <> '' " +
+            "AND length(arab_ori) BETWEEN 2 AND 24 " +
+            "AND length(melayu) BETWEEN 3 AND 28 AND length(english) BETWEEN 3 AND 28 " +
+            "AND melayu NOT GLOB '*[^A-Za-z -]*' AND english NOT GLOB '*[^A-Za-z -]*'"
+
+    /**
      * The statements to try for one search, in order; the first that returns rows wins (see
      * `DatabaseHelper.getKamusData`). The first is always the search for the text as typed, so a query that
      * finds rows today returns exactly the same rows in the same order. Only when it finds nothing:
@@ -109,9 +130,13 @@ object KamusSql {
 
         val safe = text.escapeSqlLiteral()
 
+        // The shortest entries first, BEFORE the limit cuts the list: without it the 30 rows are whichever come first in the file,
+        // and the word the user is typing ("Water") can be left out in favour of long entries that merely start with it.
+        val shortestFirst = " ORDER BY length($column) $limit"
+
         return SuggestionSql(
-                prefixMatch = QueryUtils.suggestionQuery(safe, column, limit),
-                containsMatch = "SELECT $column FROM Kamus WHERE $column LIKE '%$safe%' $limit"
+                prefixMatch = QueryUtils.suggestionQuery(safe, column, shortestFirst),
+                containsMatch = "SELECT $column FROM Kamus WHERE $column LIKE '%$safe%' $shortestFirst"
         )
     }
 

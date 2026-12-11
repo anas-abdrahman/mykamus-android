@@ -15,11 +15,22 @@ class DataManager @Inject constructor(private val databaseHelper: DatabaseHelper
 
     override fun databaseExists(): Boolean = databaseHelper.databaseExists()
 
-    override fun ensureDatabase() = databaseHelper.ensureDatabase()
+    override fun hasEarlierVersion(): Boolean = databaseHelper.hasEarlierVersion()
+
+    override fun ensureDatabase() {
+        databaseHelper.ensureDatabase()
+        // The current file is in place: the earlier versions (about 10 MB each) are not needed any more.
+        databaseHelper.deleteEarlierVersions()
+    }
 
     override fun search(word: String, language: String): List<Kamus> =
             databaseHelper.getKamusData(word, language)
 
+    override fun lookup(word: String, language: String): LookupResult =
+            databaseHelper.lookup(word, language)
+
     override fun suggest(text: String, language: String): List<Suggestion> =
             databaseHelper.getKamusSuggestion(text, language)
+
+    override fun discover(seed: Long): Kamus? = databaseHelper.discover(seed)
 }

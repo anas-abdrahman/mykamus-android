@@ -40,6 +40,15 @@ class KamusPersistenceTest {
     }
 
     @Test
+    fun aBookmarkOfALanguageIsWrittenWithItsLanguageAndALanguageLessOneStillLoads() {
+        val json = Gson().toJson(listOf(Kamus().apply { id = 3; bahasa = "melayu" }))
+        assertTrue("missing \"bahasa\" in $json", json.contains("\"bahasa\":\"melayu\""))
+
+        // a bookmark of an earlier version has none
+        assertEquals(null, Gson().fromJson(savedBookmarks, Array<Kamus>::class.java).single().bahasa)
+    }
+
+    @Test
     fun historyWrittenByEarlierVersionsStillLoads() {
         val loaded = Gson().fromJson(savedHistory, Array<History>::class.java).single()
 

@@ -22,9 +22,14 @@ class HistoryRepository @Inject constructor(storage: TextStorage) {
     /** In the order searched: the most recent search is last. */
     val history: StateFlow<List<History>> = _history.asStateFlow()
 
-    /** Puts [query] at the end of the history; an earlier entry for the same word and language is replaced. */
+    /**
+     * Puts [query] at the end of the history; an earlier entry for the same word and language is replaced. A search of nothing
+     * (an empty or blank text) is not a search and is not recorded.
+     */
     @Synchronized
     fun record(query: String, language: String) {
+
+        if (query.isBlank()) return
 
         val entry = History(query.length, query, Constants.OFFLINE, language)
 
@@ -36,6 +41,10 @@ class HistoryRepository @Inject constructor(storage: TextStorage) {
 
     @Synchronized
     fun clear() = replaceAll(emptyList())
+
+    /** Removes the entries of [language] only. */
+    @Synchronized
+    fun clear(language: String) = replaceAll(_history.value.filterNot { it.bahasa == language })
 
     /** Puts back a list taken from [history] earlier: the undo after a removal. */
     @Synchronized

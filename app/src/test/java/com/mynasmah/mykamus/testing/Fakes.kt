@@ -1,6 +1,8 @@
 package com.mynasmah.mykamus.testing
 
 import com.mynasmah.mykamus.data.Dictionary
+import com.mynasmah.mykamus.data.LookupResult
+import com.mynasmah.mykamus.data.recovery.FailureKind
 import com.mynasmah.mykamus.data.SearchRecorder
 import com.mynasmah.mykamus.data.SpellSuggestions
 import com.mynasmah.mykamus.data.TextStorage
@@ -29,17 +31,32 @@ class FakeDictionary(
         var exists: Boolean = true,
         private val results: Map<String, List<Kamus>> = emptyMap(),
         private val suggestions: Map<String, List<String>> = emptyMap(),
-        private val copyFails: Boolean = false
+        private val copyFails: Boolean = false,
+        /** What the copy throws when it fails; defaults to an IOException when [copyFails] is set. */
+        var copyFailure: Throwable? = null
 ) : Dictionary {
+
+    /** When set, every lookup fails with this cause (the dictionary cannot be read). */
+    var lookupFailure: FailureKind? = null
 
     val searched = mutableListOf<String>()
     val suggested = mutableListOf<String>()
     var copies = 0
 
+    /** What "Discover a word" gets (null: nothing to show), and the seeds it was asked for. */
+    var discovered: Kamus? = null
+    val discoverSeeds = mutableListOf<Long>()
+
+    /** An earlier version of the dictionary file is on the device (an app update). */
+    var earlierVersion = false
+
+    override fun hasEarlierVersion() = earlierVersion
+
     override fun databaseExists() = exists
 
     override fun ensureDatabase() {
         copies++
+        copyFailure?.let { throw it }
         if (copyFails) throw IOException("disk full")
         exists = true
     }
@@ -49,9 +66,22 @@ class FakeDictionary(
         return results[word].orEmpty()
     }
 
+    override fun lookup(word: String, language: String): LookupResult {
+        lookupFailure?.let {
+            searched += word
+            return LookupResult.Failed(it)
+        }
+        return super.lookup(word, language)
+    }
+
     override fun suggest(text: String, language: String): List<Suggestion> {
         suggested += text
         return suggestions[text].orEmpty().map { Suggestion(it) }
+    }
+
+    override fun discover(seed: Long): Kamus? {
+        discoverSeeds += seed
+        return discovered
     }
 }
 

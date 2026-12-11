@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <!-- Debug builds only (this manifest is merged into the debug variant alone): arms the C1-T37 crash hook. -->
+        <provider
+            android:name="com.mynasmah.mykamus.debug.C1CrashHookInitializer"
+            android:authorities="${applicationId}.c1crashhook"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

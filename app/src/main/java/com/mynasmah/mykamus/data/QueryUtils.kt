@@ -311,20 +311,7 @@ object QueryUtils {
             e.printStackTrace()
         }
 
-
-        return " " + column + " LIKE  '%" + value + "%' ORDER BY (" +
-                "CASE WHEN " + column + " = '" + value + "' " +
-                "THEN 1 WHEN " + column + " LIKE '" + value + ",%' " +
-                "OR " + column + " LIKE '" + value + " ,%' " +
-                "THEN 2 WHEN  " + column + " LIKE '%," + value + "' " +
-                "THEN 3 WHEN " + column + " LIKE '%," + value + ",%' " +
-                "OR " + column + " LIKE '%," + value + " ,%' " +
-                "OR " + column + " LIKE '%, " + value + ",%' " +
-                "OR " + column + " LIKE '%, " + value + " ,%' " +
-                "THEN 4 WHEN " + column + " LIKE '" + value + " %' " +
-                "THEN 5 WHEN " + column + " LIKE '" + value + "%'  " +
-                "THEN 6 ELSE 7 END)"
-
+        return " " + column + " LIKE  '%" + value + "%' ORDER BY " + bestMatchFirst(column, listOf(value))
     }
 
     fun englishQuery(word: String, column: String = "english"): String {
@@ -352,19 +339,32 @@ object QueryUtils {
             e.printStackTrace()
         }
 
-        return " " + column + " LIKE  '%" + str + "%' ORDER BY (" +
-                "CASE WHEN " + column + " = '" + str + "' " +
-                "THEN 1 WHEN " + column + " LIKE '" + str + ",%' " +
-                "   OR " + column + " LIKE '" + str + " ,%' " +
-                "THEN 2 WHEN  " + column + " LIKE '%," + str + "' " +
-                "THEN 3 WHEN " + column + " LIKE '%," + str + ",%' " +
-                "OR " + column + " LIKE '%," + str + " ,%' " +
-                "OR " + column + " LIKE '%, " + str + ",%' " +
-                "OR " + column + " LIKE '%, " + str + " ,%' " +
-                "THEN 4 WHEN " + column + " LIKE '" + str + " %' " +
-                "THEN 5 WHEN " + column + " LIKE '" + str + "%'  " +
-                "THEN 6 ELSE 7 END)"
+        // An English verb is written "To Send" in the dictionary: "send" is the entry "To Send" as much as the entry "Send".
+        return " " + column + " LIKE  '%" + str + "%' ORDER BY " + bestMatchFirst(column, listOf(str, "to $str"))
+    }
 
+    /**
+     * The order of a Malay or English search, best match first (mirrored by EntryRank, which the smart lookup uses on the rows):
+     *  1 the entry is the word on its own (whatever its case: the dictionary writes "Water", the user types "water"),
+     *  2 the entry starts with it as its first listed meaning ("Water, Aquatic"),
+     *  3 it is the last listed meaning, 4 a meaning in the middle ("To Irrigate, Water, Supply"),
+     *  5 the entry starts with it followed by more words ("Water Pipe"), 6 it starts with it ("Waterproof"), 7 it only contains it.
+     * Inside one rank the shorter entry first: a phrase that merely contains the word comes after the entry that IS the word.
+     * [forms] are the spellings that count as the word itself (English adds "to <word>").
+     */
+    private fun bestMatchFirst(column: String, forms: List<String>): String {
+
+        fun any(patterns: (String) -> List<String>) = forms.flatMap(patterns).joinToString(" OR ")
+
+        val rank1 = any { listOf("$column = '$it' COLLATE NOCASE") }
+        val rank2 = any { listOf("$column LIKE '$it,%'", "$column LIKE '$it ,%'") }
+        val rank3 = any { listOf("$column LIKE '%,$it'", "$column LIKE '%, $it'") }
+        val rank4 = any { listOf("$column LIKE '%,$it,%'", "$column LIKE '%,$it ,%'", "$column LIKE '%, $it,%'", "$column LIKE '%, $it ,%'") }
+        val rank5 = any { listOf("$column LIKE '$it %'") }
+        val rank6 = any { listOf("$column LIKE '$it%'") }
+
+        return "(CASE WHEN $rank1 THEN 1 WHEN $rank2 THEN 2 WHEN $rank3 THEN 3 WHEN $rank4 THEN 4 " +
+                "WHEN $rank5 THEN 5 WHEN $rank6 THEN 6 ELSE 7 END), length($column)"
     }
 
 

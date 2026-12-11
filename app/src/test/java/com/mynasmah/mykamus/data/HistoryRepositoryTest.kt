@@ -117,4 +117,29 @@ class HistoryRepositoryTest {
         repo.restore(before)
         assertEquals(listOf("one", "two"), HistoryRepository(storage).words())
     }
+
+    @Test
+    fun aSearchOfNothingIsNotRecorded() {
+        val storage = FakeTextStorage()
+        val repo = HistoryRepository(storage)
+
+        repo.record("", Constants.MY)
+        repo.record("   ", Constants.EN)
+        repo.record("\t", Constants.AR)
+
+        assertTrue(repo.history.value.isEmpty())
+        assertEquals("nothing was written", 0, storage.writes)
+    }
+
+    @Test
+    fun clearingOneLanguageLeavesTheOthers() {
+        val repo = HistoryRepository(FakeTextStorage())
+        repo.record("water", Constants.EN)
+        repo.record("air", Constants.MY)
+        repo.record("book", Constants.EN)
+
+        repo.clear(Constants.EN)
+
+        assertEquals(listOf("air"), repo.words())
+    }
 }

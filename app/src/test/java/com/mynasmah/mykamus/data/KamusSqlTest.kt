@@ -98,10 +98,11 @@ class KamusSqlTest {
     }
 
     @Test
-    fun suggestionStatementsAreUnchangedForOrdinaryWords() {
+    fun suggestionStatementsKeepTheirConditionsForOrdinaryWords() {
+        // The same conditions as always; the only addition is the order (the shortest entries first, before the limit cuts the list).
         val sql = KamusSql.suggestions("water", Constants.EN)!!
-        assertEquals(QueryUtils.suggestionQuery("water", "english", " LIMIT 30 "), sql.prefixMatch)
-        assertEquals("SELECT english FROM Kamus WHERE english LIKE '%water%'  LIMIT 30 ", sql.containsMatch)
+        assertEquals(QueryUtils.suggestionQuery("water", "english", " ORDER BY length(english)  LIMIT 30 "), sql.prefixMatch)
+        assertEquals("SELECT english FROM Kamus WHERE english LIKE '%water%'  ORDER BY length(english)  LIMIT 30 ", sql.containsMatch)
 
         // Two letters get a smaller page.
         assertTrue(KamusSql.suggestions("wa", Constants.EN)!!.prefixMatch.contains(" LIMIT 20 "))
@@ -183,5 +184,127 @@ class KamusSqlTest {
 
         assertEquals("table must survive", total, rows("SELECT id FROM Kamus").size)
         assertNotNull(KamusSql.suggestionColumn(Constants.MY))
+    }
+
+    // ------------------------------------------------------------ discover a word
+
+    private fun discoverRow(seed: Long): List<String> {
+        db.createStatement().use { statement ->
+            statement.executeQuery(KamusSql.discover(seed)).use { result ->
+                val out = mutableListOf<String>()
+                while (result.next()) {
+                    // the text of the entry (Arabic | Malay | English), then its id
+                    out.add(listOf(3, 5, 6).joinToString(" | ") { (result.getString(it) ?: "") })
+                    out.add(result.getInt(1).toString())
+                }
+                return out
+            }
+        }
+    }
+
+    @Test
+    fun discoverGivesExactlyOneRealEntryOfTheDictionary() {
+        val ids = rows("SELECT id FROM Kamus").toSet()
+
+        for (seed in listOf(0L, 1L, 7L, 12_345L, 999_999_999L, Int.MAX_VALUE.toLong(), 20_421L * 48_271L)) {
+            val rows = rows(KamusSql.discover(seed))
+            assertEquals("seed $seed", 1, rows.size)
+            assertTrue("seed $seed gave an id that is not in the dictionary", rows[0] in ids)
+        }
+    }
+
+    @Test
+    fun theSameSeedGivesTheSameEntryAndOtherSeedsGiveOtherEntries() {
+        assertEquals(discoverRow(4242L), discoverRow(4242L))
+
+        val distinct = (1L..40L).map { discoverRow(it * 977L)[1] }.toSet()
+        assertTrue("40 seeds gave only ${distinct.size} entries", distinct.size > 30)
+    }
+
+    @Test
+    fun anEntryOfTheDayHasAllThreeLanguagesAndPlainShortText() {
+        for (seed in (0L until 300L).map { it * 7_919L }) {
+            val (arabic, malay, english) = discoverRow(seed)[0].split(" | ").let { Triple(it[0], it[1], it[2]) }
+
+            assertTrue("seed $seed: Arabic is empty", arabic.isNotBlank())
+            assertTrue("seed $seed: Malay '$malay'", malay.length in 3..28 && malay.all { it.isLetter() || it == ' ' || it == '-' })
+            assertTrue("seed $seed: English '$english'", english.length in 3..28 && english.all { it.isLetter() || it == ' ' || it == '-' })
+        }
+    }
+
+    @Test
+    fun aNegativeSeedStillGivesAnEntry() {
+        assertEquals(1, rows(KamusSql.discover(-1L)).size)
+        assertEquals(1, rows(KamusSql.discover(Long.MIN_VALUE)).size)
+    }
+
+    // ------------------------------------------------------------ the best match first
+
+    /** One column of every row of [sql], by name. */
+    private fun column(sql: String, name: String): List<String> {
+        db.createStatement().use { statement ->
+            statement.executeQuery(sql).use { result ->
+                val out = mutableListOf<String>()
+                while (result.next()) out.add(result.getString(name) ?: "")
+                return out
+            }
+        }
+    }
+
+    @Test
+    fun theEntryThatIsTheWordComesFirstWhateverTheCaseTheUserTypes() {
+        // The dictionary writes "Water"; the user types "water". The entry "Water" (ماء) used to come after the entries that merely
+        // list it ("To Irrigate, Water, Supply With Water"), because the exact match was case-sensitive.
+        for (typed in listOf("water", "WATER", "Water", "wAtEr")) {
+            val english = column(search(typed, Constants.EN), "english")
+
+            assertEquals("typed '$typed'", "Water", english.first())
+        }
+    }
+
+    @Test
+    fun theSameForMalay() {
+        for (typed in listOf("air", "AIR", "Air")) {
+            val malay = column(search(typed, Constants.MY), "melayu")
+
+            assertEquals("typed '$typed'", "air", malay.first().lowercase())
+        }
+    }
+
+    @Test
+    fun anEntryThatOnlyListsTheWordComesAfterTheEntryThatIsTheWord() {
+        val english = column(search("water", Constants.EN), "english")
+
+        val exact = english.indexOfFirst { it.equals("water", ignoreCase = true) }
+        val listed = english.indexOfFirst { it.startsWith("To Irrigate") }
+
+        assertTrue("the entry 'Water' is among the first rows", exact in 0..2)
+        assertTrue("'Water' before the entry that lists it", listed < 0 || exact < listed)
+    }
+
+    @Test
+    fun insideOneRankTheShorterEntryComesFirst() {
+        // the entries that START with the word (rank 5/6): shorter first
+        val english = column(search("water", Constants.EN), "english")
+        val starting = english.filter { it.startsWith("Water ", ignoreCase = true) }
+
+        assertEquals(starting.sortedBy { it.length }.map { it.length }, starting.map { it.length })
+    }
+
+    @Test
+    fun theOrderingNeverChangesWhichRowsMatchOnlyTheirOrderWithinTheLimit() {
+        // For a word with few matches nothing is cut by the limit: the same rows come back, only in the better order.
+        val plain = rows("SELECT id FROM Kamus WHERE english LIKE '%gentleman%'").toSet()
+        val ranked = rows(search("gentleman", Constants.EN)).toSet()
+
+        assertEquals(plain, ranked)
+    }
+
+    @Test
+    fun theWordBeingTypedIsAmongTheFirstSuggestionsNotLostBehindLongEntries() {
+        val english = column(KamusSql.suggestions("wate", Constants.EN)!!.prefixMatch, "english")
+
+        assertEquals("Water", english.first())
+        assertTrue("the shortest entries first", english.map { it.length } == english.map { it.length }.sorted())
     }
 }

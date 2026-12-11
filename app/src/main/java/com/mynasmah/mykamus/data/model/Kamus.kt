@@ -19,6 +19,19 @@ class Kamus {
    var melayu      : String?   = null
    var english     : String?   = null
 
+   /**
+    * The language page this word was bookmarked under (arab, melayu or english): a favorite belongs to ONE language, so the
+    * Malay favorites and the Arabic favorites are separate lists. Only saved bookmarks have it (null on a search result and on
+    * bookmarks saved by earlier versions, see BookmarkRepository). A new field: the older names are untouched.
+    */
+   var bahasa      : String?   = null
+
+   /** A copy of this word for the favorites of [language]. */
+   fun withLanguage(language: String): Kamus = Kamus().also {
+       it.id = id; it.arab_0 = arab_0; it.arab_1 = arab_1; it.arab_2 = arab_2
+       it.melayu = melayu; it.english = english; it.bahasa = language
+   }
+
 
     override fun hashCode(): Int {
 

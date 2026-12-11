@@ -13,34 +13,37 @@ import javax.inject.Singleton
  * every screen observes it, so a star toggled on the details screen is already right when the user
  * is back on the results (before, each row parsed the whole saved list from disk while binding).
  *
- * Words are told apart by [Kamus.id].
+ * A favorite belongs to ONE language (the page it was starred on): the Arabic favorites, the Malay favorites and the
+ * English favorites are separate lists, and the same word can be a favorite in one and not in another. Words are told
+ * apart by [Kamus.id] and the language. Favorites saved by earlier versions know no language: each of them is loaded
+ * as a favorite of all three, so none is lost, and the user removes the ones they do not want where they do not want them.
  */
 @Singleton
 class BookmarkRepository @Inject constructor(storage: TextStorage) {
 
     private val saved = JsonList(storage, Constants.PREF_FAVORITES, Array<Kamus>::class.java)
 
-    private val _bookmarks = MutableStateFlow(saved.load())
+    private val _bookmarks = MutableStateFlow(saved.load().withLanguages())
 
-    private val _ids = MutableStateFlow(_bookmarks.value.mapTo(HashSet()) { it.id })
+    private val _ids = MutableStateFlow(idsOf(_bookmarks.value))
 
-    /** In the order they were bookmarked: the newest is last. */
+    /** In the order they were bookmarked (the newest is last), every language together; each has its [Kamus.bahasa]. */
     val bookmarks: StateFlow<List<Kamus>> = _bookmarks.asStateFlow()
 
-    /** The ids of [bookmarks], for the star on each row. */
-    val ids: StateFlow<Set<Int>> = _ids.asStateFlow()
+    /** The ids of [bookmarks] by language, for the star on each row. */
+    val ids: StateFlow<Map<String, Set<Int>>> = _ids.asStateFlow()
 
-    fun isBookmarked(kamus: Kamus): Boolean = kamus.id in _ids.value
+    fun isBookmarked(kamus: Kamus, language: String): Boolean = kamus.id in _ids.value[language].orEmpty()
 
-    /** Bookmarks or un-bookmarks [kamus]. Doing what is already the case does nothing. */
+    /** Bookmarks or un-bookmarks [kamus] for [language]. Doing what is already the case does nothing. */
     @Synchronized
-    fun set(kamus: Kamus, bookmarked: Boolean) {
+    fun set(kamus: Kamus, language: String, bookmarked: Boolean) {
 
         val current = _bookmarks.value
 
         when {
-            bookmarked && !isBookmarked(kamus) -> replaceAll(current + kamus)
-            !bookmarked && isBookmarked(kamus) -> replaceAll(current.filterNot { it == kamus })
+            bookmarked && !isBookmarked(kamus, language) -> replaceAll(current + kamus.withLanguage(language))
+            !bookmarked && isBookmarked(kamus, language) -> replaceAll(current.filterNot { it.id == kamus.id && it.bahasa == language })
         }
     }
 
@@ -51,6 +54,18 @@ class BookmarkRepository @Inject constructor(storage: TextStorage) {
     private fun replaceAll(list: List<Kamus>) {
         saved.save(list)
         _bookmarks.value = list
-        _ids.value = list.mapTo(HashSet()) { it.id }
+        _ids.value = idsOf(list)
+    }
+
+    private fun idsOf(list: List<Kamus>): Map<String, Set<Int>> =
+            LANGUAGES.associateWith { language -> list.filter { it.bahasa == language }.mapTo(HashSet()) { it.id } }
+
+    /** A favorite without a language (saved by an earlier version) becomes a favorite of each of the three languages. */
+    private fun List<Kamus>.withLanguages(): List<Kamus> = flatMap { entry ->
+        if (entry.bahasa in LANGUAGES) listOf(entry) else LANGUAGES.map { entry.withLanguage(it) }
+    }
+
+    private companion object {
+        val LANGUAGES = listOf(Constants.AR, Constants.MY, Constants.EN)
     }
 }
