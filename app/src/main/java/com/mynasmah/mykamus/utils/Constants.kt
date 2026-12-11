@@ -65,7 +65,7 @@ class Constants {
 
         const val TAG_BAHASA = "bahasa"
 
-        const val WEB = "http://mynasmah.com/mykamus/"
+        const val WEB = "https://mykamus.mynasmah.com/"
 
         const val VISIBLE_RESULT = "visible_result"
         const val VISIBLE_NORESULT = "visible_noresult"

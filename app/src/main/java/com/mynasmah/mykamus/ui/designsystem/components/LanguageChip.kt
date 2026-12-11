@@ -122,7 +122,7 @@ fun LanguageChipRow(
             entries.forEach { language ->
                 val on = language == selected
                 val textColor by animateColorAsState(
-                    if (on) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     Motion.enter(),
                     label = "segmentText",
                 )
