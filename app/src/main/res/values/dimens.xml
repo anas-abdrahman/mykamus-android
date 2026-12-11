@@ -1,19 +1,37 @@
 <resources>
 
-    <dimen name="activity_horizontal_margin">16dp</dimen>
-    <dimen name="activity_vertical_margin">16dp</dimen>
-    <dimen name="nav_header_height">160dp</dimen>
 
-    // custom padding
-    <dimen name="spacing_8_all">8dp</dimen>
-    <dimen name="spacing_8_start">8dp</dimen>
-    <dimen name="spacing_8_end">8dp</dimen>
-    <dimen name="spacing_8_top">8dp</dimen>
+    <!-- custom padding (older layouts) -->
+
+    <!-- MyKamus spacing scale -->
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+
+    <!-- Shape -->
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_field">16dp</dimen>
+    <dimen name="stroke_card">1dp</dimen>
+
+    <!-- Home screen structure. The vendored search bar floats over the page, so the page keeps room for it. -->
+    <dimen name="app_bar_height">56dp</dimen>
+    <dimen name="language_selector_height">48dp</dimen>
+    <dimen name="language_selector_area">64dp</dimen>   <!-- the selector plus 8dp above and 8dp below -->
+    <dimen name="search_field_height">52dp</dimen>
+    <dimen name="search_field_area">68dp</dimen>        <!-- the field plus 8dp above and 8dp below -->
+    <dimen name="home_search_top">120dp</dimen>         <!-- app bar 56dp + language selector area 64dp: where the search field starts -->
 
     <dimen name="search_bar_left_icon_left_margin">4dp</dimen>
     <dimen name="search_bar_right_icon_right_margin">4dp</dimen>
     <dimen name="search_bar_search_input_left_margin">20dp</dimen>
-    <dimen name="search_view_corner_radius">3dp</dimen>
+    <dimen name="search_view_corner_radius">16dp</dimen>
+    <dimen name="search_input_inset_start">8dp</dimen>   <!-- after the search icon -->
+    <dimen name="search_input_inset_end">52dp</dimen>    <!-- the clear button (48dp) and its margin: the text never runs under it -->
 
     <!-- Sizes for a square button with a system icon on it -->
     <dimen name="square_button_size">48dp</dimen>

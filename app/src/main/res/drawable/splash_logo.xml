@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The splash icon for Android 7.0 and 7.1 (API 24 and 25). A percentage inset (see drawable-v26/splash_logo.xml)
-    makes the theme fail to load on Android 7.0, so the app crashed on launch there. These versions draw the icon
-    on the window background and do not crop it to a circle, so no inset is needed.
+    The system splash icon for Android 7.0 and 7.1 (API 24 and 25): nothing. androidx draws this icon inside a circle
+    there too, and without a percentage inset (which Android 7.0 cannot load in a theme: the app crashed on launch)
+    the official logo would be cropped by that circle. The branded splash of MainActivity (the whole logo, only scaled,
+    and a loading indicator) takes over at the first frame, so here the system splash is only the clean background.
+    From API 26 on, drawable-v26/splash_logo.xml shows the logo, scaled to fit inside the circle.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/logo" />
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="1dp" android:height="1dp" />
+            <solid android:color="@color/transparent" />
+        </shape>
+    </item>
 </layer-list>

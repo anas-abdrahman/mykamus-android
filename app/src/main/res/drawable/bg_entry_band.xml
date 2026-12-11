@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The band behind the word of a result card and of the details: a soft blue that gets lighter across (the card clips it to its rounded corners). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="@color/entry_band_end"
+        android:startColor="@color/entry_band_start"
+        android:type="linear" />
+</shape>

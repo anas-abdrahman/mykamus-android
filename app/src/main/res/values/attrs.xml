@@ -39,4 +39,28 @@
         <attr name="floatingSearch_dimBackground" format="boolean"/>
         <attr name="floatingSearch_suggestionRightIconColor" format="color"/>
     </declare-styleable>
+
+    <!-- Reusable components (ui/widget) -->
+    <declare-styleable name="StateView">
+        <attr name="stateIcon" format="reference"/>
+        <attr name="stateTitle" format="string|reference"/>
+        <attr name="stateMessage" format="string|reference"/>
+        <attr name="stateAction" format="string|reference"/>
+        <!-- ids to give the inner views, for the screens whose tests look them up by id -->
+        <attr name="stateTitleId" format="reference"/>
+        <attr name="stateMessageId" format="reference"/>
+        <attr name="stateActionId" format="reference"/>
+    </declare-styleable>
+
+    <declare-styleable name="SettingsRow">
+        <attr name="rowIcon" format="reference"/>
+        <attr name="rowTitle" format="string|reference"/>
+        <attr name="rowSummary" format="string|reference"/>
+        <attr name="rowTrailing" format="enum">
+            <enum name="none" value="0" />
+            <enum name="chevron" value="1" />
+            <enum name="check" value="2" />
+            <enum name="toggle" value="3" />
+        </attr>
+    </declare-styleable>
 </resources>

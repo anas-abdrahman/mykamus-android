@@ -1,79 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The favorites of one language at a time (the selector under the header), searchable; remove one (with Undo). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:ads="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.view.activity.ActivityBookmarks"
-    android:background="@color/bg_light">
+    android:background="@color/bg_light"
+    android:orientation="vertical"
+    tools:context=".ui.view.activity.ActivityBookmarks">
 
-    <TextView
-        android:id="@+id/txt_fav"
+    <include
+        android:id="@+id/header"
+        layout="@layout/include_screen_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/bookmarks"
-        android:drawableStart="@drawable/ic_dot"
-        android:drawablePadding="10dp"
-        android:background="@color/header_blue"
-        android:textColor="@color/on_header_muted"
-        android:gravity="start"
-        android:padding="15dp"/>
+        android:layout_height="wrap_content" />
 
-    <View
+    <!-- the favorites are kept per language: one at a time -->
+    <com.mynasmah.mykamus.ui.widget.LanguageSelector
+        android:id="@+id/language_selector"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
-        android:background="@color/divider_soft" />
+        android:layout_height="@dimen/language_selector_height"
+        android:layout_marginStart="@dimen/space_16"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_marginEnd="@dimen/space_16" />
 
-    <LinearLayout
+    <!-- search within the favorites -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_search_fav"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="50dp"
-        android:id="@+id/no_bookmarks"
-        android:visibility="gone">
+        android:layout_height="@dimen/search_field_height"
+        android:layout_marginStart="@dimen/space_16"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_marginEnd="@dimen/space_16"
+        android:layout_marginBottom="@dimen/space_4"
+        app:cardBackgroundColor="@color/surface_card"
+        app:cardCornerRadius="@dimen/radius_field"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/md_outline_variant"
+        app:strokeWidth="1dp">
 
-        <ImageView android:contentDescription="@null"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/ic_bookmark_big"/>
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:layout_marginTop="10dp"
-            android:textSize="30sp"
-            android:text="@string/bookmarks"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary" />
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_16"
+            android:paddingEnd="@dimen/space_4">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="3dp"
-            android:gravity="center"
-            android:text="@string/bookmarks_empty_hint"
-            android:textColor="@color/text_primary" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_ui_search"
+                app:tint="@color/icon_default" />
 
-    </LinearLayout>
+            <EditText
+                android:id="@+id/edit_search_fav"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="center"
+                android:hint="@string/favorites_search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="16sp" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/list_fav"
+            <ImageButton
+                android:id="@+id/btn_clear_fav_search"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_clear_search"
+                android:src="@drawable/ic_ui_close"
+                android:visibility="gone"
+                app:tint="@color/icon_default" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:visibility="visible"
-        android:divider="@null"
-        android:dividerHeight="0dp"
-        android:background="@color/bg_light"
-        android:layout_weight="1"/>
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list_fav"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/space_4"
+            android:paddingBottom="@dimen/space_16" />
+
+        <!-- no favorites at all -->
+        <com.mynasmah.mykamus.ui.widget.StateView
+            android:id="@+id/no_bookmarks"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:stateIcon="@drawable/ic_ui_favorite"
+            app:stateMessage="@string/bookmarks_empty_hint"
+            app:stateTitle="@string/favorites_empty_title" />
+
+        <!-- favorites exist, none matches the search -->
+        <com.mynasmah.mykamus.ui.widget.StateView
+            android:id="@+id/no_match"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:stateIcon="@drawable/ic_ui_search"
+            app:stateTitle="@string/no_result_found" />
+
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/adContainer_bookmark"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
-
 
 </LinearLayout>

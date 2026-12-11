@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screen under a closing one comes back. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <translate android:fromXDelta="-4%" android:toXDelta="0" android:duration="240" android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <alpha android:fromAlpha="0.7" android:toAlpha="1" android:duration="240" android:interpolator="@android:interpolator/decelerate_quad" />
+</set>

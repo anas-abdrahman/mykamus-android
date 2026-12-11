@@ -2,7 +2,7 @@ package com.mynasmah.mykamus.utils
 
 import androidx.appcompat.app.AppCompatDelegate
 
-/** The light/dark choice in Settings. "system" (the default) follows the device. */
+/** The light/dark choice in Appearance: "light" (the default), "dark", or "system" to follow the device. */
 object ThemeMode {
 
     fun apply(value: String?) {

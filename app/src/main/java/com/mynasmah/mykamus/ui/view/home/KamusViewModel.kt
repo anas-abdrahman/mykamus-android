@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mynasmah.mykamus.data.BookmarkRepository
 import com.mynasmah.mykamus.data.Dictionary
+import com.mynasmah.mykamus.data.LookupResult
+import com.mynasmah.mykamus.data.ResultList
 import com.mynasmah.mykamus.data.SearchRecorder
 import com.mynasmah.mykamus.data.SpellSuggestions
+import com.mynasmah.mykamus.data.SuggestionText
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.di.IoDispatcher
 import com.mynasmah.mykamus.utils.Constants
@@ -14,8 +17,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -39,10 +45,15 @@ class KamusViewModel @Inject constructor(
     private val _state = MutableStateFlow<SearchUi>(SearchUi.Idle)
     val state: StateFlow<SearchUi> = _state.asStateFlow()
 
-    /** The ids of the bookmarked words, so the star on each result row is right even after the details screen changed it. */
+    /**
+     * The ids of the words bookmarked in THIS language, so the star on each result row is right even after the details screen
+     * changed it (a word starred on the Malay page is not starred on the English page).
+     */
     val bookmarkedIds: StateFlow<Set<Int>> = bookmarks.ids
+            .map { it[language].orEmpty() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, bookmarks.ids.value[language].orEmpty())
 
-    fun setBookmarked(kamus: Kamus, bookmarked: Boolean) = bookmarks.set(kamus, bookmarked)
+    fun setBookmarked(kamus: Kamus, bookmarked: Boolean) = bookmarks.set(kamus, language, bookmarked)
 
     private var searchJob: Job? = null
 
@@ -50,8 +61,13 @@ class KamusViewModel @Inject constructor(
         spellSuggestions.prepare(language)
     }
 
-    /** Searches [query]. A search still running for an earlier query is abandoned. */
-    fun search(query: String) {
+    /** Searches [typed]. A search still running for an earlier query is abandoned. */
+    fun search(typed: String) {
+
+        // Nothing to look for: not a search (it would match every word, and land in the history as an empty entry).
+        // The spaces around the word are not part of it ("water " and "water" are one search, one history entry).
+        val query = typed.trim()
+        if (query.isEmpty()) return
 
         searchJob?.cancel()
 
@@ -59,20 +75,26 @@ class KamusViewModel @Inject constructor(
 
         searchJob = viewModelScope.launch {
 
-            val items = withContext(io) { dictionary.search(query, language) }
+            when (val result = withContext(io) { dictionary.lookup(query, language) }) {
 
-            if (items.isEmpty()) {
+                // The dictionary could not be read: not "no result", so no suggestions, no history, no event.
+                is LookupResult.Failed -> _state.value = SearchUi.Error(query, result.kind)
 
-                recorder.logSearch(query, language, found = false)
+                LookupResult.NotFound -> {
 
-                _state.value = SearchUi.NoResult(query, spellSuggestions.suggest(language, query))
+                    recorder.logSearch(query, language, found = false)
 
-            } else {
+                    _state.value = SearchUi.NoResult(query, SuggestionText.words(spellSuggestions.suggest(language, query)))
+                }
 
-                withContext(io) { recorder.recordHistory(query, language) }
-                recorder.logSearch(query, language, found = true)
+                is LookupResult.Found -> {
 
-                _state.value = SearchUi.Results(query, items)
+                    withContext(io) { recorder.recordHistory(query, language) }
+                    recorder.logSearch(query, language, found = true)
+
+                    // The dictionary holds some entries twice: the same entry is shown once (see ResultList).
+                    _state.value = SearchUi.Results(query, ResultList.withoutRepeats(result.items))
+                }
             }
         }
     }

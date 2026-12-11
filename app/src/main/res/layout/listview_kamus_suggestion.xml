@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
     <TextView
-        android:textColor="@color/text_link"
         android:id="@+id/txt_suggest"
-        android:gravity="center"
-        android:padding="@dimen/spacing_8_all"
+        style="@style/TextAppearance.MyKamus.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/space_12"
+        android:gravity="start|center_vertical"
+        android:minHeight="48dp"
+        android:paddingStart="@dimen/space_12"
+        android:paddingEnd="@dimen/space_12"
         android:text="@string/text_empty"
-        android:drawableStart="@drawable/ic_warning"
-        android:drawableEnd="@drawable/ic_arrow_right" />
+        android:textColor="@color/text_link"
+        app:drawableEndCompat="@drawable/ic_ui_chevron_right"
+        app:drawableTint="@color/icon_default"
+        xmlns:app="http://schemas.android.com/apk/res-auto" />
 
 </LinearLayout>

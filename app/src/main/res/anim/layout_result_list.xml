@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The rows of a new result list appear one after the other (60 ms apart; only the rows on screen are laid out). -->
+<layoutAnimation xmlns:android="http://schemas.android.com/apk/res/android"
+    android:animation="@anim/result_item_enter"
+    android:animationOrder="normal"
+    android:delay="0.25" />

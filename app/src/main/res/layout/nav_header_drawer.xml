@@ -2,39 +2,41 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/nav_header_height"
-    android:background="@color/bg_light"
-    android:gravity="bottom"
+    android:layout_height="wrap_content"
+    android:background="@color/surface_variant"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:theme="@style/ThemeOverlay.AppCompat.Dark">
+    android:paddingStart="@dimen/space_16"
+    android:paddingTop="@dimen/space_24"
+    android:paddingEnd="@dimen/space_16"
+    android:paddingBottom="@dimen/space_16">
 
-    <ImageView android:contentDescription="@null"
-        android:id="@+id/imageView"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_gravity="center"
-        app:srcCompat="@drawable/logo" />
+    <!-- The official logo, only scaled (never cropped or redrawn), on a white tile for dark mode. -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        app:cardBackgroundColor="@color/colorWhiteOver"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/divider_soft"
+        app:strokeWidth="1dp">
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/cd_logo"
+            android:scaleType="fitCenter"
+            android:src="@drawable/brand_logo" />
+
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
+        android:id="@+id/txt_version"
+        style="@style/TextAppearance.MyKamus.Caption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="3dp"
-        android:paddingLeft="7dp"
-        android:paddingRight="7dp"
-        android:background="@drawable/radius_blue"
-        android:layout_gravity="center"
-        android:text="@string/app_version"
-        android:textColor="@color/colorWhiteOver"
-        android:textSize="11sp"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body1" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="5dp"
-        android:layout_marginTop="15dp"
-        android:background="@color/divider_soft"
-        />
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/app_version_detail" />
 
 </LinearLayout>

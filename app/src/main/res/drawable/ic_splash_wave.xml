@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two soft blue waves for the bottom of the splash screen (decorative; drawn once, never animated). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="100dp"
+    android:viewportWidth="360"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="@color/wave_a"
+        android:pathData="M0,70 C70,20 130,110 210,78 C265,56 315,26 360,44 L360,180 L0,180 Z" />
+    <path
+        android:fillColor="@color/wave_b"
+        android:pathData="M0,112 C80,82 150,140 240,108 C290,90 330,78 360,86 L360,180 L0,180 Z" />
+</vector>

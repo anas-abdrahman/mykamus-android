@@ -22,6 +22,7 @@ import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -113,10 +114,12 @@ class SearchScreenSmokeTest {
     }
 
     private fun showPage(title: String) {
-        onView(allOf(withText(equalToIgnoringCase(title)), isDisplayed())).perform(click())
+        // the label in the language selector (the word also appears on the start page, as a label and on recent searches)
+        val tab = allOf(withText(equalToIgnoringCase(title)), isDescendantOfA(withId(R.id.tabs)), isDisplayed())
+        onView(tab).perform(click())
 
         // The pager settles after the tap; searching before that would search (and then be reset by) the old page.
-        eventually { onView(allOf(withText(equalToIgnoringCase(title)), isDisplayed(), isSelected())).check(matches(isDisplayed())) }
+        eventually { onView(allOf(tab, isSelected())).check(matches(isDisplayed())) }
         Thread.sleep(500)
     }
 
@@ -128,7 +131,10 @@ class SearchScreenSmokeTest {
         onView(withId(R.id.search_bar_text)).perform(click(), replaceText(query))
         onView(withId(R.id.search_bar_text)).perform(pressKey(KeyEvent.KEYCODE_ENTER))
 
-        assertTrue("the search key started no search for '$query'", searchStarted(10_000))
+        val started = searchStarted(10_000)
+        // a picture of what was on screen when nothing started (pulled from the device by hand)
+        if (!started) screenshot("_nosearch")
+        assertTrue("the search key started no search for '$query'", started)
         onView(withId(R.id.search_bar_text)).perform(closeSoftKeyboard())
     }
 

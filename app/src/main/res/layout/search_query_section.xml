@@ -1,18 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<!--
+    The search field: a rounded outlined card with the search icon at the start, the text, and the clear button at the
+    end. MaterialCardView extends CardView, which is the type the vendored FloatingSearchView expects.
+-->
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/search_query_section"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="@dimen/search_field_height"
     android:clickable="true"
-    card_view:cardElevation="0dp"
-    card_view:cardCornerRadius="@dimen/search_view_corner_radius"
-    android:focusable="true">
+    android:focusable="true"
+    app:cardBackgroundColor="@color/surface_card"
+    app:cardCornerRadius="@dimen/search_view_corner_radius"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/md_outline_variant"
+    app:strokeWidth="1dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_gravity="center"
         android:orientation="horizontal">
 
@@ -23,23 +30,26 @@
             android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/search_bar_left_icon_left_margin">
 
-            <ImageView android:contentDescription="@string/cd_menu"
+            <ImageView
                 android:id="@+id/left_action"
                 android:layout_width="@dimen/square_button_size"
                 android:layout_height="@dimen/square_button_size"
                 android:alpha="1"
                 android:background="@drawable/oval_btn_selector"
                 android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/search_results_title"
                 android:padding="@dimen/square_button_padding"
-                android:src="@drawable/ic_arrow_back_black_24dp"/>
+                android:src="@drawable/ic_arrow_back_black_24dp" />
 
             <ProgressBar
                 android:id="@+id/search_bar_search_progress"
                 android:layout_width="@dimen/square_button_size"
                 android:layout_height="@dimen/square_button_size"
                 android:clickable="false"
+                android:indeterminateTint="@color/icon_accent"
                 android:padding="@dimen/square_button_padding"
-                android:visibility="gone"/>
+                android:visibility="gone" />
         </FrameLayout>
 
         <FrameLayout
@@ -57,20 +67,25 @@
                 android:alpha="1"
                 android:background="@color/transparent"
                 android:ellipsize="end"
-                android:hint="@string/label_ar"
                 android:gravity="center"
+                android:hint="@string/label_ar"
                 android:imeOptions="actionSearch"
                 android:inputType="textNoSuggestions"
-                android:maxLines="1"
-                android:textColorHint="@color/hint_color"
-                android:textColor="@color/text_primary"
                 android:longClickable="false"
+                android:maxLines="1"
+                android:includeFontPadding="true"
                 android:minHeight="@dimen/square_button_size"
-                android:textSize="14sp"/>
+                android:paddingStart="@dimen/search_input_inset_start"
+                android:paddingTop="@dimen/space_6"
+                android:paddingEnd="@dimen/search_input_inset_end"
+                android:paddingBottom="@dimen/space_6"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="16sp" />
 
         </FrameLayout>
 
-        <ImageView android:contentDescription="@string/cd_clear_search"
+        <ImageView
             android:id="@+id/clear_btn"
             android:layout_width="@dimen/square_button_size"
             android:layout_height="@dimen/square_button_size"
@@ -79,7 +94,9 @@
             android:alpha="1"
             android:background="@drawable/oval_btn_selector"
             android:clickable="true"
-            android:padding="@dimen/square_button_padding"/>
+            android:focusable="true"
+            android:contentDescription="@string/cd_clear_search"
+            android:padding="@dimen/square_button_padding" />
 
         <com.mynasmah.mykamus.utils.searchView.util.view.MenuView
             android:id="@+id/menu_view"
@@ -88,8 +105,8 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:layout_marginEnd="@dimen/search_bar_right_icon_right_margin"
-            android:orientation="horizontal"/>
+            android:orientation="horizontal" />
 
     </RelativeLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <group android:checkableBehavior="single">
+    <group android:checkableBehavior="none">
         <item
             android:id="@+id/nav_fav"
-            android:icon="@drawable/ic_bookmark"
+            android:icon="@drawable/ic_ui_favorite"
             android:title="@string/bookmarks" />
         <item
             android:id="@+id/nav_history"
-            android:icon="@drawable/ic_history"
+            android:icon="@drawable/ic_ui_history"
             android:title="@string/history" />
+        <item
+            android:id="@+id/nav_discover"
+            android:icon="@drawable/ic_ui_shuffle"
+            android:title="@string/home_discover_title" />
+        <item
+            android:id="@+id/nav_offline"
+            android:icon="@drawable/ic_ui_download"
+            android:title="@string/settings_offline" />
     </group>
 
     <item android:title="@string/more">
         <menu>
             <item
                 android:id="@+id/nav_web"
-                android:icon="@drawable/ic_web"
+                android:icon="@drawable/ic_ui_open_in_new"
                 android:title="@string/mykamus_web" />
             <item
                 android:id="@+id/nav_setting"
-                android:icon="@drawable/ic_settings"
+                android:icon="@drawable/ic_ui_apps"
                 android:title="@string/settings" />
             <item
                 android:id="@+id/nav_about"
-                android:icon="@drawable/ic_info"
+                android:icon="@drawable/ic_ui_info"
                 android:title="@string/about" />
             <item
                 android:id="@+id/nav_exit"
-                android:icon="@drawable/ic_exit"
+                android:icon="@drawable/ic_ui_exit"
                 android:title="@string/exit" />
         </menu>
     </item>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The placeholder of one result row (see SkeletonLayout). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.MyKamus.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_16">
+
+        <View
+            android:layout_width="180dp"
+            android:layout_height="22dp"
+            android:background="@drawable/bg_skeleton_bar" />
+
+        <View
+            android:layout_width="60dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="@dimen/space_16"
+            android:background="@drawable/bg_skeleton_bar" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_marginTop="@dimen/space_8"
+            android:layout_marginEnd="@dimen/space_32"
+            android:background="@drawable/bg_skeleton_bar" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_marginTop="@dimen/space_8"
+            android:layout_marginEnd="64dp"
+            android:background="@drawable/bg_skeleton_bar" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

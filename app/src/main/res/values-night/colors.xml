@@ -3,44 +3,63 @@
 <resources>
 
     <!-- Semantic colors -->
-    <color name="surface_card">#1E252C</color>
-    <color name="surface_variant">#262F37</color>
-    <color name="bg_light">#14191E</color>
-    <color name="bg_mid">#1A2128</color>
-    <color name="divider_soft">#2A343D</color>
-    <color name="header_blue">#0B5BB8</color>
-    <color name="header_blue_dark">#08478F</color>
-    <color name="on_header_muted">#C9D6E6</color>
-    <color name="text_primary">#DCE3EA</color>
-    <color name="text_secondary">#9AA6B1</color>
-    <color name="text_link">#79B6FF</color>
-    <color name="icon_default">#A5B0BA</color>
-    <color name="icon_accent">#79B6FF</color>
-    <color name="icon_on_surface">#E6EBF0</color>
-    <color name="shine_idle">#4A555F</color>
-    <color name="splash_bg">#14191E</color>
+    <color name="surface_card">#0B2748</color>
+    <color name="surface_variant">#103258</color>
+    <color name="surface_tint">#14406D</color>
+    <color name="bg_light">#06182F</color>
+    <color name="divider_soft">#234A78</color>
+    <color name="header_blue">#1265C8</color>
+    <color name="text_primary">#EAF3FF</color>
+    <color name="text_secondary">#A9C1DD</color>
+    <color name="text_brand">#9CCBF7</color>             <!-- the brand title: navy on light, light blue on dark -->
+    <color name="text_link">#6CB6F5</color>
+    <color name="icon_default">#A9C1DD</color>
+    <color name="icon_accent">#6CB6F5</color>
+    <color name="icon_on_surface">#EAF3FF</color>
+    <color name="favorite_on">#FF7A80</color>
+    <color name="splash_bg">#06182F</color>
+    <color name="state_success">#3FCFAB</color>
+    <color name="state_warning">#F5A623</color>
 
     <!-- Material 3 roles -->
-    <color name="md_primary">#A8C8FF</color>
-    <color name="md_on_primary">#00315F</color>
-    <color name="md_primary_container">#004789</color>
-    <color name="md_on_primary_container">#D6E3FF</color>
-    <color name="md_surface">#14191E</color>
-    <color name="md_on_surface">#E1E5EA</color>
-    <color name="md_surface_variant">#414850</color>
-    <color name="md_on_surface_variant">#C1C7D0</color>
-    <color name="md_outline">#8B919A</color>
+    <color name="md_primary">#7DB9F5</color>
+    <color name="md_on_primary">#062A55</color>
+    <color name="md_primary_container">#0F3D73</color>
+    <color name="md_on_primary_container">#D9EDFF</color>
+    <color name="md_secondary">#A9CCFA</color>
+    <color name="md_on_secondary">#062A55</color>
+    <color name="md_surface">#06182F</color>
+    <color name="md_on_surface">#EAF3FF</color>
+    <color name="md_surface_variant">#103258</color>
+    <color name="md_on_surface_variant">#A9C1DD</color>
+    <color name="md_outline">#5F7FA4</color>
+    <color name="md_outline_variant">#234A78</color>
+    <color name="md_error">#FF8A80</color>
+    <color name="md_on_error">#3B0A07</color>
 
     <!-- Search bar (vendored FloatingSearchView reads these by name) -->
-    <color name="background">#1E252C</color>
-    <color name="gray_active_icon">#A5B0BA</color>
-    <color name="dark_gray">#DCE3EA</color>
-    <color name="pressed_color">#2F3A44</color>
-    <color name="divider">#2A343D</color>
-    <color name="menu_icon_color">#A5B0BA</color>
-    <color name="left_action_icon">#A5B0BA</color>
-    <color name="clear_btn_color">#A5B0BA</color>
-    <color name="overflow_icon_color">#A5B0BA</color>
-    <color name="hint_color">#8793A0</color>
+    <color name="background">#0B2748</color>
+    <color name="gray_active_icon">#A9C1DD</color>
+    <color name="dark_gray">#EAF3FF</color>
+    <color name="pressed_color">#103258</color>
+    <color name="divider">#234A78</color>
+    <color name="menu_icon_color">#A9C1DD</color>
+    <color name="left_action_icon">#A9C1DD</color>
+    <color name="clear_btn_color">#A9C1DD</color>
+    <color name="overflow_icon_color">#A9C1DD</color>
+    <color name="hint_color">#A9C1DD</color>
 
+    <!-- Launcher icon background stays white: the logo's own corners are white -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+
+    <color name="on_hero">#FFFFFF</color>
+    <color name="wave_a">#2638A6E8</color>
+    <color name="wave_b">#331265C8</color>
+    <color name="skeleton_base">#123559</color>
+    <!-- the band of the word in a result card and the language pills in it: a soft blue of the brand's hue; the band of the word is a gradient from entry_band_start to entry_band_end -->
+    <color name="entry_tint">#164272</color>
+    <color name="entry_band_start">#1F5A9E</color>
+    <color name="entry_band_end">#123B68</color>
+    <!-- the part of a word that matches what was searched: a clear red, only the text colour changes -->
+    <color name="search_match">#FF8A80</color>
 </resources>

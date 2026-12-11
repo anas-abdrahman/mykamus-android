@@ -34,18 +34,24 @@ class DetailsViewModel @Inject constructor(
         english = savedStateHandle[Constants.EXTRA_ERTI_4]
     }
 
+    /** Whether the word is a favorite of the language it was opened from (the same word can be one in another language). */
     val isBookmarked: StateFlow<Boolean> = bookmarks.ids
-            .map { kamus.id in it }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, bookmarks.isBookmarked(kamus))
+            .map { kamus.id in it[language].orEmpty() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, bookmarks.isBookmarked(kamus, language))
 
     /** Applies the star the user just set and returns whether the word is now bookmarked. */
     fun setBookmarked(bookmarked: Boolean): Boolean {
-        bookmarks.set(kamus, bookmarked)
-        return bookmarks.isBookmarked(kamus)
+        bookmarks.set(kamus, language, bookmarked)
+        return bookmarks.isBookmarked(kamus, language)
     }
 
     /** Text size in sp of the word text; the Arabic line is drawn 4 larger. */
     val fontSize: StateFlow<Float> = savedStateHandle.getStateFlow(FONT_SIZE, DEFAULT_FONT_SIZE)
+
+    /** The text size chosen in Appearance, used when the screen is first opened (a rotation keeps the user's changes). */
+    fun setFontSize(sp: Float) {
+        savedStateHandle[FONT_SIZE] = sp.coerceIn(MIN_FONT_SIZE, MAX_FONT_SIZE)
+    }
 
     fun biggerFont() {
         savedStateHandle[FONT_SIZE] = (fontSize.value + 1f).coerceAtMost(MAX_FONT_SIZE)

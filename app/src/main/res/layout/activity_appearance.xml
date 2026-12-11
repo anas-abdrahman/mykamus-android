@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance: the theme (light, dark or the device's) and the text size, with a live preview. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_light"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/header"
+        layout="@layout/include_screen_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/space_16">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.MyKamus.SectionHeader"
+                android:text="@string/appearance_theme" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MyKamus.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_theme_light"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_contrast"
+                        app:rowTitle="@string/theme_light"
+                        app:rowTrailing="check" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="72dp"
+                        android:background="@color/divider_soft" />
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_theme_dark"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_contrast"
+                        app:rowTitle="@string/theme_dark"
+                        app:rowTrailing="check" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="72dp"
+                        android:background="@color/divider_soft" />
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_theme_system"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_contrast"
+                        app:rowTitle="@string/theme_system"
+                        app:rowTrailing="check" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Widget.MyKamus.SectionHeader"
+                android:text="@string/appearance_text_size" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MyKamus.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_size_small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_text_size"
+                        app:rowTitle="@string/text_size_small"
+                        app:rowTrailing="check" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="72dp"
+                        android:background="@color/divider_soft" />
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_size_medium"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_text_size"
+                        app:rowTitle="@string/text_size_medium"
+                        app:rowTrailing="check" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="72dp"
+                        android:background="@color/divider_soft" />
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_size_large"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_text_size"
+                        app:rowTitle="@string/text_size_large"
+                        app:rowTrailing="check" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="72dp"
+                        android:background="@color/divider_soft" />
+
+                    <com.mynasmah.mykamus.ui.widget.SettingsRow
+                        android:id="@+id/row_size_huge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_ui_text_size"
+                        app:rowTitle="@string/text_size_huge"
+                        app:rowTrailing="check" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                style="@style/Widget.MyKamus.SectionHeader"
+                android:text="@string/text_size_preview_label" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MyKamus.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_16">
+
+                    <TextView
+                        android:id="@+id/preview_arabic"
+                        style="@style/Widget.MyKamus.ArabicText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/text_size_preview_arabic" />
+
+                    <TextView
+                        android:id="@+id/preview_text"
+                        style="@style/TextAppearance.MyKamus.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_8"
+                        android:text="@string/text_size_preview_text" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

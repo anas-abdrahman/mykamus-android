@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The adaptive icon's foreground: the official logo, unchanged, scaled so that the whole artwork stays inside the safe
+    zone that every launcher mask (circle, squircle, square) leaves visible. Nothing is cropped or redrawn.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/brand_logo"
+    android:inset="23%" />
