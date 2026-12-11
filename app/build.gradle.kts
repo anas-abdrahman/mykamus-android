@@ -55,6 +55,10 @@ android {
             keyPassword = localProps.getProperty("signing.keyPassword")
         }
 
+    if (releaseSigning == null) {
+        logger.warn("WARNING: signing.storePassword is empty in local.properties, so the release build will be UNSIGNED. Do not upload it.")
+    }
+
     buildTypes {
         release {
             releaseSigning?.let { signingConfig = it }
