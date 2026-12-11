@@ -52,7 +52,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSelectedListener {
+class FragmentHome : Fragment(), DataSearch, HomeRequests, NavigationView.OnNavigationItemSelectedListener {
 
     private val viewModel: HomeViewModel by viewModels()
 
@@ -152,7 +152,7 @@ class FragmentHome : Fragment(), DataSearch, NavigationView.OnNavigationItemSele
      * What another screen can ask of the home screen through the intent of [MainActivity] (once: the request is removed
      * from the intent): put the cursor in the search field.
      */
-    fun handleRequests(intent: Intent?) {
+    override fun handleRequests(intent: Intent?) {
         if (intent == null) return
 
         if (intent.getBooleanExtra(Constants.EXTRA_FOCUS_SEARCH, false)) {

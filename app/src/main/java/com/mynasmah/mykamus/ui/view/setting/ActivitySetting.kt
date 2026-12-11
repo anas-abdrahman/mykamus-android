@@ -52,6 +52,14 @@ class ActivitySetting : AppCompatActivity() {
         binding.rowSuggestions.isToggled = preferences.getBoolean(Constants.SARAF_ENABLE, true)
         binding.rowSuggestions.onToggled { preferences.edit().putBoolean(Constants.SARAF_ENABLE, it).apply() }
 
+        // The preview of the Compose home screen. Applies at once: the main screen is restarted so the other one is shown.
+        binding.rowNewUi.isToggled = preferences.getBoolean(Constants.NEW_UI_ENABLED, false)
+        binding.rowNewUi.onToggled {
+            preferences.edit().putBoolean(Constants.NEW_UI_ENABLED, it).apply()
+            startActivity(Intent(this, com.mynasmah.mykamus.ui.view.activity.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        }
+
         // Required by law where ad consent is asked (EEA, UK, some US states); hidden elsewhere.
         binding.rowPrivacy.visibility = if (AdConsent.privacyOptionsRequired(this)) View.VISIBLE else View.GONE
         binding.rowPrivacy.setOnClickListener { AdConsent.showPrivacyOptions(this) }

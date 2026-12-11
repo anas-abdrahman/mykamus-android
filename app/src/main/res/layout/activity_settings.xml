@@ -89,6 +89,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
                 <com.mynasmah.mykamus.ui.widget.SettingsRow
                     android:id="@+id/row_suggestions"
                     android:layout_width="match_parent"
@@ -97,6 +102,23 @@
                     app:rowSummary="@string/settings_suggestions_sub"
                     app:rowTitle="@string/settings_suggestions"
                     app:rowTrailing="toggle" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="72dp"
+                    android:background="@color/divider_soft" />
+
+                <com.mynasmah.mykamus.ui.widget.SettingsRow
+                    android:id="@+id/row_new_ui"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_ui_apps"
+                    app:rowSummary="@string/settings_new_ui_sub"
+                    app:rowTitle="@string/settings_new_ui"
+                    app:rowTrailing="toggle" />
+
+                </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 

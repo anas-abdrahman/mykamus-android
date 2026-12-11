@@ -14,7 +14,9 @@ import com.mynasmah.mykamus.data.OfflinePack
 import com.mynasmah.mykamus.ui.Motion
 import androidx.navigation.fragment.NavHostFragment
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.ui.view.home.FragmentHome
+import androidx.preference.PreferenceManager
+import com.mynasmah.mykamus.ui.view.home.HomeRequests
+import com.mynasmah.mykamus.utils.Constants
 import com.mynasmah.mykamus.utils.AdConsent
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_main)
         limitContentWidth()
+        chooseHomeScreen()
 
         showBrandSplash(savedInstanceState)
 
@@ -46,6 +49,19 @@ class MainActivity : AppCompatActivity() {
 
         // Replaces onBackPressed(), which is not called when predictive back is on (target SDK 36).
         onBackPressedDispatcher.addCallback(this) { confirmExit() }
+    }
+
+    /**
+     * The home screen is the View one, or the Compose one of the redesign when the preview switch in Settings is on. The graph
+     * is set here (not in the layout) because its start destination depends on that switch.
+     */
+    private fun chooseHomeScreen() {
+        val host = supportFragmentManager.findFragmentById(R.id.nav_host_kamus) as NavHostFragment
+        val controller = host.navController
+        val graph = controller.navInflater.inflate(R.navigation.nav_kamus)
+        val preview = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(Constants.NEW_UI_ENABLED, false)
+        graph.setStartDestination(if (preview) R.id.fragmentHomeCompose else R.id.fragmentMain)
+        controller.setGraph(graph, null)
     }
 
     private var splashTicker: Runnable? = null
@@ -134,7 +150,7 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
 
         val host = supportFragmentManager.findFragmentById(R.id.nav_host_kamus) as? NavHostFragment
-        (host?.childFragmentManager?.primaryNavigationFragment as? FragmentHome)?.handleRequests(intent)
+        (host?.childFragmentManager?.primaryNavigationFragment as? HomeRequests)?.handleRequests(intent)
     }
 
     fun confirmExit() {

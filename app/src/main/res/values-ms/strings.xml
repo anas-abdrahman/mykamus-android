@@ -140,4 +140,17 @@
     <string name="home_discover_another">Perkataan lain</string>
     <string name="discover_open">Lihat butiran</string>
     <string name="discover_nothing">Belum ada perkataan untuk dipaparkan.</string>
+
+    <!-- Reka bentuk baharu (skrin utama Compose) -->
+    <string name="settings_new_ui">Reka bentuk baharu (pratonton)</string>
+    <string name="settings_new_ui_sub">Cuba skrin utama baharu dengan carian suara dan sebutan</string>
+    <string name="voice_search">Cari dengan suara</string>
+    <string name="voice_prompt">Sebut satu perkataan</string>
+    <string name="speak_word">Sebut</string>
+    <string name="speak_unavailable">Tiada suara untuk bahasa ini dipasang pada peranti ini</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_language_selector">Bahasa</string>
+    <string name="cd_remove_favorite">Buang daripada kegemaran</string>
+    <string name="home_word_of_the_day">Perkataan hari ini</string>
+    <string name="home_shortcuts">Pintasan</string>
 </resources>

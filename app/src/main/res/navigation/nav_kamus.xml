@@ -21,6 +21,11 @@
             app:destination="@id/activityDetails"   />
     </fragment>
 
+    <fragment
+        android:id="@+id/fragmentHomeCompose"
+        android:name="com.mynasmah.mykamus.ui.home.FragmentHomeCompose"
+        android:label="fragment_home_compose" />
+
     <activity
         android:id="@+id/activityBookmarks"
         android:name="com.mynasmah.mykamus.ui.view.activity.ActivityBookmarks"

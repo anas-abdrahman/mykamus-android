@@ -186,4 +186,17 @@
     <string name="home_discover_another">Another word</string>
     <string name="discover_open">View details</string>
     <string name="discover_nothing">There is no word to show yet.</string>
+
+    <!-- New design (Compose home screen) -->
+    <string name="settings_new_ui">New design (preview)</string>
+    <string name="settings_new_ui_sub">Try the redesigned home screen with voice search and pronunciation</string>
+    <string name="voice_search">Search by voice</string>
+    <string name="voice_prompt">Say a word</string>
+    <string name="speak_word">Pronounce</string>
+    <string name="speak_unavailable">No voice for this language is installed on this device</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_language_selector">Language</string>
+    <string name="cd_remove_favorite">Remove from favorites</string>
+    <string name="home_word_of_the_day">Word of the day</string>
+    <string name="home_shortcuts">Shortcuts</string>
 </resources>
