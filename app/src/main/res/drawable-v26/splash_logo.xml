@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Android 12+ (and androidx below it) crops the splash icon to a circle. The inset only SCALES the official logo down
-    (it is never cropped or redrawn) so that the whole artwork stays inside that circle. A percentage inset needs
-    API 26+: Android 7.0 cannot load it in a theme (see drawable/splash_logo.xml).
+    Android 12+ (and androidx below it) crops the splash icon to a circle. brand_tile is the official logo cut to its own rounded
+    square with transparent corners (no white square around it, which looked harsh on the dark splash). The inset only SCALES it down
+    so the whole tile stays inside the circle. A percentage inset needs API 26+: Android 7.0 cannot load it in a theme (see
+    drawable/splash_logo.xml).
 -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/brand_logo"
+    android:drawable="@drawable/brand_tile"
     android:inset="24%" />
