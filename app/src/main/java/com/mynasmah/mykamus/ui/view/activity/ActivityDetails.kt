@@ -7,7 +7,22 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.preference.PreferenceManager
+import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
+import com.mynasmah.mykamus.ui.details.DetailsActions
+import com.mynasmah.mykamus.ui.details.DetailsScreen
+import com.mynasmah.mykamus.ui.details.DetailsUiState
+import com.mynasmah.mykamus.voice.Pronouncer
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
@@ -38,6 +53,12 @@ class ActivityDetails : AppCompatActivity() {
 
         setupEdgeToEdge(darkHeader = false)
         super.onCreate(savedInstanceState)
+
+        // The redesign's details screen (Settings > New design). The View screen below stays the default.
+        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean(Constants.NEW_UI_ENABLED, false)) {
+            showComposeDetails(savedInstanceState)
+            return
+        }
 
         binding = ActivityDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -128,6 +149,50 @@ class ActivityDetails : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** The Compose details screen: the same view model, and the same copy, share, favorite and text size behaviour. */
+    private fun showComposeDetails(savedInstanceState: Bundle?) {
+
+        if (savedInstanceState == null) viewModel.setFontSize(FontPrefs.baseSp(this))
+
+        val pronouncer = Pronouncer(this, this) { Toast.makeText(this, R.string.speak_unavailable, Toast.LENGTH_LONG).show() }
+        val kamus = viewModel.kamus
+
+        val actions = DetailsActions(
+                onBack = { finish() },
+                onBookmark = { viewModel.setBookmarked(it) },
+                onShare = { Constants.shareText(this, viewModel.language, kamus.arab_1.orEmpty(), kamus.arab_2.orEmpty(), kamus.melayu.orEmpty(), kamus.english.orEmpty()) },
+                onBigger = viewModel::biggerFont,
+                onSmaller = viewModel::smallerFont,
+                onSpeak = { text, language -> pronouncer.speak(text, language.text) },
+                onCopy = { text ->
+                    (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("mykamus", text))
+                },
+        )
+
+        val compose = ComposeView(this).apply {
+            setContent {
+                MyKamusTheme {
+                    val bookmarked by viewModel.isBookmarked.collectAsStateWithLifecycle()
+                    val size by viewModel.fontSize.collectAsStateWithLifecycle()
+                    DetailsScreen(
+                            ui = DetailsUiState(kamus, bookmarked, textScale = size / DetailsViewModel.DEFAULT_FONT_SIZE),
+                            actions = actions,
+                            bottomBar = {
+                                AndroidView(
+                                        factory = { ctx -> FrameLayout(ctx).also { it.loadAdaptiveBanner(this@ActivityDetails, getString(R.string.app_ads_details)) } },
+                                        modifier = Modifier.fillMaxWidth(),
+                                )
+                            },
+                    )
+                }
+            }
+        }
+        setContentView(compose)
+        limitContentWidth()
+        // The header is dark blue: light status bar icons.
+        WindowCompat.getInsetsController(window, compose).isAppearanceLightStatusBars = false
     }
 
     private val restoreCopyIcon = HashMap<TextView, Runnable>()

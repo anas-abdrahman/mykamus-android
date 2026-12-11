@@ -49,7 +49,7 @@ fun languageLabel(language: LANGUAGE): String = stringResource(
     }
 )
 
-private fun TextStyle.scaled(scale: Float): TextStyle = copy(
+internal fun TextStyle.scaled(scale: Float): TextStyle = copy(
     fontSize = if (fontSize == TextUnit.Unspecified) fontSize else fontSize * scale,
     lineHeight = if (lineHeight == TextUnit.Unspecified) lineHeight else lineHeight * scale,
 )
