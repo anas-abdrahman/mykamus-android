@@ -125,6 +125,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.unit.dp
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.ui.designsystem.Motion
@@ -434,10 +435,25 @@ private fun HomeTopBar(onMenu: () -> Unit, onSettings: () -> Unit) {
         IconButton(onClick = onMenu) {
             Icon(painterResource(R.drawable.ic_ui_menu), stringResource(R.string.cd_menu), tint = scheme.onSurface)
         }
+        val pop = remember { androidx.compose.animation.core.Animatable(1f) }
+        LaunchedEffect(SplashHandoff.landings) {
+            if (SplashHandoff.landings > 0) {
+                pop.animateTo(1.4f, androidx.compose.animation.core.tween(110))
+                pop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.3f, stiffness = 350f))
+            }
+        }
         androidx.compose.foundation.Image(
             painterResource(R.drawable.brand_logo),
             contentDescription = null,
-            modifier = Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)),
+            modifier = Modifier
+                .size(24.dp)
+                .onGloballyPositioned { SplashHandoff.logoBounds = it.boundsInWindow() }
+                .graphicsLayer {
+                    alpha = if (SplashHandoff.hideLogo) 0f else 1f
+                    scaleX = pop.value
+                    scaleY = pop.value
+                }
+                .clip(RoundedCornerShape(7.dp)),
         )
         Text(
             stringResource(R.string.app_name),
@@ -481,7 +497,7 @@ private fun SearchField(ui: HomeUiState, actions: HomeActions, modifier: Modifie
             unfocusedBorderColor = Color.Transparent,
         ),
         textStyle = MaterialTheme.typography.bodyLarge.merge(
-            TextStyle(textDirection = if (arabic) TextDirection.Rtl else TextDirection.Ltr)
+            TextStyle(textDirection = if (arabic) TextDirection.Rtl else TextDirection.Ltr, textAlign = TextAlign.Center)
         ),
         placeholder = {
             // The hint fades out and the next one fades in when the language changes.
@@ -490,7 +506,22 @@ private fun SearchField(ui: HomeUiState, actions: HomeActions, modifier: Modifie
             }
         },
         leadingIcon = {
-            Icon(painterResource(R.drawable.ic_ui_search), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            // As wide as the trailing buttons (clear and voice, 48 dp each), so the text sits in the true middle of the field.
+            val trailing = (if (ui.query.isNotEmpty()) 1 else 0) + (if (ui.voiceAvailable) 1 else 0)
+            val width by androidx.compose.animation.core.animateDpAsState(
+                (48 * trailing).coerceAtLeast(36).dp,
+                tween(Motion.Short),
+                label = "searchLead",
+            )
+            Box(Modifier.width(width)) {
+                Icon(
+                    painterResource(R.drawable.ic_ui_search),
+                    null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The buttons on the right are 48 dp touch targets with the icon in the middle: give this icon the same margin.
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
+                )
+            }
         },
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {

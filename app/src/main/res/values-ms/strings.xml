@@ -176,4 +176,8 @@
     <string name="settings_rate_sub">Tinggalkan ulasan di kedai aplikasi</string>
     <string name="settings_contact">Hantar maklum balas</string>
     <string name="settings_contact_sub">Laporkan kesilapan atau cadangkan perkataan</string>
+    <string name="details_save">Simpan</string>
+    <string name="details_saved">Disimpan</string>
+    <string name="settings_voice">Carian suara</string>
+    <string name="settings_voice_sub">Tunjukkan mikrofon dalam kotak carian</string>
 </resources>

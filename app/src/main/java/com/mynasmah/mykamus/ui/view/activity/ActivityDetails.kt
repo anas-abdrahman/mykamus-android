@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
 import com.mynasmah.mykamus.ui.details.DetailsActions
@@ -82,8 +81,6 @@ class ActivityDetails : AppCompatActivity() {
         }
         setContentView(compose)
         limitContentWidth()
-        // The header is dark blue: light status bar icons.
-        WindowCompat.getInsetsController(window, compose).isAppearanceLightStatusBars = false
     }
 
     companion object {

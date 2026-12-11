@@ -164,7 +164,14 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
 
         val language = LANGUAGE.entries.firstOrNull { it.text == languageText } ?: LANGUAGE.ARAB
         val context = requireContext()
-        val voice = remember { voiceAvailable() }
+        val voiceCapable = remember { voiceAvailable() }
+        // The microphone is opt-in (Settings > Search); read again when coming back from Settings.
+        val prefs = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
+        var voiceOn by remember { androidx.compose.runtime.mutableStateOf(prefs.getBoolean(Constants.PREF_VOICE_SEARCH, false)) }
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+            voiceOn = prefs.getBoolean(Constants.PREF_VOICE_SEARCH, false)
+        }
+        val voice = voiceCapable && voiceOn
         val scale = remember { FontPrefs.baseSp(context) / FontPrefs.MEDIUM }
 
         val ui = HomeUiState(

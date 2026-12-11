@@ -225,4 +225,8 @@
     <string name="settings_rate_sub">Leave a review on the store</string>
     <string name="settings_contact">Send feedback</string>
     <string name="settings_contact_sub">Report a mistake or suggest a word</string>
+    <string name="details_save">Save</string>
+    <string name="details_saved">Saved</string>
+    <string name="settings_voice">Voice search</string>
+    <string name="settings_voice_sub">Show the microphone in the search box</string>
 </resources>

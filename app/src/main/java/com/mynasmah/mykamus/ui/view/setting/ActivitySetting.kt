@@ -66,6 +66,7 @@ class ActivitySetting : AppCompatActivity() {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(this)
         var sarf by mutableStateOf(preferences.getBoolean(Constants.SARAF_ENABLE, true))
+        var voice by mutableStateOf(preferences.getBoolean(Constants.PREF_VOICE_SEARCH, false))
 
         val actions = SettingsActions(
                 onBack = { finish() },
@@ -73,6 +74,7 @@ class ActivitySetting : AppCompatActivity() {
                 onAppearance = { startActivity(Intent(this, ActivityAppearance::class.java)) },
                 onOffline = { startActivity(Intent(this, ActivityOfflinePack::class.java)) },
                 onSarf = { sarf = it; preferences.edit().putBoolean(Constants.SARAF_ENABLE, it).apply() },
+                onVoice = { voice = it; preferences.edit().putBoolean(Constants.PREF_VOICE_SEARCH, it).apply() },
                 onFavorites = { startActivity(Intent(this, ActivityBookmarks::class.java)) },
                 onHistory = { startActivity(Intent(this, ActivityHistory::class.java)) },
                 onShare = { shareApp() },
@@ -89,6 +91,7 @@ class ActivitySetting : AppCompatActivity() {
                     SettingsUiState(
                             languageName = summaries.first, appearanceSummary = summaries.second,
                             sarfEnabled = sarf,
+                            voiceEnabled = voice,
                             privacyVisible = AdConsent.privacyOptionsRequired(this),
                             versionDetail = getString(R.string.app_version_detail),
                     ),

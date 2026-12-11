@@ -120,6 +120,7 @@ data class SettingsUiState(
     val languageName: String,
     val appearanceSummary: String,
     val sarfEnabled: Boolean,
+    val voiceEnabled: Boolean,
     val privacyVisible: Boolean,
     val versionDetail: String,
 )
@@ -130,6 +131,7 @@ class SettingsActions(
     val onAppearance: () -> Unit,
     val onOffline: () -> Unit,
     val onSarf: (Boolean) -> Unit,
+    val onVoice: (Boolean) -> Unit,
     val onFavorites: () -> Unit,
     val onHistory: () -> Unit,
     val onShare: () -> Unit,
@@ -158,6 +160,11 @@ fun SettingsScreen(ui: SettingsUiState, actions: SettingsActions) {
                 SettingsItem(
                     stringResource(R.string.settings_suggestions), icon = R.drawable.ic_ui_search,
                     summary = stringResource(R.string.settings_suggestions_sub), trailing = Trailing.Toggle(ui.sarfEnabled, actions.onSarf),
+                )
+                SettingsDivider()
+                SettingsItem(
+                    stringResource(R.string.settings_voice), icon = R.drawable.ic_ui_mic,
+                    summary = stringResource(R.string.settings_voice_sub), trailing = Trailing.Toggle(ui.voiceEnabled, actions.onVoice),
                 )
             }
             SettingsGroup(stringResource(R.string.settings_section_library)) {

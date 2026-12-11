@@ -97,6 +97,7 @@ class MainActivity : AppCompatActivity() {
 
         overlay.visibility = View.VISIBLE
         overlay.alpha = 1f
+        com.mynasmah.mykamus.ui.home.SplashHandoff.hideLogo = true
 
         // Everything counts from the first frame the intro is DRAWN, not from onCreate: on a cold start that frame can come
         // seconds later (the system splash is on screen until then).
@@ -163,35 +164,67 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** The way out: the logo flies to its place in the new home screen's top bar while everything else fades and the background melts away. */
+    /**
+     * The way out: the big logo swoops along a curve to the exact place of the small logo in the home top bar (measured, not guessed),
+     * tilting a little on the way, while everything else fades and the background melts away. It lands with a pop of the real logo.
+     */
     private fun finishBrandSplash(overlay: View, bg: View, logo: View, others: List<View>) {
 
         splashLoops.forEach { it.cancel() }
         splashLoops.clear()
 
         val density = resources.displayMetrics.density
-        val done = { overlay.visibility = View.GONE }
+        val handoff = com.mynasmah.mykamus.ui.home.SplashHandoff
+        val done = {
+            handoff.hideLogo = false
+            overlay.visibility = View.GONE
+        }
 
         others.forEach { it.animate().cancel(); it.animate().alpha(0f).setStartDelay(0).setDuration(220).start() }
 
         val at = IntArray(2)
         logo.getLocationOnScreen(at)
+        val origin = IntArray(2)
+        overlay.getLocationOnScreen(origin)
         val statusBar = androidx.core.view.ViewCompat.getRootWindowInsets(overlay)
                 ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
-        // Where the small logo of the home top bar is: 68 dp from the left, half a 48 dp bar below the status bar.
-        val targetX = 68f * density
-        val targetY = statusBar + 24f * density
+
+        // The real logo of the top bar, when the home screen has reported it; a close guess otherwise.
+        val bounds = handoff.logoBounds
+        val targetX = if (bounds != null) origin[0] + bounds.center.x else 68f * density
+        val targetY = if (bounds != null) origin[1] + bounds.center.y else statusBar + 24f * density
+        val targetSize = if (bounds != null) bounds.width else 24f * density
+
         val dx = targetX - (at[0] + logo.width / 2f)
         val dy = targetY - (at[1] + logo.height / 2f)
-        val scale = 24f * density / logo.width
+        val endScale = targetSize / logo.width
 
-        bg.animate().alpha(0f).setStartDelay(120).setDuration(520).start()
+        bg.animate().alpha(0f).setStartDelay(160).setDuration(620).start()
         logo.animate().cancel()
-        logo.animate().translationX(dx).translationY(dy).scaleX(scale).scaleY(scale).rotation(0f)
-                .setStartDelay(0).setDuration(560).setInterpolator(AccelerateDecelerateInterpolator())
-                .withEndAction {
-                    logo.animate().alpha(0f).setDuration(140).withEndAction(done).start()
-                }.start()
+        // Up first, then across: a quadratic curve whose control point is straight above the start.
+        val startScale = logo.scaleX
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 760
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { a ->
+                val t = a.animatedValue as Float
+                val u = 1f - t
+                logo.translationX = 2f * u * t * 0f + t * t * dx
+                logo.translationY = 2f * u * t * dy + t * t * dy
+                val s = startScale + (endScale - startScale) * t
+                logo.scaleX = s
+                logo.scaleY = s
+                logo.rotation = -16f * kotlin.math.sin(Math.PI * t).toFloat()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    handoff.hideLogo = false
+                    handoff.landings += 1
+                    logo.animate().alpha(0f).setDuration(120).withEndAction(done).start()
+                }
+            })
+            start()
+        }
     }
 
     override fun onDestroy() {
