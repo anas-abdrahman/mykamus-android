@@ -1,0 +1,50 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "gradle: assembleDebug",
+            "type": "shell",
+            "command": "./gradlew :app:assembleDebug",
+            "group": "build",
+            "problemMatcher": ["$gradle"]
+        },
+        {
+            "label": "gradle: installDebug",
+            "type": "shell",
+            "command": "./gradlew :app:installDebug",
+            "group": "build",
+            "problemMatcher": ["$gradle"]
+        },
+        {
+            // -d = the one phone connected by USB; the debug build is installed on every connected device by Gradle.
+            "label": "Run on phone (USB)",
+            "type": "shell",
+            "command": "./gradlew :app:installDebug && adb -d shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.mynasmah.mykamus/.ui.view.intro.ActivtitySplashscreen",
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": ["$gradle"]
+        },
+        {
+            // -e = the one emulator that is running.
+            "label": "Run on emulator",
+            "type": "shell",
+            "command": "./gradlew :app:installDebug && adb -e shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.mynasmah.mykamus/.ui.view.intro.ActivtitySplashscreen",
+            "group": "test",
+            "problemMatcher": ["$gradle"]
+        },
+        {
+            // The debug build can switch ads off: no banner covers the screen while you test the layout.
+            "label": "Run on phone (USB), no ads",
+            "type": "shell",
+            "command": "./gradlew :app:installDebug && adb -d shell am start --es consent_debug no_ads -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.mynasmah.mykamus/.ui.view.intro.ActivtitySplashscreen",
+            "group": "test",
+            "problemMatcher": ["$gradle"]
+        },
+        {
+            "label": "Logcat (the app only)",
+            "type": "shell",
+            "command": "adb logcat --pid=$(adb shell pidof com.mynasmah.mykamus)",
+            "isBackground": true,
+            "problemMatcher": []
+        }
+    ]
+}

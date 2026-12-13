@@ -1,0 +1,28 @@
+{
+    // Debugging MyKamus in VS Code needs the "Android" extension by Adelphes (adelphes.android-dev-ext).
+    // Without a debugger, use the tasks instead: Terminal > Run Task > "Run on phone (USB)" or "Run on emulator".
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Android: build, install and debug",
+            "type": "android",
+            "request": "launch",
+            "appSrcRoot": "${workspaceFolder}/app/src/main",
+            "apkFile": "${workspaceFolder}/app/build/outputs/apk/debug/app-debug.apk",
+            "adbSocket": "localhost:5037",
+            "autoStartADB": true,
+            "staleBuild": "warn",
+            "launchActivity": "com.mynasmah.mykamus.ui.view.intro.ActivtitySplashscreen",
+            "preLaunchTask": "gradle: assembleDebug"
+        },
+        {
+            "name": "Android: attach to the running app",
+            "type": "android",
+            "request": "attach",
+            "appSrcRoot": "${workspaceFolder}/app/src/main",
+            "adbSocket": "localhost:5037",
+            "autoStartADB": true,
+            "processId": "${command:PickAndroidProcess}"
+        }
+    ]
+}
