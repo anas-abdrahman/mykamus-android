@@ -51,10 +51,12 @@
     <string name="about_developer">Developer:</string>
     <string name="about_developer_name" translatable="false">anas abdrahman</string>
     <string name="no_result_found">No result found</string>
-    <string name="intro_text_1" translatable="false">Mykamus Adalah App Perkamusan Dwibahasa Yang Dibangunkan Khusus Untuk Memudahkan Pengguna Yang Sentiasa Merujuk Kepada Kamus Buku Sebagai Bahan Rujukan Bahasa</string>
-    <string name="intro_text_2" translatable="false">Format Kandungan MyKamus App Sangat Mudah Di Mana Penjelasan Makna Perkataan Dipaparkan Dalam Format Yang Menarik Dan Senang Untuk Dibaca.</string>
-    <string name="intro_text_3" translatable="false">"Kini Dengan MyKamus Pengguna Memperoleh Cara Lebih Mudah Dan Pantas Untuk Mencari Makna Perkataan Dalam Tempoh 2 Saat. "</string>
-    <string name="intro_text_4" translatable="false">Terima Kasih Kerana Menggunakan Mykamus, Semoga Memberi Manfaat..</string>
+    <string name="intro_title_1">Welcome to MyKamus</string>
+    <string name="intro_text_1">Arabic, Malay and English in one dictionary, with more than 79,000 entries.</string>
+    <string name="intro_title_2">Search your way</string>
+    <string name="intro_text_2">Type in any of the three languages. Arabic works with or without harakat.</string>
+    <string name="intro_title_3">Keep your words</string>
+    <string name="intro_text_3">Save favourites and find past searches again in History.</string>
 
     <string name="bookmark_added">Added to favorites</string>
     <string name="bookmark_removed">Removed from favorites</string>
@@ -202,7 +204,7 @@
 
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
-    <string name="intro_done">Done</string>
+    <string name="intro_done">Get started</string>
     <string name="home_card_history_sub">Recent searches</string>
     <string name="home_card_offline_sub">Dictionary status</string>
     <string name="home_card_settings_sub">Preferences</string>

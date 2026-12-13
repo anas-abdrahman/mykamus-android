@@ -21,7 +21,7 @@ android {
         minSdk = 24
         targetSdk = 36
         // Raise versionCode above whatever is already on Play Console before uploading.
-        versionCode = 70
+        versionCode = 72
         versionName = "7.0"
 
         // One source of truth for the version text shown in the drawer, About and Settings.
