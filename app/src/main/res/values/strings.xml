@@ -173,6 +173,8 @@
     <string name="exit_title">Exit MyKamus?</string>
     <string name="exit_message">Are you sure you want to exit?</string>
 
+    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_privacy_url" translatable="false">https://mykamus.mynasmah.com/privacy</string>
     <string name="about_no_app">No app can open this link</string>
     <string name="home_greeting">Welcome!</string>
     <string name="home_greeting_sub">Search and learn words in three languages.</string>

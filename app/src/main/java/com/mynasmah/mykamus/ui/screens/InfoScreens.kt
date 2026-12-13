@@ -32,7 +32,7 @@ import com.mynasmah.mykamus.ui.designsystem.components.ScreenScaffold
 
 // ----------------------------------------------------------------------------------------------------------- About
 
-class AboutActions(val onBack: () -> Unit, val onWebsite: () -> Unit, val onEmail: () -> Unit)
+class AboutActions(val onBack: () -> Unit, val onWebsite: () -> Unit, val onEmail: () -> Unit, val onPrivacyPolicy: () -> Unit)
 
 @Composable
 fun AboutScreen(versionDetail: String, actions: AboutActions) {
@@ -69,6 +69,8 @@ fun AboutScreen(versionDetail: String, actions: AboutActions) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(Spacing.lg),
                 )
+                SettingsDivider()
+                SettingsItem(stringResource(R.string.about_privacy_policy), icon = R.drawable.ic_ui_privacy, onClick = actions.onPrivacyPolicy)
             }
         }
     }
