@@ -54,7 +54,7 @@ class SearchOptionsBenchmarkInstrumentedTest {
         val dictionaryCopy = File(target.cacheDir, "bench_dictionary_$stamp.db")
         val keyFile = File(target.cacheDir, "bench_keys_$stamp.db")
 
-        target.assets.open(Constants.DB_NAME).use { input -> dictionaryCopy.outputStream().use { input.copyTo(it) } }
+        testDictionary().use { input -> dictionaryCopy.outputStream().use { input.copyTo(it) } }
 
         val dictionary = SQLiteDatabase.openDatabase(dictionaryCopy.path, null, SQLiteDatabase.OPEN_READONLY)
         var keys: SQLiteDatabase? = null

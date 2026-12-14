@@ -15,5 +15,6 @@ fun FailureKind.messageRes(): Int = when (this) {
     FailureKind.NOT_A_FILE -> R.string.error_not_a_file
     FailureKind.DAMAGED_UNRECOVERED -> R.string.error_damaged
     FailureKind.SOURCE_REJECTED -> R.string.error_source
+    FailureKind.NO_CONNECTION -> R.string.error_no_connection
     FailureKind.UNKNOWN -> R.string.error_unknown
 }

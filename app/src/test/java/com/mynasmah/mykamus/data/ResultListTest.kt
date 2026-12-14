@@ -96,7 +96,7 @@ class ResultListTest {
         @BeforeClass
         @JvmStatic
         fun openDatabase() {
-            val file = File("src/main/assets/${com.mynasmah.mykamus.utils.Constants.DB_NAME}")
+            val file = File("testdata/${com.mynasmah.mykamus.utils.Constants.DB_NAME}")
             db = DriverManager.getConnection("jdbc:sqlite:${file.path}", SQLiteConfig().apply { setReadOnly(true) }.toProperties())
         }
     }

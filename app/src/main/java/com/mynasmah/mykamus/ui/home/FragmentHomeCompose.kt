@@ -12,9 +12,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,7 +40,6 @@ import com.mynasmah.mykamus.ui.view.home.HomeRequests
 import com.mynasmah.mykamus.ui.view.home.HomeViewModel
 import com.mynasmah.mykamus.ui.view.home.RecentSearchesViewModel
 import com.mynasmah.mykamus.ui.view.home.SuggestionsUi
-import com.mynasmah.mykamus.ui.view.home.messageRes
 import com.mynasmah.mykamus.ui.view.intro.Intro
 import com.mynasmah.mykamus.ui.view.offline.ActivityOfflinePack
 import com.mynasmah.mykamus.ui.view.setting.ActivitySetting
@@ -160,7 +157,6 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
         val recentList by recentFlow.collectAsStateWithLifecycle(emptyList())
         val hasSearched by remember { recent.hasSearched() }.collectAsStateWithLifecycle(true)
         val discoverEntry by discover.entry.collectAsStateWithLifecycle()
-        val installFailure by home.installFailure.collectAsStateWithLifecycle()
 
         val language = LANGUAGE.entries.firstOrNull { it.text == languageText } ?: LANGUAGE.ARAB
         val context = requireContext()
@@ -236,21 +232,6 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
             )
         })
 
-        InstallFailureDialog(installFailure)
-    }
-
-    @Composable
-    private fun InstallFailureDialog(kind: com.mynasmah.mykamus.data.recovery.FailureKind?) {
-        if (kind == null) return
-        var dismissed by remember(kind) { androidx.compose.runtime.mutableStateOf(false) }
-        if (dismissed) return
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.error_install_title)) },
-            text = { Text(stringResource(kind.messageRes())) },
-            confirmButton = { TextButton(onClick = { home.retryInstall() }) { Text(stringResource(R.string.error_retry)) } },
-            dismissButton = { TextButton(onClick = { dismissed = true }) { Text(stringResource(R.string.error_close)) } },
-        )
     }
 
     private fun share(kamus: Kamus) {

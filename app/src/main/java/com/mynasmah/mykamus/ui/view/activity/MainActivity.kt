@@ -2,7 +2,6 @@ package com.mynasmah.mykamus.ui.view.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -11,7 +10,6 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnPreDraw
-import com.mynasmah.mykamus.data.OfflinePack
 import com.mynasmah.mykamus.ui.Motion
 import com.mynasmah.mykamus.ui.designsystem.components.showExitDialog
 import androidx.navigation.fragment.NavHostFragment
@@ -93,7 +91,6 @@ class MainActivity : AppCompatActivity() {
                 .map { findViewById<View>(it).apply { alpha = 0f; translationY = 10f * density } }
         val sparks = listOf(R.id.splash_spark_1, R.id.splash_spark_2, R.id.splash_spark_3)
                 .map { findViewById<View>(it).apply { alpha = 0f; scaleX = 0f; scaleY = 0f } }
-        val progress = findViewById<View>(R.id.splash_progress)
 
         overlay.visibility = View.VISIBLE
         overlay.alpha = 1f
@@ -137,27 +134,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }, 900)
 
-            val started = SystemClock.uptimeMillis()
-
-            val ticker = object : Runnable {
-                override fun run() {
-
-                    val waited = SystemClock.uptimeMillis() - started
-                    val preparing = !OfflinePack.isInstalled(this@MainActivity) && waited < MAX_PREPARING_MILLIS
-
-                    if (preparing) {
-                        // Genuinely in progress: say so, and look again shortly.
-                        if (progress.visibility != View.VISIBLE) {
-                            progress.alpha = 0f
-                            progress.visibility = View.VISIBLE
-                            progress.animate().alpha(1f).setDuration(Motion.SHORT).start()
-                        }
-                        overlay.postDelayed(this, 200)
-                    } else {
-                        finishBrandSplash(overlay, bg, logo, listOf(wave, glow, title, progress) + words + sparks)
-                    }
-                }
-            }
+            val ticker = Runnable { finishBrandSplash(overlay, bg, logo, listOf(wave, glow, title) + words + sparks) }
 
             splashTicker = ticker
             overlay.postDelayed(ticker, INTRO_MILLIS)
@@ -253,9 +230,6 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         /** How long the logo and the title stay before the intro fades out (they are in 260 ms). */
         const val INTRO_MILLIS = 1500L
-
-        /** The longest the intro waits for the dictionary to be prepared; after that the home screen shows what it has. */
-        const val MAX_PREPARING_MILLIS = 8_000L
     }
 
 }

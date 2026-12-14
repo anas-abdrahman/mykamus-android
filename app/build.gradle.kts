@@ -34,6 +34,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The dictionary file the tests use. The app does not bundle it: the user downloads it from the website.
+    sourceSets.getByName("androidTest").assets.srcDir("testdata")
+
     buildFeatures {
         viewBinding = true
         compose = true

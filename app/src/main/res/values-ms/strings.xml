@@ -37,9 +37,7 @@
     <string name="cd_more_options">Pilihan lain</string>
     <string name="cd_use_suggestion">Guna cadangan</string>
     <string name="error_dictionary_title">Kamus tidak dapat dibaca</string>
-    <string name="error_install_title">Kamus tidak dapat dipasang</string>
     <string name="error_retry">Cuba lagi</string>
-    <string name="error_close">Tutup</string>
     <string name="error_permission">Aplikasi tidak dibenarkan membaca atau menulis fail kamusnya.</string>
     <string name="error_io">Storan melaporkan ralat input/output.</string>
     <string name="error_storage_full">Ruang storan tidak mencukupi.</string>
@@ -47,7 +45,7 @@
     <string name="error_open_failed">Fail kamus tidak dapat dibuka.</string>
     <string name="error_not_a_file">Laluan kamus bukan sebuah fail.</string>
     <string name="error_damaged">Fail kamus rosak dan tidak dapat dibaiki.</string>
-    <string name="error_source">Kamus yang disertakan bersama aplikasi tidak dapat disahkan.</string>
+    <string name="error_source">Kamus yang dimuat turun tidak dapat disahkan.</string>
     <string name="error_unknown">Masalah yang tidak diketahui telah menghentikan kamus.</string>
     <string name="brand_title">MyKamus</string>
     <string name="brand_tagline">Arab · Melayu · English</string>
@@ -108,10 +106,10 @@
     <string name="text_size_preview_arabic">كِتَابٌ</string>
     <string name="text_size_preview_text">Buku; karya bertulis</string>
     <string name="offline_title">Pek Offline</string>
-    <string name="offline_status_installed">Dipasang</string>
-    <string name="offline_status_missing">Belum dipasang</string>
+    <string name="offline_status_installed">Sudah dimuat turun</string>
+    <string name="offline_status_missing">Belum dimuat turun</string>
     <string name="offline_pack_name">Kamus Arab · Melayu · English</string>
-    <string name="offline_pack_note">Kamus ialah sebahagian daripada aplikasi: ia berfungsi tanpa internet dan tidak perlu dimuat turun.</string>
+    <string name="offline_pack_note">Muat turun untuk mencari tanpa internet (lebih kurang 3 MB). Tanpanya, carian perlukan internet.</string>
     <string name="offline_size_label">Kamus</string>
     <string name="offline_index_label">Indeks cadangan</string>
     <string name="offline_total_label">Digunakan oleh MyKamus</string>
@@ -133,7 +131,6 @@
     <string name="home_recent_title">Carian terkini</string>
     <string name="home_recent_empty">Perkataan yang anda cari akan muncul di sini.</string>
     <string name="splash_tagline">Arab · Melayu · English</string>
-    <string name="splash_preparing">Menyediakan kamus…</string>
     <string name="home_recent_see_all">Lihat semua</string>
     <string name="home_recent_empty_title">Belum ada carian</string>
     <string name="home_discover_title">Temui satu perkataan</string>
@@ -177,7 +174,7 @@
     <string name="settings_history_sub">Perkataan yang baru dicari</string>
     <string name="settings_share">Kongsi MyKamus</string>
     <string name="settings_share_sub">Beritahu rakan tentang kamus ini</string>
-    <string name="settings_share_text">MyKamus: kamus Arab, Melayu dan English, boleh digunakan tanpa internet. %1$s</string>
+    <string name="settings_share_text">MyKamus: kamus Arab, Melayu dan English. %1$s</string>
     <string name="settings_rate">Nilai aplikasi</string>
     <string name="settings_rate_sub">Tinggalkan ulasan di kedai aplikasi</string>
     <string name="settings_contact">Hantar maklum balas</string>
@@ -187,4 +184,19 @@
     <string name="settings_voice">Carian suara</string>
     <string name="settings_voice_sub">Tunjukkan mikrofon dalam kotak carian</string>
     <string name="about_privacy_policy">Dasar Privasi</string>
+    <string name="error_no_connection">MyKamus tidak dapat dihubungi. Semak sambungan internet dan cuba lagi.</string>
+    <string name="offline_download">Muat turun</string>
+    <string name="offline_downloading">Sedang memuat turun…</string>
+    <string name="offline_updating">Sedang mengemas kini…</string>
+    <string name="offline_checking">Menyemak kemas kini…</string>
+    <string name="offline_removing">Sedang membuang…</string>
+    <string name="offline_update_available">Ada pembetulan baharu.</string>
+    <string name="offline_up_to_date">Kamus offline sudah terkini.</string>
+    <string name="offline_update">Kemas kini</string>
+    <string name="offline_check">Semak kemas kini</string>
+    <string name="offline_remove">Buang kamus offline</string>
+    <string name="offline_remove_question">Buang kamus offline?</string>
+    <string name="offline_remove_text">Carian akan perlukan internet sehingga anda muat turun semula. Kegemaran dan sejarah anda kekal.</string>
+    <string name="offline_remove_confirm">Buang</string>
+    <string name="offline_cancel">Batal</string>
 </resources>

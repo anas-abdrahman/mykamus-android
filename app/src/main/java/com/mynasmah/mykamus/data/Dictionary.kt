@@ -9,14 +9,8 @@ import com.mynasmah.mykamus.data.model.Suggestion
  */
 interface Dictionary {
 
-    /** Whether the bundled dictionary has been copied out of the APK yet (false only on the first run). */
-    fun databaseExists(): Boolean
-
-    /** Whether an EARLIER version of the dictionary file is on the device: an app update, not a first run (no intro, the new file is copied quietly). */
-    fun hasEarlierVersion(): Boolean = false
-
-    /** Copies the bundled dictionary on the first run. Safe to call repeatedly and concurrently. */
-    fun ensureDatabase()
+    /** Whether an offline dictionary (this version's or an earlier one) is on the device: then this is not a first run. */
+    fun hasOfflineData(): Boolean = false
 
     fun search(word: String, language: String): List<Kamus>
 

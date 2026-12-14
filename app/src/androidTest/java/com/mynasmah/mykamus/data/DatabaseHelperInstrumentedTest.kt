@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
  * The app's real data layer (`DatabaseHelper`) on a device: the Arabic query fallback of Sprint 2,
  * end to end (copy of the bundled dictionary, the preferences, the platform's SQLite).
  *
- * `ensureDatabase()` copies the bundled dictionary into the app's `databases/` directory if it is not
+ * `ensureDatabase()` copies the downloaded dictionary into the app's `databases/` directory if it is not
  * there yet, exactly as the app does on first run. The instrumented-test runner removes the app (and
  * that copy) when it finishes.
  */
@@ -32,6 +32,7 @@ class DatabaseHelperInstrumentedTest {
 
     @Before
     fun prepare() {
+        installTestPack(target)
         helper.ensureDatabase()
         direct = SQLiteDatabase.openDatabase(target.getDatabasePath(Constants.DB_NAME).path, null, SQLiteDatabase.OPEN_READONLY)
     }

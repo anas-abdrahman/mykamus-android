@@ -82,9 +82,7 @@
 
     <!-- The dictionary cannot be read or installed (not the same as "no result found") -->
     <string name="error_dictionary_title">The dictionary could not be read</string>
-    <string name="error_install_title">The dictionary could not be installed</string>
     <string name="error_retry">Retry</string>
-    <string name="error_close">Close</string>
     <string name="error_permission">The app is not allowed to read or write its dictionary file.</string>
     <string name="error_io">The storage reported an input/output error.</string>
     <string name="error_storage_full">There is not enough free storage space.</string>
@@ -92,7 +90,7 @@
     <string name="error_open_failed">The dictionary file could not be opened.</string>
     <string name="error_not_a_file">The dictionary path is not a file.</string>
     <string name="error_damaged">The dictionary file is damaged and could not be repaired.</string>
-    <string name="error_source">The dictionary bundled with the app could not be verified.</string>
+    <string name="error_source">The downloaded dictionary could not be verified.</string>
     <string name="error_unknown">An unknown problem stopped the dictionary.</string>
 
     <!-- MyKamus redesign: navigation, screens and settings. Malay translations are in values-ms. -->
@@ -155,10 +153,10 @@
     <string name="text_size_preview_arabic">كِتَابٌ</string>
     <string name="text_size_preview_text">A book; a written work</string>
     <string name="offline_title">Offline pack</string>
-    <string name="offline_status_installed">Installed</string>
-    <string name="offline_status_missing">Not installed</string>
+    <string name="offline_status_installed">Downloaded</string>
+    <string name="offline_status_missing">Not downloaded</string>
     <string name="offline_pack_name">Arab · Melayu · English dictionary</string>
-    <string name="offline_pack_note">The dictionary is part of the app: it works without internet and needs no download.</string>
+    <string name="offline_pack_note">Download it to search without internet (about 3 MB). Without it, searches need a connection.</string>
     <string name="offline_size_label">Dictionary</string>
     <string name="offline_index_label">Suggestion index</string>
     <string name="offline_total_label">Used by MyKamus</string>
@@ -183,7 +181,6 @@
     <string name="home_recent_title">Recent searches</string>
     <string name="home_recent_empty">The words you search will appear here.</string>
     <string name="splash_tagline">Arab · Melayu · English</string>
-    <string name="splash_preparing">Preparing the dictionary…</string>
     <string name="home_recent_see_all">See all</string>
     <string name="home_recent_empty_title">No searches yet</string>
     <string name="home_discover_title">Discover a word</string>
@@ -224,7 +221,7 @@
     <string name="settings_history_sub">Words you looked up recently</string>
     <string name="settings_share">Share MyKamus</string>
     <string name="settings_share_sub">Tell a friend about the dictionary</string>
-    <string name="settings_share_text">MyKamus: Arabic, Malay and English dictionary, works offline. %1$s</string>
+    <string name="settings_share_text">MyKamus: Arabic, Malay and English dictionary. %1$s</string>
     <string name="settings_rate">Rate the app</string>
     <string name="settings_rate_sub">Leave a review on the store</string>
     <string name="settings_contact">Send feedback</string>
@@ -233,4 +230,19 @@
     <string name="details_saved">Saved</string>
     <string name="settings_voice">Voice search</string>
     <string name="settings_voice_sub">Show the microphone in the search box</string>
+    <string name="error_no_connection">MyKamus cannot be reached. Check your internet connection and try again.</string>
+    <string name="offline_download">Download</string>
+    <string name="offline_downloading">Downloading…</string>
+    <string name="offline_updating">Updating…</string>
+    <string name="offline_checking">Checking for updates…</string>
+    <string name="offline_removing">Removing…</string>
+    <string name="offline_update_available">Corrections are available.</string>
+    <string name="offline_up_to_date">The offline dictionary is up to date.</string>
+    <string name="offline_update">Update</string>
+    <string name="offline_check">Check for updates</string>
+    <string name="offline_remove">Remove the offline dictionary</string>
+    <string name="offline_remove_question">Remove the offline dictionary?</string>
+    <string name="offline_remove_text">Searches will need internet until you download it again. Your bookmarks and history stay.</string>
+    <string name="offline_remove_confirm">Remove</string>
+    <string name="offline_cancel">Cancel</string>
 </resources>

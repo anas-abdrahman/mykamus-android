@@ -296,7 +296,7 @@ class SqlLinguisticRepositoryTest {
 
     @Test
     fun mappingsUseTheRealDictionaryIdsByValueAndNeverTouchTheDictionaryFile() {
-        val file = File("src/main/assets/${Constants.DB_NAME}")
+        val file = File("testdata/${Constants.DB_NAME}")
         assertTrue(file.isFile)
 
         val hashBefore = sha256(file)

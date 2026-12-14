@@ -1,9 +1,7 @@
 package com.mynasmah.mykamus.ui.view.home
 
-import com.mynasmah.mykamus.data.recovery.FailureCause
-import com.mynasmah.mykamus.data.recovery.FailureKind
-import com.mynasmah.mykamus.data.recovery.ReplaceFailure
 import com.mynasmah.mykamus.testing.FakeDictionary
+import com.mynasmah.mykamus.testing.FakeTextStorage
 import com.mynasmah.mykamus.testing.MainDispatcherRule
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,7 +10,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -32,92 +29,30 @@ class HomeViewModelTest {
 
     // ---------------------------------------------------------------- first run
 
+    private fun viewModel(dictionary: FakeDictionary, io: CoroutineDispatcher, storage: FakeTextStorage = FakeTextStorage()) =
+            HomeViewModel(dictionary, storage, io)
+
     @Test
-    fun theFirstRunShowsTheIntroOnceAndCopiesTheDictionaryOnce() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false)
-        val vm = HomeViewModel(dictionary, dispatcher)
+    fun theFirstRunShowsTheIntroOnce() = runTest(dispatcher) {
+        val storage = FakeTextStorage()
+        val vm = viewModel(FakeDictionary(), dispatcher, storage)
 
         // The screen being recreated (a rotation) asks again: it must not get a second intro.
         assertTrue(vm.consumeIntro())
         assertFalse(vm.consumeIntro())
 
-        advanceUntilIdle()
-        assertEquals(1, dictionary.copies)
+        // and the next start does not show it again, although nothing was downloaded
+        assertFalse(viewModel(FakeDictionary(), dispatcher, storage).consumeIntro())
     }
 
     @Test
-    fun anAppUpdateCopiesTheNewDictionaryQuietlyWithoutTheIntro() = runTest(dispatcher) {
-        // the corrected dictionary has another file name: the old one is on the device, the new one is not
-        val dictionary = FakeDictionary(exists = false).apply { earlierVersion = true }
-        val vm = HomeViewModel(dictionary, dispatcher)
-
-        assertFalse("not a first run: no intro", vm.consumeIntro())
-
-        advanceUntilIdle()
-        assertEquals("but the new file is copied", 1, dictionary.copies)
-    }
-
-    @Test
-    fun laterRunsNeitherShowTheIntroNorCopyAnything() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = true)
-        val vm = HomeViewModel(dictionary, dispatcher)
+    fun anUpdateOfTheAppThatHadTheDictionaryShowsNoIntro() = runTest(dispatcher) {
+        val vm = viewModel(FakeDictionary().apply { offline = true }, dispatcher)
 
         assertFalse(vm.consumeIntro())
-
-        advanceUntilIdle()
-        assertEquals(0, dictionary.copies)
-    }
-
-    @Test
-    fun aFailedCopyDoesNotCrashTheScreen() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false, copyFails = true)
-        HomeViewModel(dictionary, dispatcher)
-
-        advanceUntilIdle()
-
-        assertEquals(1, dictionary.copies)
     }
 
     // ------------------------------------------------------------- autocomplete
-
-    @Test
-    fun aFailedFirstRunCopyIsReportedWithItsCauseAndNothingPretendsItWorked() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false)
-        dictionary.copyFailure = ReplaceFailure(FailureCause.STORAGE_FULL, 28, "ENOSPC")
-        val vm = HomeViewModel(dictionary, dispatcher)
-
-        advanceUntilIdle()
-
-        assertEquals(FailureKind.STORAGE_FULL, vm.installFailure.value)
-        assertFalse("the dictionary is still not there", dictionary.exists)
-    }
-
-    @Test
-    fun anUnknownCopyFailureIsReportedAsUnknown() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false, copyFails = true)
-        val vm = HomeViewModel(dictionary, dispatcher)
-
-        advanceUntilIdle()
-
-        assertEquals(FailureKind.UNKNOWN, vm.installFailure.value)
-    }
-
-    @Test
-    fun retryRunsTheCopyAgainAndClearsTheFailureWhenItWorks() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false)
-        dictionary.copyFailure = ReplaceFailure(FailureCause.PERMISSION, 13, "EACCES")
-        val vm = HomeViewModel(dictionary, dispatcher)
-        advanceUntilIdle()
-        assertEquals(FailureKind.PERMISSION, vm.installFailure.value)
-
-        dictionary.copyFailure = null
-        vm.retryInstall()
-        advanceUntilIdle()
-
-        assertEquals(2, dictionary.copies)
-        assertEquals(null, vm.installFailure.value)
-        assertTrue(dictionary.exists)
-    }
 
     private fun TestScope2.collectSuggestions(vm: HomeViewModel): MutableList<SuggestionsUi> {
         val seen = mutableListOf<SuggestionsUi>()
@@ -129,7 +64,7 @@ class HomeViewModelTest {
     @Test
     fun suggestionsWaitForAPauseInTypingBeforeQueryingTheDatabase() = runTest(dispatcher) {
         val dictionary = FakeDictionary(suggestions = mapOf("wat" to listOf("water", "watch")))
-        val vm = HomeViewModel(dictionary, dispatcher)
+        val vm = viewModel(dictionary, dispatcher)
         val seen = collectSuggestions(vm)
 
         vm.onQueryChanged("wat", "english")
@@ -162,7 +97,7 @@ class HomeViewModelTest {
                 }
             }
         }
-        val vm = HomeViewModel(dictionary, slowDatabase)
+        val vm = viewModel(dictionary, slowDatabase)
         val seen = collectSuggestions(vm)
 
         vm.onQueryChanged("wat", "english")
@@ -192,7 +127,7 @@ class HomeViewModelTest {
                 }
             }
         }
-        val vm = HomeViewModel(dictionary, slowDatabase)
+        val vm = viewModel(dictionary, slowDatabase)
         val seen = collectSuggestions(vm)
 
         vm.onQueryChanged("wat", "english")
@@ -212,7 +147,7 @@ class HomeViewModelTest {
     @Test
     fun typingAgainAbandonsThePendingLookup() = runTest(dispatcher) {
         val dictionary = FakeDictionary()
-        val vm = HomeViewModel(dictionary, dispatcher)
+        val vm = viewModel(dictionary, dispatcher)
         collectSuggestions(vm)
 
         vm.onQueryChanged("w", "english")
@@ -230,7 +165,7 @@ class HomeViewModelTest {
     @Test
     fun submittingASearchDropsTheLookupStillWaitingForThePause() = runTest(dispatcher) {
         val dictionary = FakeDictionary(suggestions = mapOf("wat" to listOf("water")))
-        val vm = HomeViewModel(dictionary, dispatcher)
+        val vm = viewModel(dictionary, dispatcher)
         val seen = collectSuggestions(vm)
 
         vm.onQueryChanged("wat", "english")
@@ -249,7 +184,7 @@ class HomeViewModelTest {
     @Test
     fun typingAfterASubmittedSearchStartsSuggestionsAgain() = runTest(dispatcher) {
         val dictionary = FakeDictionary(suggestions = mapOf("boo" to listOf("book")))
-        val vm = HomeViewModel(dictionary, dispatcher)
+        val vm = viewModel(dictionary, dispatcher)
         val seen = collectSuggestions(vm)
 
         vm.onSearchSubmitted("english")
@@ -266,7 +201,7 @@ class HomeViewModelTest {
     @Test
     fun anEmptyQueryClearsTheListAtOnceWithoutTouchingTheDatabase() = runTest(dispatcher) {
         val dictionary = FakeDictionary()
-        val vm = HomeViewModel(dictionary, dispatcher)
+        val vm = viewModel(dictionary, dispatcher)
         val seen = collectSuggestions(vm)
 
         vm.onQueryChanged("", "english")

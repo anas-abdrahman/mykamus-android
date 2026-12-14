@@ -2,12 +2,16 @@ package com.mynasmah.mykamus.data
 
 import android.content.Context
 import com.mynasmah.mykamus.utils.Constants
+import java.io.BufferedInputStream
 import java.io.File
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
 
 /** What is on the device for the offline dictionary, and how much room it takes. */
 data class OfflinePackInfo(
         /** The dictionary file is on the device. */
         val installed: Boolean,
+        /** The dictionary file and the download it was installed from. */
         val dictionaryBytes: Long,
         /** The "Did you mean" suggestion index (rebuilt by the app when it is missing). */
         val suggestionIndexBytes: Long,
@@ -17,14 +21,23 @@ data class OfflinePackInfo(
     val totalBytes: Long get() = dictionaryBytes + suggestionIndexBytes
 }
 
-/**
- * The state of the offline dictionary. The dictionary is bundled with the app and copied out of it once, so there is
- * nothing to download or to remove: this only reports what is there.
- */
+/** The files of the offline dictionary. */
 object OfflinePack {
 
-    /** Only whether the dictionary file is on the device: cheap enough to ask every few hundred milliseconds. */
-    fun isInstalled(context: Context): Boolean = context.getDatabasePath(Constants.DB_NAME).isFile
+    /** Where the website keeps the dictionary file, compressed. */
+    const val DOWNLOAD_PATH = "downloads/${Constants.DB_NAME}.gz"
+
+    /** The downloaded file, kept (about 3 MB) so that a damaged dictionary can be installed again without internet. */
+    fun file(context: Context): File = File(context.noBackupFilesDir, "offline/${Constants.DB_NAME}.gz")
+
+    /** The dictionary inside [file]. A server or proxy may already have decompressed it on the way. */
+    fun open(context: Context): InputStream {
+        val input = BufferedInputStream(file(context).inputStream())
+        input.mark(2)
+        val compressed = input.read() == 0x1f && input.read() == 0x8b
+        input.reset()
+        return if (compressed) GZIPInputStream(input) else input
+    }
 
     fun read(context: Context): OfflinePackInfo {
 
@@ -33,7 +46,7 @@ object OfflinePack {
 
         return OfflinePackInfo(
                 installed = dictionary.isFile,
-                dictionaryBytes = if (dictionary.isFile) dictionary.length() else 0L,
+                dictionaryBytes = sizeOf(dictionary) + sizeOf(file(context)),
                 suggestionIndexBytes = sizeOf(index),
                 freeBytes = context.filesDir.usableSpace
         )

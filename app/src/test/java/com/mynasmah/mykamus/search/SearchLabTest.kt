@@ -35,7 +35,7 @@ class SearchLabTest {
         @BeforeClass
         @JvmStatic
         fun load() {
-            val file = File("src/main/assets/${Constants.DB_NAME}")
+            val file = File("testdata/${Constants.DB_NAME}")
             assertTrue("Dictionary DB not found at ${file.absolutePath}", file.isFile)
 
             db = DriverManager.getConnection("jdbc:sqlite:${file.path}", SQLiteConfig().apply { setReadOnly(true) }.toProperties())

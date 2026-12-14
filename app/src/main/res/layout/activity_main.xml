@@ -186,18 +186,6 @@
 
             </LinearLayout>
 
-            <com.google.android.material.progressindicator.CircularProgressIndicator
-                android:id="@+id/splash_progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_24"
-                android:contentDescription="@string/splash_preparing"
-                android:indeterminate="true"
-                android:visibility="gone"
-                app:indicatorColor="@color/header_blue"
-                app:indicatorSize="28dp"
-                app:trackColor="@color/divider_soft"
-                app:trackThickness="3dp" />
 
         </LinearLayout>
 

@@ -8,7 +8,6 @@ import com.mynasmah.mykamus.di.IoDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +18,7 @@ import javax.inject.Inject
 import kotlin.random.Random
 
 /**
- * "Discover a word" on the start page: one REAL entry of the dictionary, read from the database. Nothing is made up: when
+ * "Discover a word" on the start page: one REAL entry of the dictionary. Nothing is made up: when
  * the dictionary cannot give an entry, [entry] stays null and the card is not shown.
  *
  * The first entry is the entry of the day (the same all day, another tomorrow); [another] draws a different one. It is shared
@@ -52,19 +51,9 @@ class DiscoverViewModel @Inject constructor(
         loading = viewModelScope.launch {
 
             val found = withContext(io) {
-
-                // On the very first run the dictionary is still being copied out of the app: wait for it, a little, instead of
-                // reading (and "repairing") a file that is not there yet.
-                var waited = 0
-                while (!dictionary.databaseExists() && waited++ < MAX_WAITS) delay(WAIT_MS)
-
-                if (!dictionary.databaseExists()) {
-                    null
-                } else {
-                    val first = dictionary.discover(seed)
-                    // "Another" must not give the word that is already there.
-                    if (first != null && first.id == _entry.value?.id) dictionary.discover(seed + 1) ?: first else first
-                }
+                val first = dictionary.discover(seed)
+                // "Another" must not give the word that is already there.
+                if (first != null && first.id == _entry.value?.id) dictionary.discover(seed + 1) ?: first else first
             }
 
             if (found != null) _entry.value = found
@@ -72,9 +61,6 @@ class DiscoverViewModel @Inject constructor(
     }
 
     companion object {
-
-        const val WAIT_MS = 250L
-        const val MAX_WAITS = 80   // 20 seconds: a first-run copy takes a few
 
         private const val MILLIS_PER_DAY = 86_400_000L
         private const val SPREAD = 48_271L            // consecutive days must not pick neighbouring entries

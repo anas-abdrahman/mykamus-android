@@ -4,6 +4,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.preference.PreferenceManager
+import com.mynasmah.mykamus.data.linguistic.AndroidSqlDatabase
+import com.mynasmah.mykamus.data.linguistic.SqlDatabase
 import com.mynasmah.mykamus.data.model.Kamus
 import com.mynasmah.mykamus.data.model.Suggestion
 import com.mynasmah.mykamus.data.recovery.DictionaryDiagnosis
@@ -20,6 +22,7 @@ import com.mynasmah.mykamus.data.recovery.checkReadable
 import com.mynasmah.mykamus.utils.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.IOException
 import java.util.Optional
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.inject.Inject
@@ -53,7 +56,7 @@ class DatabaseHelper internal constructor(private val context: Context, private 
 
         fun newRecovery(context: Context, probe: RecoveryProbe) = DictionaryRecovery(
                 target = File(context.getDatabasePath(Constants.DB_NAME).path),
-                openAsset = { context.assets.open(Constants.DB_NAME) },
+                openAsset = { OfflinePack.open(context) },
                 replacer = OsFileReplacer(),
                 probe = probe
         )
@@ -277,7 +280,7 @@ class DatabaseHelper internal constructor(private val context: Context, private 
         return querySuggestion(text, language)
     }
 
-    /** Whether the bundled dictionary has been copied out of the APK yet (false only on the first run). */
+    /** Whether the offline dictionary is on the device (downloaded, or bundled with an earlier version of the app). */
     fun databaseExists(): Boolean = File(databaseFile).exists()
 
     /** Whether an earlier version of the dictionary file is on the device (see [Constants.EARLIER_DB_NAMES]): an app update. */
@@ -301,7 +304,7 @@ class DatabaseHelper internal constructor(private val context: Context, private 
     }
 
     /**
-     * Makes sure the bundled dictionary is on disk, copying it on the very first run. The copy is the same verified,
+     * Installs the downloaded dictionary ([OfflinePack.file]) when there is none yet. The copy is the same verified,
      * atomic routine as a recovery ([DictionaryRecovery.install]). Safe to call repeatedly and from several threads.
      * Throws when the copy fails, so the caller can show why; nothing then pretends the dictionary is there.
      */
@@ -311,6 +314,56 @@ class DatabaseHelper internal constructor(private val context: Context, private 
             writing {
                 closeDictionary()
                 recovery.install()
+                generation++
+            }
+        }
+    }
+
+    /** How far the website's corrections of the offline dictionary go (see [OfflineChanges.version]). */
+    fun version(): Long = reading { database().version.toLong() }
+
+    /**
+     * Changes the offline dictionary without ever writing the file the app is reading: [change] works on a copy, which
+     * then replaces the file with one atomic rename. A failure leaves the dictionary exactly as it was.
+     */
+    fun update(change: (SqlDatabase) -> Unit) {
+        synchronized(replaceLock) {
+
+            val current = File(databaseFile)
+            val copy = File("$databaseFile.update")
+
+            try {
+                reading { current.copyTo(copy, overwrite = true) }
+
+                SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
+                    // Everything must be in the one file that is renamed.
+                    db.disableWriteAheadLogging()
+                    change(AndroidSqlDatabase { db })
+                }
+                checkReadable(copy)
+
+                writing {
+                    closeDictionary()
+                    if (!copy.renameTo(current)) throw IOException("The updated dictionary could not be put in place")
+                    recovery.deleteStaleSidecars()
+                    generation++
+                }
+            } finally {
+                for (suffix in listOf("", "-journal", "-wal", "-shm")) File(copy.path + suffix).delete()
+            }
+        }
+    }
+
+    /** Removes the offline dictionary, the download it was installed from and any earlier version. */
+    fun remove() {
+        synchronized(replaceLock) {
+            writing {
+                closeDictionary()
+                // The download first: without it nothing can bring the dictionary back.
+                OfflinePack.file(context).delete()
+                deleteEarlierVersions()
+                File(databaseFile).delete()
+                recovery.deleteStaleSidecars()
                 generation++
             }
         }

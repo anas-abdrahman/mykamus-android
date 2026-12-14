@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
-import java.io.IOException
 
 /** Replaces Dispatchers.Main, which a view model's viewModelScope needs, for the duration of a test. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,12 +27,8 @@ class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatch
 fun kamus(id: Int, english: String = "word $id") = Kamus().apply { this.id = id; this.english = english }
 
 class FakeDictionary(
-        var exists: Boolean = true,
         private val results: Map<String, List<Kamus>> = emptyMap(),
-        private val suggestions: Map<String, List<String>> = emptyMap(),
-        private val copyFails: Boolean = false,
-        /** What the copy throws when it fails; defaults to an IOException when [copyFails] is set. */
-        var copyFailure: Throwable? = null
+        private val suggestions: Map<String, List<String>> = emptyMap()
 ) : Dictionary {
 
     /** When set, every lookup fails with this cause (the dictionary cannot be read). */
@@ -41,25 +36,15 @@ class FakeDictionary(
 
     val searched = mutableListOf<String>()
     val suggested = mutableListOf<String>()
-    var copies = 0
 
     /** What "Discover a word" gets (null: nothing to show), and the seeds it was asked for. */
     var discovered: Kamus? = null
     val discoverSeeds = mutableListOf<Long>()
 
-    /** An earlier version of the dictionary file is on the device (an app update). */
-    var earlierVersion = false
+    /** An offline dictionary is on the device. */
+    var offline = false
 
-    override fun hasEarlierVersion() = earlierVersion
-
-    override fun databaseExists() = exists
-
-    override fun ensureDatabase() {
-        copies++
-        copyFailure?.let { throw it }
-        if (copyFails) throw IOException("disk full")
-        exists = true
-    }
+    override fun hasOfflineData() = offline
 
     override fun search(word: String, language: String): List<Kamus> {
         searched += word

@@ -3,11 +3,10 @@ package com.mynasmah.mykamus.ui.view.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mynasmah.mykamus.data.Dictionary
+import com.mynasmah.mykamus.data.TextStorage
 import com.mynasmah.mykamus.data.model.Suggestion
-import com.mynasmah.mykamus.data.recovery.FailureKind
 import com.mynasmah.mykamus.di.IoDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -34,52 +33,23 @@ sealed interface SuggestionsUi {
 
 /**
  * State that belongs to the whole home screen rather than to one language page: the first-run
- * dictionary copy and the search bar's autocomplete. It outlives rotations, so neither is restarted.
+ * intro and the search bar's autocomplete. It outlives rotations.
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
         private val dictionary: Dictionary,
+        storage: TextStorage,
         @IoDispatcher private val io: CoroutineDispatcher
 ) : ViewModel() {
 
-    /** The current dictionary file is not on the device yet: a first run, or an app update that brings a corrected dictionary. */
-    private val needsInstall = !dictionary.databaseExists()
-
-    /** Only a FIRST run shows the intro: an update (an earlier dictionary is there) copies the new file quietly. */
-    private var introPending = needsInstall && !dictionary.hasEarlierVersion()
-
-    private val _installFailure = MutableStateFlow<FailureKind?>(null)
-
-    /** Why the first-run copy of the dictionary failed, or null. The screen shows it with a Retry (see [retryInstall]). */
-    val installFailure: StateFlow<FailureKind?> = _installFailure.asStateFlow()
+    /** Only a FIRST run shows the intro: not when it was already due once, nor on an update from a version with the file. */
+    private var introPending = storage.read(INTRO_SEEN) == null && !dictionary.hasOfflineData()
 
     init {
-        if (needsInstall) {
-            // Once only: the screen being recreated mid-copy no longer starts a second copy.
-            install()
-        }
+        if (storage.read(INTRO_SEEN) == null) storage.write(INTRO_SEEN, "1")
     }
 
-    private fun install() {
-        viewModelScope.launch(io) {
-            try {
-                dictionary.ensureDatabase()
-                _installFailure.value = null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _installFailure.value = FailureKind.of(e)
-            }
-        }
-    }
-
-    /** The user's Retry after a failed first-run copy. */
-    fun retryInstall() {
-        _installFailure.value = null
-        install()
-    }
-
-    /** True once, on the first run, when the intro should be shown while the dictionary is copied. */
+    /** True once, on the first run. */
     fun consumeIntro(): Boolean {
         val show = introPending
         introPending = false
@@ -136,6 +106,7 @@ class HomeViewModel @Inject constructor(
     }
 
     companion object {
+        private const val INTRO_SEEN = "intro_seen"
         const val SUGGEST_DEBOUNCE_MS = 400L
 
         /** A lookup that has not answered after this long shows the spinner; a quicker one never does. */

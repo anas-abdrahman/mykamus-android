@@ -29,7 +29,7 @@ class KamusSqlTest {
         @JvmStatic
         fun openDatabase() {
             // Unit tests run with the module directory (app/) as the working directory.
-            val file = File("src/main/assets/${Constants.DB_NAME}")
+            val file = File("testdata/${Constants.DB_NAME}")
             assertTrue("Dictionary DB not found at ${file.absolutePath}", file.isFile)
 
             val config = SQLiteConfig().apply { setReadOnly(true) }

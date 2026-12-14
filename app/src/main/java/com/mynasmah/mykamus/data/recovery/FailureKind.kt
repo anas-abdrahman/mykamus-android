@@ -14,6 +14,9 @@ enum class FailureKind {
 
     /** The dictionary bundled with the app failed its verification (size, SHA-256 or readability). */
     SOURCE_REJECTED,
+
+    /** The website could not be reached (online search, download or update). */
+    NO_CONNECTION,
     UNKNOWN;
 
     companion object {

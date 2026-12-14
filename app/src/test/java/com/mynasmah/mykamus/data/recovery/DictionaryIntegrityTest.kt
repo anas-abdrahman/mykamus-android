@@ -16,7 +16,7 @@ class DictionaryIntegrityTest {
 
     @Test
     fun theConstantsAreTheSha256AndTheSizeOfTheAssetInTheRepository() {
-        val file = File("src/main/assets/${Constants.DB_NAME}")
+        val file = File("testdata/${Constants.DB_NAME}")
         assertTrue("Dictionary asset not found at ${file.absolutePath}", file.isFile)
 
         val digest = MessageDigest.getInstance("SHA-256")

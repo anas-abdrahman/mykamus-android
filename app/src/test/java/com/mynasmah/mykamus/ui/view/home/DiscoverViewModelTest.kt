@@ -5,9 +5,7 @@ import com.mynasmah.mykamus.testing.MainDispatcherRule
 import com.mynasmah.mykamus.testing.kamus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -66,35 +64,6 @@ class DiscoverViewModelTest {
 
         assertEquals(5, vm.entry.value?.id)
         assertEquals(1, dictionary.discoverSeeds.size)
-    }
-
-    // ------------------------------------------------------------------- first run
-
-    @Test
-    fun onTheFirstRunItWaitsForTheDictionaryToBeCopiedAndThenShowsAnEntry() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false).apply { discovered = kamus(9, "Book") }
-        val vm = DiscoverViewModel(dictionary, dispatcher)
-
-        advanceTimeBy(DiscoverViewModel.WAIT_MS * 4)
-        runCurrent()
-        assertNull(vm.entry.value)
-        assertTrue("it does not read a dictionary that is not there", dictionary.discoverSeeds.isEmpty())
-
-        dictionary.exists = true
-        advanceUntilIdle()
-
-        assertEquals(9, vm.entry.value?.id)
-    }
-
-    @Test
-    fun aDictionaryThatNeverArrivesGivesNoEntryAndNoQuery() = runTest(dispatcher) {
-        val dictionary = FakeDictionary(exists = false).apply { discovered = kamus(9, "Book") }
-        val vm = DiscoverViewModel(dictionary, dispatcher)
-
-        advanceUntilIdle()
-
-        assertNull(vm.entry.value)
-        assertTrue(dictionary.discoverSeeds.isEmpty())
     }
 
     @Test

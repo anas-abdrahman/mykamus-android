@@ -67,7 +67,7 @@ class PlatformSqliteInstrumentedTest {
         val copy = File(target.cacheDir, "dictionary_probe_${System.nanoTime()}.db")
 
         // A COPY of the bundled asset, opened read-only: the app's own database is never touched.
-        target.assets.open(Constants.DB_NAME).use { input -> copy.outputStream().use { input.copyTo(it) } }
+        testDictionary().use { input -> copy.outputStream().use { input.copyTo(it) } }
 
         val db = SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY)
 
@@ -118,7 +118,7 @@ class PlatformSqliteInstrumentedTest {
 
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         val copy = File(target.cacheDir, "dictionary_norm_${System.nanoTime()}.db")
-        target.assets.open(Constants.DB_NAME).use { input -> copy.outputStream().use { input.copyTo(it) } }
+        testDictionary().use { input -> copy.outputStream().use { input.copyTo(it) } }
 
         val db = SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY)
 

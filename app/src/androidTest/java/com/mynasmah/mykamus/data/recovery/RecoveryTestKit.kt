@@ -1,5 +1,7 @@
 package com.mynasmah.mykamus.data.recovery
 
+import com.mynasmah.mykamus.data.installTestPack
+import com.mynasmah.mykamus.data.testDictionary
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.system.Os
@@ -75,6 +77,7 @@ internal class RecoveryEnv {
         closeHelpers()
         restorePermissions()
         (listOf(db) + sidecars + leftovers()).forEach { it.delete() }
+        installTestPack(context)
     }
 
     fun restorePermissions() {
@@ -159,7 +162,7 @@ internal class RecoveryEnv {
 
     /** A recovery built from the real parts, for the tests that call it directly. */
     fun recovery(
-            openAsset: () -> InputStream = { context.assets.open(Constants.DB_NAME) },
+            openAsset: () -> InputStream = { testDictionary() },
             replacer: FileReplacer = OsFileReplacer(),
             probe: RecoveryProbe = NoRecoveryProbe,
             remove: (File) -> Unit = { DictionaryRecovery.removeFile(it) },

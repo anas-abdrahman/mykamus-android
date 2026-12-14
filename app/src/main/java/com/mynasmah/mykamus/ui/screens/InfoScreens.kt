@@ -1,5 +1,13 @@
 package com.mynasmah.mykamus.ui.screens
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import android.text.format.Formatter
 import android.widget.ImageView
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +32,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mynasmah.mykamus.R
-import com.mynasmah.mykamus.data.OfflinePackInfo
+import com.mynasmah.mykamus.data.OfflineState
+import com.mynasmah.mykamus.data.OfflineTask
+import com.mynasmah.mykamus.ui.view.home.messageRes
 import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
 import com.mynasmah.mykamus.ui.designsystem.Spacing
 import com.mynasmah.mykamus.ui.designsystem.components.KamusCard
@@ -78,10 +88,18 @@ fun AboutScreen(versionDetail: String, actions: AboutActions) {
 
 // ----------------------------------------------------------------------------------------------------- Offline pack
 
-class OfflinePackActions(val onBack: () -> Unit, val onOpenDictionary: () -> Unit)
+class OfflinePackActions(
+    val onBack: () -> Unit,
+    val onOpenDictionary: () -> Unit,
+    val onDownload: () -> Unit,
+    val onCheck: () -> Unit,
+    val onUpdate: () -> Unit,
+    val onRemove: () -> Unit,
+)
 
 @Composable
-fun OfflinePackScreen(info: OfflinePackInfo, actions: OfflinePackActions) {
+fun OfflinePackScreen(state: OfflineState, actions: OfflinePackActions) {
+    val info = state.info
     val context = LocalContext.current
     fun size(bytes: Long) = Formatter.formatFileSize(context, bytes)
     val statusColor = if (info.installed) MyKamusTheme.extended.success else MyKamusTheme.extended.warning
@@ -112,11 +130,75 @@ fun OfflinePackScreen(info: OfflinePackInfo, actions: OfflinePackActions) {
                 SettingsDivider(inset = Spacing.lg)
                 StorageRow(stringResource(R.string.offline_free_label), size(info.freeBytes))
             }
-            Button(onClick = actions.onOpenDictionary, modifier = Modifier.fillMaxWidth()) {
+            OfflineControls(state, actions)
+            OutlinedButton(onClick = actions.onOpenDictionary, modifier = Modifier.fillMaxWidth()) {
                 Icon(painterResource(R.drawable.ic_ui_search), null)
                 Text(stringResource(R.string.offline_open_dictionary), Modifier.padding(start = Spacing.sm))
             }
         }
+    }
+}
+
+/** What can be done with the offline dictionary now: download it, or update and remove it. */
+@Composable
+private fun OfflineControls(state: OfflineState, actions: OfflinePackActions) {
+    var confirmRemove by remember { mutableStateOf(false) }
+    val busy = state.task != null
+
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        state.failure?.let {
+            Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+
+        val status = when (state.task) {
+            OfflineTask.DOWNLOADING -> R.string.offline_downloading
+            OfflineTask.CHECKING -> R.string.offline_checking
+            OfflineTask.UPDATING -> R.string.offline_updating
+            OfflineTask.REMOVING -> R.string.offline_removing
+            null -> when {
+                // An error is shown above; what was known before it may no longer hold.
+                !state.info.installed || state.failure != null -> null
+                state.updateAvailable == true -> R.string.offline_update_available
+                state.updateAvailable == false -> R.string.offline_up_to_date
+                else -> null
+            }
+        }
+        status?.let {
+            Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        if (busy) {
+            val percent = state.percent
+            if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+        }
+
+        if (!state.info.installed) {
+            Button(onClick = actions.onDownload, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Icon(painterResource(R.drawable.ic_ui_download), null)
+                Text(stringResource(R.string.offline_download), Modifier.padding(start = Spacing.sm))
+            }
+        } else {
+            val update = state.updateAvailable == true
+            Button(onClick = if (update) actions.onUpdate else actions.onCheck, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(if (update) R.string.offline_update else R.string.offline_check))
+            }
+            TextButton(onClick = { confirmRemove = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.offline_remove), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text(stringResource(R.string.offline_remove_question)) },
+            text = { Text(stringResource(R.string.offline_remove_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmRemove = false; actions.onRemove() }) { Text(stringResource(R.string.offline_remove_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.offline_cancel)) } },
+        )
     }
 }
 

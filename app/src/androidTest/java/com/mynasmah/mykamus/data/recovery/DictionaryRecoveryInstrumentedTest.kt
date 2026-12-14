@@ -1,5 +1,6 @@
 package com.mynasmah.mykamus.data.recovery
 
+import com.mynasmah.mykamus.data.testDictionary
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.system.Os
@@ -175,7 +176,7 @@ class DictionaryRecoveryInstrumentedTest {
         env.installHealthy()
         val helper = env.helper()
         assertEquals(LookupResult.NotFound, helper.lookup("zzqxjkzzq", Constants.EN))
-        assertEquals(DictionaryIntegrity.EXPECTED_SHA256, env.digest(env.context.assets.open(Constants.DB_NAME)))
+        assertEquals(DictionaryIntegrity.EXPECTED_SHA256, env.digest(testDictionary()))
         say("T25/T27", "PASS an unknown word is NotFound (not Failed); the dictionary asset inside the APK has the SHA-256 of the original")
     }
 
@@ -187,7 +188,7 @@ class DictionaryRecoveryInstrumentedTest {
         env.corruptRandom()
         env.plantStaleSidecars()
         val before = Snap(listOf(env.db) + env.sidecars)
-        val good = env.context.assets.open(Constants.DB_NAME).readBytes()
+        val good = testDictionary().readBytes()
 
         val oneByteDifferent = good.copyOf().also { it[5000] = (it[5000] + 1).toByte() }
         val wrongSize = good.copyOf(1000)
@@ -442,7 +443,7 @@ class DictionaryRecoveryInstrumentedTest {
     @Test
     fun t33to36AfterEachCrashPointTheNextProcessEndsWithAWorkingDictionary() {
         val golden = env.installHealthy()
-        val asset = env.context.assets.open(Constants.DB_NAME).readBytes()
+        val asset = testDictionary().readBytes()
 
         // Point 1: a damaged dictionary and the partial temporary file a death during the copy leaves.
         env.corruptRandom()
@@ -488,7 +489,7 @@ class DictionaryRecoveryInstrumentedTest {
     @Test
     fun t38ALeftoverTemporaryFileIsNeverInstalledWhateverItContains() {
         val golden = env.installHealthy()
-        val asset = env.context.assets.open(Constants.DB_NAME).readBytes()
+        val asset = testDictionary().readBytes()
         env.corruptRandom()
 
         // 1. a valid SQLite dictionary with the wrong content: if it were installed the results would differ
