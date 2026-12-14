@@ -44,7 +44,9 @@ class DictionaryApiTest {
         val related = DictionaryApi.parseRelated(
                 """{"results":[{"relation":"feminine","word":{"id":29426,"arabic":"حَمْراء","form":"","malay":"Merah","english":"Red"}}]}""")
 
-        assertEquals(listOf("feminine" to 29426), related.map { it.relation to it.word.id })
-        assertEquals(emptyList<Any>(), DictionaryApi.parseRelated("""{"results":[]}"""))
+        assertEquals(listOf("feminine" to 29426), related.words.map { it.relation to it.word.id })
+        assertEquals(null, related.suggestUrl)
+        val open = DictionaryApi.parseRelated("""{"results":[],"suggest_url":"https://example.test/community/words/1/suggest"}""")
+        assertEquals("https://example.test/community/words/1/suggest", open.suggestUrl)
     }
 }

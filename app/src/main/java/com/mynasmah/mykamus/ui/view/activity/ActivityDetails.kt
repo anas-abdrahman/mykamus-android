@@ -1,5 +1,8 @@
 package com.mynasmah.mykamus.ui.view.activity
 
+import androidx.core.net.toUri
+import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -69,6 +72,7 @@ class ActivityDetails : AppCompatActivity() {
                     (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("mykamus", text))
                 },
                 onReport = { reporter.send(kamus.id, it) },
+                onSuggest = { related.related.value.suggestUrl?.let { open(it) } },
                 onShareImage = { ShareCard.share(this, kamus) },
                 onOpenWord = { startActivity(intent(this, viewModel.language, it)) },
         )
@@ -79,10 +83,10 @@ class ActivityDetails : AppCompatActivity() {
                     val bookmarked by viewModel.isBookmarked.collectAsStateWithLifecycle()
                     val size by viewModel.fontSize.collectAsStateWithLifecycle()
                     val report by reporter.status.collectAsStateWithLifecycle()
-                    val others by related.words.collectAsStateWithLifecycle()
+                    val online by related.related.collectAsStateWithLifecycle()
                     DetailsScreen(
                             ui = DetailsUiState(kamus, bookmarked, textScale = size / DetailsViewModel.DEFAULT_FONT_SIZE, report = report,
-                                    related = others),
+                                    related = online.words, canSuggest = online.suggestUrl != null),
                             actions = actions,
                             bottomBar = {
                                 AndroidView(
@@ -109,5 +113,13 @@ class ActivityDetails : AppCompatActivity() {
                         .putExtra(Constants.EXTRA_ERTI_2, kamus.arab_2)
                         .putExtra(Constants.EXTRA_ERTI_3, kamus.melayu)
                         .putExtra(Constants.EXTRA_ERTI_4, kamus.english)
+    }
+    /** The community pages are on the website, so they open in the browser, where Google sign-in works. */
+    private fun open(address: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.suggest_no_browser, Toast.LENGTH_LONG).show()
+        }
     }
 }

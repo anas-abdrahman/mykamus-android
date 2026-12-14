@@ -3,7 +3,7 @@ package com.mynasmah.mykamus.ui.view.activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mynasmah.mykamus.data.online.DictionaryApi
-import com.mynasmah.mykamus.data.online.RelatedWord
+import com.mynasmah.mykamus.data.online.Related
 import com.mynasmah.mykamus.di.IoDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -16,8 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The verified related words of the one on the details screen. They come from the website only: without a connection
- * there are none to show, and the screen simply leaves the list out.
+ * The verified related words of the one on the details screen, and where to suggest a correction. They come from the
+ * website only: without a connection there is neither, and the screen simply leaves them out.
  */
 @HiltViewModel
 class RelatedViewModel @Inject constructor(
@@ -25,8 +25,8 @@ class RelatedViewModel @Inject constructor(
         @IoDispatcher private val io: CoroutineDispatcher
 ) : ViewModel() {
 
-    private val _words = MutableStateFlow<List<RelatedWord>>(emptyList())
-    val words: StateFlow<List<RelatedWord>> = _words.asStateFlow()
+    private val _related = MutableStateFlow(Related())
+    val related: StateFlow<Related> = _related.asStateFlow()
 
     private var loaded = false
 
@@ -34,11 +34,11 @@ class RelatedViewModel @Inject constructor(
         if (loaded) return
         loaded = true
         viewModelScope.launch {
-            _words.value = withContext(io) {
+            _related.value = withContext(io) {
                 try {
                     api.related(id)
                 } catch (e: IOException) {
-                    emptyList()
+                    Related()
                 }
             }
         }

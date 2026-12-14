@@ -60,6 +60,7 @@ class Constants {
         val EARLIER_DB_NAMES = listOf("mykamus_6_0.db")
         const val PREF_NAME = "KAMUS_APP"
         const val PREF_FAVORITES = "Kamus_Favorite"
+        const val PREF_STUDY = "Kamus_Study"
         const val PREF_HISTORY = "Kamus_History"
         const val PREF_FONT_SIZE = "font_size"
         const val PREF_THEME = "theme"

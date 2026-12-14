@@ -11,6 +11,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.model.Kamus
+import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
 import com.mynasmah.mykamus.ui.designsystem.Spacing
 import com.mynasmah.mykamus.ui.designsystem.components.LanguageChipRow
 import com.mynasmah.mykamus.ui.designsystem.components.PillSearchField
@@ -56,6 +58,7 @@ class FavoritesActions(
     /** Removes the favorite; returns what [onUndo] needs, or null when there was nothing to remove. */
     val onRemove: (Kamus) -> List<Kamus>?,
     val onUndo: (List<Kamus>) -> Unit,
+    val onPractise: () -> Unit,
 )
 
 /** The favorites of one language: a header with the language and a search field, and the words as cards. A removed favorite can be undone. */
@@ -75,6 +78,11 @@ fun FavoritesScreen(ui: FavoritesUiState, actions: FavoritesActions, bottomBar: 
         title = title,
         onBack = actions.onBack,
         snackbar = snackbar,
+        actions = {
+            if (!none) TextButton(onClick = actions.onPractise) {
+                Text(stringResource(R.string.study_start), color = MyKamusTheme.extended.onHero)
+            }
+        },
         bottomBar = bottomBar,
         header = {
             // The text is kept here as typed: the view model trims it, which would eat a space typed between two words.

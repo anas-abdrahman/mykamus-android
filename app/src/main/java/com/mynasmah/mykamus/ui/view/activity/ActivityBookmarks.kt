@@ -50,6 +50,7 @@ class ActivityBookmarks : AppCompatActivity() {
                 onShare = { Constants.shareText(this, viewModel.language.value, it.arab_1.orEmpty(), it.arab_2.orEmpty(), it.melayu.orEmpty(), it.english.orEmpty()) },
                 onRemove = viewModel::remove,
                 onUndo = viewModel::undo,
+                onPractise = { startActivity(ActivityStudy.intent(this, viewModel.language.value)) },
         )
 
         setComposeScreen {

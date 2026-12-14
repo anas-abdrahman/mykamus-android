@@ -43,6 +43,9 @@ data class ApiWord(val id: Int, val arabic: String, val form: String, val malay:
 /** A word a person has verified as related to another, and what it is to that one ("synonym", "feminine"...). */
 data class RelatedWord(val relation: String, val word: ApiWord)
 
+/** What the website knows around one word: its verified related words, and where to suggest a correction if it takes any. */
+data class Related(val words: List<RelatedWord> = emptyList(), val suggestUrl: String? = null)
+
 /**
  * The website's public dictionary API. Every call blocks (run it off the main thread) and throws [IOException] when the
  * server cannot be reached or gives something else than expected.
@@ -67,7 +70,11 @@ class DictionaryApi internal constructor(private val website: String) {
             parseWords(text("api/v1/words?ids=${ids.joinToString(",")}", SEARCH_TIMEOUT))
 
     /** Only relations someone has verified; words that merely share a translation are not among them. */
-    fun related(id: Int): List<RelatedWord> = parseRelated(text("api/v1/words/$id/related", SEARCH_TIMEOUT))
+    fun related(id: Int): Related {
+        val found = parseRelated(text("api/v1/words/$id/related", SEARCH_TIMEOUT))
+        // The app opens this address, so only the website's own are accepted.
+        return found.copy(suggestUrl = found.suggestUrl?.takeIf { it.startsWith(website) })
+    }
 
     fun changes(after: Long): ChangesPage = parseChanges(text("api/v1/changes?after=$after", SEARCH_TIMEOUT))
 
@@ -147,11 +154,13 @@ class DictionaryApi internal constructor(private val website: String) {
             root.getAsJsonArray("results").map { apiWord(it.asJsonObject) }
         }
 
-        fun parseRelated(json: String): List<RelatedWord> = read(json) { root ->
-            root.getAsJsonArray("results").map {
-                val related = it.asJsonObject
-                RelatedWord(related.string("relation"), apiWord(related.getAsJsonObject("word")))
-            }
+        fun parseRelated(json: String): Related = read(json) { root ->
+            Related(
+                    words = root.getAsJsonArray("results").map {
+                        val related = it.asJsonObject
+                        RelatedWord(related.string("relation"), apiWord(related.getAsJsonObject("word")))
+                    },
+                    suggestUrl = root.string("suggest_url").ifEmpty { null })
         }
 
         private fun apiWord(word: JsonObject) =

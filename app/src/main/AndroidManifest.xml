@@ -77,6 +77,10 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ui.view.activity.ActivityStudy"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ui.view.activity.ActivityHistory"
             android:exported="false"
             android:screenOrientation="portrait" />

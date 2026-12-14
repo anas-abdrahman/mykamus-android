@@ -106,6 +106,8 @@ data class DetailsUiState(
     val report: ReportStatus = ReportStatus.IDLE,
     /** Words a person has verified as related to this one. */
     val related: List<RelatedWord> = emptyList(),
+    /** The website takes suggestions for this word. */
+    val canSuggest: Boolean = false,
 )
 
 /** Where a "something is wrong with this word" message stands. */
@@ -121,6 +123,7 @@ class DetailsActions(
     val onCopy: (String) -> Unit,
     val onReport: (String) -> Unit = {},
     val onShareImage: () -> Unit = {},
+    val onSuggest: () -> Unit = {},
     val onOpenWord: (Kamus) -> Unit = {},
 )
 
@@ -195,6 +198,11 @@ fun DetailsScreen(
                 Spacer(Modifier.height(Spacing.md))
                 TextButton(onClick = actions.onShareImage, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(stringResource(R.string.share_picture), color = MyKamusTheme.extended.onHero)
+                }
+                if (ui.canSuggest) {
+                    TextButton(onClick = actions.onSuggest, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        Text(stringResource(R.string.suggest_correction), color = MyKamusTheme.extended.onHero)
+                    }
                 }
                 ReportMistake(ui.report, actions.onReport, Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(Spacing.lg))
