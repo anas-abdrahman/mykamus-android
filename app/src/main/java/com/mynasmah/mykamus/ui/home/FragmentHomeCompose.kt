@@ -13,6 +13,11 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.core.net.toUri
+import com.mynasmah.mykamus.data.RatingPrompt
+import javax.inject.Inject
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,6 +69,8 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
     private val home: HomeViewModel by viewModels()
     private val discover: DiscoverViewModel by viewModels()
     private val recent: RecentSearchesViewModel by viewModels()
+
+    @Inject lateinit var rating: RatingPrompt
 
     private var pronouncer: Pronouncer? = null
     private var focusRequest by mutableIntStateOf(0)
@@ -129,6 +136,10 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
         if (intent?.getBooleanExtra(Constants.EXTRA_FOCUS_SEARCH, false) == true) {
             intent.removeExtra(Constants.EXTRA_FOCUS_SEARCH)
             focusRequest++
+        }
+        intent?.getStringExtra(Constants.EXTRA_LOOK_UP)?.let { text ->
+            intent.removeExtra(Constants.EXTRA_LOOK_UP)
+            search.search(text, LookUpText.language(text, search.language.value))
         }
     }
 
@@ -223,6 +234,8 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
             )
         }
 
+        RatingDialog()
+
         HomeScreen(ui, actions, bottomBar = {
             AndroidView(
                 factory = { ctx ->
@@ -232,6 +245,36 @@ class FragmentHomeCompose : Fragment(), HomeRequests {
             )
         })
 
+    }
+
+    /** Looked at each time the home screen comes back, for example after reading a word. */
+    @Composable
+    private fun RatingDialog() {
+        var show by remember { androidx.compose.runtime.mutableStateOf(false) }
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { show = rating.due() }
+        if (!show) return
+
+        fun close() {
+            rating.asked()
+            show = false
+        }
+        AlertDialog(
+            onDismissRequest = { close() },
+            title = { Text(stringResource(R.string.rate_title)) },
+            text = { Text(stringResource(R.string.rate_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    close()
+                    val id = requireContext().packageName
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$id".toUri()))
+                    } catch (_: ActivityNotFoundException) {
+                        startActivity(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$id".toUri()))
+                    }
+                }) { Text(stringResource(R.string.rate_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.rate_later)) } },
+        )
     }
 
     private fun share(kamus: Kamus) {

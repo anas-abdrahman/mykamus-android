@@ -40,6 +40,9 @@ data class ApiWord(val id: Int, val arabic: String, val form: String, val malay:
     }
 }
 
+/** A word a person has verified as related to another, and what it is to that one ("synonym", "feminine"...). */
+data class RelatedWord(val relation: String, val word: ApiWord)
+
 /**
  * The website's public dictionary API. Every call blocks (run it off the main thread) and throws [IOException] when the
  * server cannot be reached or gives something else than expected.
@@ -63,7 +66,24 @@ class DictionaryApi internal constructor(private val website: String) {
     fun words(ids: List<Int>): List<ApiWord> =
             parseWords(text("api/v1/words?ids=${ids.joinToString(",")}", SEARCH_TIMEOUT))
 
+    /** Only relations someone has verified; words that merely share a translation are not among them. */
+    fun related(id: Int): List<RelatedWord> = parseRelated(text("api/v1/words/$id/related", SEARCH_TIMEOUT))
+
     fun changes(after: Long): ChangesPage = parseChanges(text("api/v1/changes?after=$after", SEARCH_TIMEOUT))
+
+    /** Tells the reviewers that something looks wrong with the word [id]. Nothing about the sender goes with it. */
+    fun report(id: Int, message: String) {
+        val connection = open("api/v1/words/$id/report", SEARCH_TIMEOUT)
+        connection.requestMethod = "POST"
+        connection.doOutput = true
+        connection.setRequestProperty("Content-Type", "application/json")
+        connection.setRequestProperty("Accept", "application/json")
+        val body = JsonObject().apply { addProperty("message", message) }.toString()
+        connection.outputStream.use { it.write(body.toByteArray()) }
+        val status = connection.responseCode
+        connection.disconnect()
+        if (status != HttpURLConnection.HTTP_CREATED) throw IOException("The server answered $status")
+    }
 
     /** Writes a file of the website to [sink], reporting the bytes so far and the total (-1 when the server does not say). */
     fun download(path: String, sink: java.io.OutputStream, progress: (Long, Long) -> Unit) {
@@ -124,11 +144,18 @@ class DictionaryApi internal constructor(private val website: String) {
         }
 
         fun parseWords(json: String): List<ApiWord> = read(json) { root ->
+            root.getAsJsonArray("results").map { apiWord(it.asJsonObject) }
+        }
+
+        fun parseRelated(json: String): List<RelatedWord> = read(json) { root ->
             root.getAsJsonArray("results").map {
-                val word = it.asJsonObject
-                ApiWord(word.get("id").asInt, word.string("arabic"), word.string("form"), word.string("malay"), word.string("english"))
+                val related = it.asJsonObject
+                RelatedWord(related.string("relation"), apiWord(related.getAsJsonObject("word")))
             }
         }
+
+        private fun apiWord(word: JsonObject) =
+                ApiWord(word.get("id").asInt, word.string("arabic"), word.string("form"), word.string("malay"), word.string("english"))
 
         fun parseSuggestions(json: String): List<String> = read(json) { root ->
             root.getAsJsonArray("suggestions").map { it.asString }

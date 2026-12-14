@@ -38,4 +38,13 @@ class DictionaryApiTest {
     fun theLanguagesOfTheAppAreNamedAsTheApiNamesThem() {
         assertEquals(listOf("ar", "ms", "en"), listOf(Constants.AR, Constants.MY, Constants.EN).map(DictionaryApi::languageCode))
     }
+
+    @Test
+    fun aRelatedWordKeepsItsRelationAndTheWholeHeadword() {
+        val related = DictionaryApi.parseRelated(
+                """{"results":[{"relation":"feminine","word":{"id":29426,"arabic":"حَمْراء","form":"","malay":"Merah","english":"Red"}}]}""")
+
+        assertEquals(listOf("feminine" to 29426), related.map { it.relation to it.word.id })
+        assertEquals(emptyList<Any>(), DictionaryApi.parseRelated("""{"results":[]}"""))
+    }
 }

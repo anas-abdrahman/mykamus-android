@@ -22,7 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CardDefaults
@@ -80,6 +83,7 @@ import com.mynasmah.mykamus.ui.designsystem.Motion
 import androidx.compose.ui.unit.dp
 import com.mynasmah.mykamus.R
 import com.mynasmah.mykamus.data.model.Kamus
+import com.mynasmah.mykamus.data.online.RelatedWord
 import com.mynasmah.mykamus.ui.designsystem.MyKamusTheme
 import com.mynasmah.mykamus.ui.designsystem.heroBackground
 import com.mynasmah.mykamus.ui.designsystem.Spacing
@@ -99,7 +103,13 @@ data class DetailsUiState(
     val bookmarked: Boolean,
     /** Scales the text with the A- / A+ buttons (1 = the default size). */
     val textScale: Float,
+    val report: ReportStatus = ReportStatus.IDLE,
+    /** Words a person has verified as related to this one. */
+    val related: List<RelatedWord> = emptyList(),
 )
+
+/** Where a "something is wrong with this word" message stands. */
+enum class ReportStatus { IDLE, SENDING, SENT, FAILED }
 
 class DetailsActions(
     val onBack: () -> Unit,
@@ -109,6 +119,9 @@ class DetailsActions(
     val onSmaller: () -> Unit,
     val onSpeak: (text: String, language: LANGUAGE) -> Unit,
     val onCopy: (String) -> Unit,
+    val onReport: (String) -> Unit = {},
+    val onShareImage: () -> Unit = {},
+    val onOpenWord: (Kamus) -> Unit = {},
 )
 
 private const val COPIED_MILLIS = 1400L
@@ -178,6 +191,12 @@ fun DetailsScreen(
                         MeaningRow(section, ui.textScale, actions, onCopied = { say(copiedMessage) }, modifier = Modifier.popIn(420L + index * 130L, fromScale = 0.97f, rise = 28.dp))
                     }
                 }
+                if (ui.related.isNotEmpty()) RelatedCard(ui.related, actions.onOpenWord)
+                Spacer(Modifier.height(Spacing.md))
+                TextButton(onClick = actions.onShareImage, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(stringResource(R.string.share_picture), color = MyKamusTheme.extended.onHero)
+                }
+                ReportMistake(ui.report, actions.onReport, Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(Spacing.lg))
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.sm))
@@ -209,6 +228,104 @@ fun DetailsScreen(
         }
     }
 }
+
+/** The verified related words, each with what it is to the word above: its feminine form, a synonym and so on. */
+@Composable
+private fun RelatedCard(related: List<RelatedWord>, onOpen: (Kamus) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.md),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+    ) {
+        Text(
+            stringResource(R.string.related_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(Spacing.lg),
+        )
+        related.forEach { (relation, word) ->
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpen(word.toKamus()) }.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(relationName(relation)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(word.malay.ifEmpty { word.english }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                // The whole headword: a phrase keeps its second part.
+                Text(
+                    listOf(word.arabic, word.form).filter { it.isNotBlank() }.joinToString(" "),
+                    style = MyKamusTheme.script.arabicHeadword.scaled(0.6f).merge(RtlStyle),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+private fun relationName(relation: String): Int = when (relation) {
+    "synonym" -> R.string.relation_synonym
+    "antonym" -> R.string.relation_antonym
+    "feminine" -> R.string.relation_feminine
+    "masculine" -> R.string.relation_masculine
+    "plural" -> R.string.relation_plural
+    "singular" -> R.string.relation_singular
+    "derived" -> R.string.relation_derived
+    "source" -> R.string.relation_source
+    "broader" -> R.string.relation_broader
+    "narrower" -> R.string.relation_narrower
+    "collocation" -> R.string.relation_collocation
+    else -> R.string.relation_other
+}
+
+/** Lets the reader say that something looks wrong with the word. Nothing about the reader is sent. */
+@Composable
+private fun ReportMistake(status: ReportStatus, onSend: (String) -> Unit, modifier: Modifier = Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var message by rememberSaveable { mutableStateOf("") }
+    val onHero = MyKamusTheme.extended.onHero
+
+    if (status == ReportStatus.SENT) {
+        Text(stringResource(R.string.report_thanks), style = MaterialTheme.typography.bodyMedium, color = onHero, textAlign = TextAlign.Center, modifier = modifier)
+        return
+    }
+
+    TextButton(onClick = { open = true }, modifier = modifier) {
+        Text(stringResource(R.string.report_open), color = onHero)
+    }
+
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.report_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    OutlinedTextField(
+                        value = message,
+                        onValueChange = { message = it.take(REPORT_LENGTH) },
+                        placeholder = { Text(stringResource(R.string.report_hint)) },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (status == ReportStatus.FAILED) {
+                        Text(stringResource(R.string.report_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onSend(message) }, enabled = message.isNotBlank() && status != ReportStatus.SENDING) {
+                    Text(stringResource(if (status == ReportStatus.SENDING) R.string.report_sending else R.string.report_send))
+                }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.offline_cancel)) } },
+        )
+    }
+}
+
+/** The website accepts this many characters. */
+private const val REPORT_LENGTH = 500
 
 @Composable
 private fun TopBar(actions: DetailsActions) {

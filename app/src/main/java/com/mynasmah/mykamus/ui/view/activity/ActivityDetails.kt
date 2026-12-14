@@ -25,13 +25,20 @@ import com.mynasmah.mykamus.utils.FontPrefs
 import com.mynasmah.mykamus.utils.limitContentWidth
 import com.mynasmah.mykamus.utils.loadAdaptiveBanner
 import com.mynasmah.mykamus.utils.setupEdgeToEdge
+import com.mynasmah.mykamus.data.RatingPrompt
+import com.mynasmah.mykamus.ui.details.ShareCard
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /** One word with its meanings: bookmark it, copy a line, share it, change the text size. */
 @AndroidEntryPoint
 class ActivityDetails : AppCompatActivity() {
 
     private val viewModel: DetailsViewModel by viewModels()
+    private val reporter: ReportViewModel by viewModels()
+    private val related: RelatedViewModel by viewModels()
+
+    @Inject lateinit var rating: RatingPrompt
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -39,6 +46,7 @@ class ActivityDetails : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         showComposeDetails(savedInstanceState)
+        if (savedInstanceState == null) rating.wordOpened()
     }
 
     /** The Compose details screen: the same view model, and the same copy, share, favorite and text size behaviour. */
@@ -48,6 +56,7 @@ class ActivityDetails : AppCompatActivity() {
 
         val pronouncer = Pronouncer(this, this) { Toast.makeText(this, R.string.speak_unavailable, Toast.LENGTH_LONG).show() }
         val kamus = viewModel.kamus
+        related.load(kamus.id)
 
         val actions = DetailsActions(
                 onBack = { finish() },
@@ -59,6 +68,9 @@ class ActivityDetails : AppCompatActivity() {
                 onCopy = { text ->
                     (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("mykamus", text))
                 },
+                onReport = { reporter.send(kamus.id, it) },
+                onShareImage = { ShareCard.share(this, kamus) },
+                onOpenWord = { startActivity(intent(this, viewModel.language, it)) },
         )
 
         val compose = ComposeView(this).apply {
@@ -66,8 +78,11 @@ class ActivityDetails : AppCompatActivity() {
                 MyKamusTheme {
                     val bookmarked by viewModel.isBookmarked.collectAsStateWithLifecycle()
                     val size by viewModel.fontSize.collectAsStateWithLifecycle()
+                    val report by reporter.status.collectAsStateWithLifecycle()
+                    val others by related.words.collectAsStateWithLifecycle()
                     DetailsScreen(
-                            ui = DetailsUiState(kamus, bookmarked, textScale = size / DetailsViewModel.DEFAULT_FONT_SIZE),
+                            ui = DetailsUiState(kamus, bookmarked, textScale = size / DetailsViewModel.DEFAULT_FONT_SIZE, report = report,
+                                    related = others),
                             actions = actions,
                             bottomBar = {
                                 AndroidView(

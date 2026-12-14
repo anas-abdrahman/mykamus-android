@@ -1,5 +1,6 @@
 package com.mynasmah.mykamus.ui.home
 
+import com.mynasmah.mykamus.data.recovery.FailureKind
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -657,7 +658,8 @@ private fun LazyListScope.errorItem(search: SearchUi.Error, actions: HomeActions
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(stringResource(R.string.error_dictionary_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            val title = if (search.kind == FailureKind.NO_CONNECTION) R.string.error_offline_title else R.string.error_dictionary_title
+            Text(stringResource(title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(stringResource(search.kind.messageRes()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             // A new search of the same word: the user's Retry starts a new incident.
             Button(onClick = { actions.onSearch(search.query) }) { Text(stringResource(R.string.error_retry)) }

@@ -26,6 +26,8 @@ class Constants {
         /** Asks the home screen to open the search history (the bottom navigation of the other screens). */
         /** Asks the home screen to put the cursor in the search field (the Offline pack screen). */
         const val EXTRA_FOCUS_SEARCH = "extra_focus_search"
+        /** A word to look up, sent by [com.mynasmah.mykamus.ui.view.activity.ActivityLookUp]. */
+        const val EXTRA_LOOK_UP = "extra_look_up"
         const val EXTRA_HISTORY_BAHASA = "extra_history_bahasa"
 
         const val EXTRA_BAHASA = "erti_bahasa"
